@@ -1,0 +1,49 @@
+name: omotenashi-cloud
+
+services:
+  omotenashi-cloud:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: omotenashi-cloud:local
+    container_name: omotenashi-cloud
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4393:8790"
+    # Optional server-only secrets (never synced, never in the repo): TELEGRAM_BOT_TOKEN,
+    # TELEGRAM_KITCHEN_CHAT, TELEGRAM_WEBHOOK_SECRET, NOTION_TOKEN, NOTION_MENU_DB, GOOGLE_*,
+    # ANTHROPIC_API_KEY, OMOTENASHI_ROOM. Missing file = private sample floors only.
+    env_file:
+      - path: /srv/apps/omotenashi-cloud/secrets.env
+        required: false
+    environment:
+      OMOTENASHI_HOST: 0.0.0.0
+      OMOTENASHI_PORT: "8790"
+      OMOTENASHI_DATA_DIR: /data
+      OMOTENASHI_TRUST_PROXY: "1"
+      WHISPER_MODEL: /models/ggml-base.en.bin
+      WHISPER_THREADS: "4"
+      NODE_ENV: production
+    cpus: 4
+    mem_limit: 2g
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    volumes:
+      - omotenashi-data:/data
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "http://127.0.0.1:8790/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 25s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  omotenashi-data:

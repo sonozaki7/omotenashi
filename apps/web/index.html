@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Omotenashi</title>
+    <meta name="description" content="Omotenashi puts the floor, the kitchen and every guest's allergies on Even G2 smart glasses. Hands-free, for servers and chefs." />
+    <meta property="og:title" content="Omotenashi: hospitality, heads-up" />
+    <meta property="og:description" content="Tables, tickets and every guest's allergies on Even G2. Say it, don't tap it." />
+    <meta property="og:image" content="https://omotenashi.qolso.com/media/hud/hud-floor-allergy.png" />
+    <meta name="theme-color" content="#f5efe4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="#top"><span class="noren" aria-hidden="true"><i></i><i></i><i></i></span>Omotenashi</a>
+      <nav aria-label="Sections">
+        <a href="#stories">Stories</a>
+        <a href="#voice">Hands-free</a>
+        <a href="#hud">The display</a>
+        <a href="#try">Try it</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="kicker">おもてなし · <em>omotenashi</em>, wholehearted hospitality</p>
+          <h1>Every guest, every table,<br />every allergy. Heads up.</h1>
+          <p class="lede">Omotenashi is an Even G2 app for the people who host: the server running six tables in a diner and the omakase chef with rice on their hands. It listens for what matters and shows the next thing that needs you, so you can look at your guests instead of a screen.</p>
+          <ul class="proof">
+            <li><span data-icon="alert"></span>Catches a severe allergy before the plate leaves the pass</li>
+            <li><span data-icon="mic"></span>Hands-free: say "seat 3 done", "yes", "86 uni"</li>
+            <li><span data-icon="telegram"></span>The kitchen gets it in its Telegram group, with buttons</li>
+          </ul>
+          <p class="cta"><a class="button primary" href="#try">Try the simulator</a> <a class="button" href="#stories">See the two stories</a></p>
+        </div>
+
+        <figure class="sim" id="try" aria-labelledby="sim-title">
+          <figcaption class="sim-head">
+            <h2 id="sim-title">Live simulator</h2>
+            <div class="rooms" role="group" aria-label="Room">
+              <button type="button" data-mode="floor" aria-pressed="true"><span data-icon="table"></span>Diner</button>
+              <button type="button" data-mode="counter" aria-pressed="false"><span data-icon="nigiri"></span>Omakase</button>
+            </div>
+          </figcaption>
+          <div class="lens">
+            <canvas id="hud" width="1152" height="576" role="img" aria-label="What the glasses show"></canvas>
+          </div>
+          <p class="ear" id="ear" role="status">This is the real glasses app, running a sample service. Things will happen on their own.</p>
+          <div class="say" role="group" aria-label="Say something">
+            <p class="say-label">Say it out loud <button type="button" id="mic" class="mic" aria-pressed="false"><span data-icon="mic"></span><span id="mic-label">Use my mic</span></button> or tap a phrase:</p>
+            <div class="chips" id="chips"></div>
+            <form id="say-form" class="say-form">
+              <label class="sr-only" for="say-input">Type what you would say</label>
+              <input id="say-input" type="text" autocomplete="off" placeholder="Type anything you'd say on the floor" />
+              <button type="submit">Say</button>
+            </form>
+          </div>
+          <div class="ring" role="group" aria-label="R1 ring">
+            <button type="button" data-input="up" aria-label="Swipe up"><span data-icon="up"></span></button>
+            <button type="button" data-input="down" aria-label="Swipe down"><span data-icon="down"></span></button>
+            <button type="button" data-input="tap"><span data-icon="tap"></span>Tap</button>
+            <button type="button" data-input="double"><span data-icon="double"></span>Back</button>
+            <button type="button" id="restart"><span data-icon="undo"></span>Restart</button>
+          </div>
+          <p class="keys">Keyboard: arrows swipe, Enter taps, Esc goes back.</p>
+        </figure>
+      </section>
+
+      <section class="band" id="stories">
+        <h2>Two rooms, one idea</h2>
+        <p class="section-lede">Hospitality is a hundred small promises at once. Omotenashi keeps the ones you can't see: the allergy on seat 2, the check table 6 asked for, the course seat 6 hasn't finished.</p>
+        <div class="stories">
+          <article class="story">
+            <header><span data-icon="table" data-size="28"></span><h3>The diner server</h3></header>
+            <p>Friday, 7:40 pm. Eight tables in section B. The glasses show the floor as eight tiles and one list: what needs you, oldest first. A ticket for clam chowder lands for table 4, seat 2. Dana has a severe shellfish allergy. The whole display turns into one warning before the kitchen fires it.</p>
+            <ol class="beats">
+              <li><b>Glance.</b> Check at T6, refill at T7, the Parks arriving with a tree-nut allergy.</li>
+              <li><b>Catch.</b> <q>ALLERGY · Table 4 · seat 2. Clam chowder contains shellfish. Swap to tomato soup.</q></li>
+              <li><b>Act.</b> Say <q>yes</q>. The swap goes to the kitchen's Telegram group, bold, with a Seen button.</li>
+              <li><b>Ask.</b> A guest asks if the chowder has dairy. The glasses answer before you could open the menu.</li>
+            </ol>
+            <img src="media/hud/hud-floor-allergy.png" alt="Glasses display: ALLERGY, Table 4 seat 2, clam chowder contains shellfish, swap to tomato soup" loading="lazy" width="576" height="288" />
+          </article>
+          <article class="story">
+            <header><span data-icon="nigiri" data-size="28"></span><h3>The omakase chef</h3></header>
+            <p>Eight seats, fourteen courses, both hands in the rice. The ring stays in a pocket. The counter is eight tiles: who is still eating, who can't have what, who is celebrating. The chef already narrates every course to the guests; Omotenashi listens to that.</p>
+            <ol class="beats">
+              <li><b>Before plating.</b> Next is hotate, a scallop. Seat 3, Ms. Chen, severe shellfish: <q>swap to kanpachi?</q> <q>Yes.</q></li>
+              <li><b>Pace.</b> <q>Seat 6 done.</q> Everyone is clear; the cursor sits on the next course.</li>
+              <li><b>Call it.</b> <q>Next, Hokkaido scallop with sudachi.</q> That is the command: course 4 goes out, swaps listed.</li>
+              <li><b>Listen.</b> A guest says <q>I'm allergic to sesame, actually.</q> It waits on the glasses for a <q>yes</q>.</li>
+            </ol>
+            <img src="media/hud/hud-counter-now.png" alt="Glasses display: the omakase counter as eight seat tiles with allergens and guest notes" loading="lazy" width="576" height="288" />
+          </article>
+        </div>
+      </section>
+
+      <section class="band alt" id="voice">
+        <h2>Hands-free by default</h2>
+        <p class="section-lede">The G2 microphone stays open, and every utterance is sorted into one of five lanes. Four of them do something. The fifth, everything else said in the room, is dropped on the spot. Nothing is recorded or kept.</p>
+        <div class="lanes">
+          <div class="lane"><span data-icon="check" data-size="26"></span><h3>Controls</h3><p><q>yes</q> is a tap. <q>cancel</q>, <q>back</q>, <q>undo</q>, <q>skip</q>. The ring, spoken.</p></div>
+          <div class="lane"><span data-icon="ordered" data-size="26"></span><h3>Staff phrases</h3><p><q>table 4 wants the check</q>, <q>seat 3 done</q>, <q>86 the pie</q>, <q>fire 2</q>. Anything else only after <q>Omo, …</q></p></div>
+          <div class="lane"><span data-icon="ask" data-size="26"></span><h3>Menu questions</h3><p><q>Does the chowder have dairy?</q> from anyone, answered from the allergen matrix.</p></div>
+          <div class="lane"><span data-icon="guest" data-size="26"></span><h3>What guests say</h3><p><q>I'm allergic to sesame.</q> Shown as a suggestion; saved only on your <q>yes</q>.</p></div>
+          <div class="lane muted"><span data-icon="out" data-size="26"></span><h3>Everything else</h3><p>Small talk, the game last night, the soy sauce. Ignored, never stored.</p></div>
+        </div>
+        <p class="fine">Every spoken action shows on the glasses for three seconds before it is saved, so <q>cancel</q> always wins. The ring still works for everything, and push-to-talk (hold) is there when the room is loud.</p>
+      </section>
+
+      <section class="band" id="hud">
+        <h2>A display an ordinary person reads at a glance</h2>
+        <p class="section-lede">576 × 288 pixels of green. The chrome is icons and numbers; the content is words. A severe allergen is a filled tile you can't miss; what needs you is brightest.</p>
+        <div class="gallery">
+          <figure><img src="media/hud/hud-floor-now.png" alt="Diner floor: eight table tiles and the list of what needs you" loading="lazy" width="576" height="288" /><figcaption>The floor: eight tiles, one list, oldest first.</figcaption></figure>
+          <figure><img src="media/hud/hud-floor-table.png" alt="Table 4: seat diagram with allergens and the meal's progress" loading="lazy" width="576" height="288" /><figcaption>A table: every seat's allergies, the meal left to right.</figcaption></figure>
+          <figure><img src="media/hud/hud-floor-answer.png" alt="Menu answer: clam chowder, all ten allergens with the ones it contains lit" loading="lazy" width="576" height="288" /><figcaption>An answer: all ten allergens, the ones in the dish lit.</figcaption></figure>
+          <figure><img src="media/hud/hud-counter-guest.png" alt="A guest said they are allergic to sesame; save it? say yes" loading="lazy" width="576" height="288" /><figcaption>Something a guest said, waiting for your "yes".</figcaption></figure>
+        </div>
+        <div class="legend">
+          <div><h3>Allergens</h3><ul id="legend-allergens"></ul></div>
+          <div><h3>Tables</h3><ul id="legend-states"></ul></div>
+          <div><h3>Guests</h3><ul id="legend-tags"></ul></div>
+          <div><h3>Wants you</h3><ul id="legend-alerts"></ul></div>
+        </div>
+      </section>
+
+      <section class="band alt" id="how">
+        <h2>Built on what the restaurant already uses</h2>
+        <div class="cards">
+          <article><span data-icon="telegram" data-size="28"></span><h3>Telegram, the kitchen channel</h3><p>Tickets, fires, swaps and 86s post to the kitchen's group with buttons. The pass taps <b>Up T4</b> or types <q>86 uni</q>, and it lands on every server's glasses.</p></article>
+          <article><span data-icon="notion" data-size="28"></span><h3>Notion, the menu and allergen matrix</h3><p>One row per dish: allergens, safe swaps, what the chef says when serving. Change it in Notion; the glasses follow within five minutes.</p></article>
+          <article><span data-icon="calendar" data-size="28"></span><h3>Google Calendar, tonight's book</h3><p>Bookings with their notes: <q>tree nut, severe, seat 1</q>, <q>anniversary</q>. They arrive on the glasses ten minutes before the guests do.</p></article>
+          <article><span data-icon="claude" data-size="28"></span><h3>Claude, for the odd sentence</h3><p>Fixed rules handle the everyday phrases. When a push-to-talk sentence doesn't fit them, Claude places it, and a check drops any table, dish or allergen that isn't real.</p></article>
+        </div>
+      </section>
+
+      <section class="band" id="safety">
+        <h2>Safety and privacy</h2>
+        <ul class="facts">
+          <li><b>Allergies are never auto-cleared.</b> A clash stays at the top of the list until the dish is swapped or someone says "got it".</li>
+          <li><b>Audio is transcribed, then discarded.</b> Room speech that isn't for the app is dropped before anything is stored. The server logs routes and timings, never words.</li>
+          <li><b>Three seconds to change your mind.</b> Every spoken action shows first; "cancel" stops it, "undo" reverses it.</li>
+          <li><b>Tell your guests.</b> In places where recording rules apply, a table card saying the staff use voice assistants is the honest default. The app records nothing.</li>
+        </ul>
+      </section>
+
+      <section class="band alt install" id="g2">
+        <div>
+          <h2>On your G2</h2>
+          <p>Open the Even app, go to Even Hub, then the developer section, and scan this code. It starts on a sample service, so you can try it at home before your shift.</p>
+          <p class="fine">Built and tested in Even's official simulator. Real-hardware timing of the always-open mic is still to be measured.</p>
+        </div>
+        <img class="qr" src="media/g2-qr.svg" alt="QR code that installs Omotenashi on Even G2" width="180" height="180" />
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>Omotenashi · built for the Heads Up hackathon (Even Realities × TVM Ventures), November 2026. Not affiliated with Even Realities, Telegram, Notion, Google or Anthropic. Restaurants, guests and dishes in the sample are fictional.</p>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

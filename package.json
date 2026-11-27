@@ -1,0 +1,15 @@
+{
+  "name": "omotenashi-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Omotenashi: the floor, the kitchen and every guest's allergies on Even G2, hands-free.",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "setup": "npm ci --prefix apps/glasses && npm ci --prefix apps/server && npm ci --prefix apps/web",
+    "check": "npm --prefix apps/glasses test && npm --prefix apps/server test && npm --prefix apps/server run typecheck && npm --prefix apps/web run build",
+    "dev:glasses": "npm --prefix apps/glasses run dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:server": "npm --prefix apps/server run dev",
+    "pack": "npm --prefix apps/glasses run pack"
+  }
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#16130f" />
+    <meta name="description" content="Omotenashi: the floor, the kitchen and every guest's allergies on Even G2." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e0663a' d='M3 4h18v3H3zM4 8h4v12H4zM10 8h4v9h-4zM16 8h4v12h-4z'/%3E%3C/svg%3E" />
+    <title>Omotenashi</title>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="top">
+        <p class="brand"><span class="mark" aria-hidden="true"></span> Omotenashi</p>
+        <p class="link" id="link" data-state="sample" role="status">Sample service</p>
+      </header>
+      <p class="venue" id="venue">Rosie's Diner · Diner</p>
+
+      <section class="card lens" aria-label="What the glasses show">
+        <canvas id="hud" width="576" height="288" role="img" aria-label="The glasses display"></canvas>
+        <p class="host" id="host">Connecting to the glasses...</p>
+      </section>
+
+      <section class="card" aria-labelledby="room-title">
+        <h2 id="room-title">Room</h2>
+        <div class="modes" role="group" aria-label="Room">
+          <button type="button" data-mode="floor" aria-pressed="true"><span data-icon="table" data-size="22"></span> Diner floor</button>
+          <button type="button" data-mode="counter" aria-pressed="false"><span data-icon="nigiri" data-size="22"></span> Omakase counter</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="queue-title">
+        <h2 id="queue-title">Needs you</h2>
+        <ol class="queue" id="queue"></ol>
+      </section>
+
+      <section class="card" aria-labelledby="ring-title">
+        <h2 id="ring-title">Ring</h2>
+        <div class="ring">
+          <button type="button" data-input="up" aria-label="Swipe up"><span data-icon="up" data-size="22"></span></button>
+          <button type="button" data-input="down" aria-label="Swipe down"><span data-icon="down" data-size="22"></span></button>
+          <button type="button" data-input="tap" aria-label="Tap"><span data-icon="tap" data-size="22"></span> Tap</button>
+          <button type="button" data-input="double" aria-label="Double tap"><span data-icon="double" data-size="22"></span> Back</button>
+          <button type="button" data-input="hold" aria-label="Hold to talk"><span data-icon="mic" data-size="22"></span> Hold</button>
+        </div>
+        <ul class="legend">
+          <li><span data-icon="swipe"></span> Swipe: move</li>
+          <li><span data-icon="tap"></span> Tap: do it</li>
+          <li><span data-icon="hold"></span> Hold: talk</li>
+          <li><span data-icon="double"></span> Double: back / undo</li>
+        </ul>
+        <div class="listen-row">
+          <button type="button" id="listen" aria-pressed="false"><span data-icon="mic" data-size="20"></span> Listen with this phone</button>
+          <p class="ear" id="ear" role="status">Hands-free: listening for staff phrases</p>
+        </div>
+        <form class="say" id="say">
+          <label for="say-input">Or type what you'd say</label>
+          <div class="row">
+            <input id="say-input" type="text" autocomplete="off" placeholder="seat 3 done · yes · I'm allergic to shellfish" />
+            <button type="submit">Send</button>
+          </div>
+        </form>
+      </section>
+
+      <details class="card connect">
+        <summary>Connect your restaurant</summary>
+        <form id="api-form">
+          <label for="api-input">Omotenashi Cloud</label>
+          <input id="api-input" type="url" placeholder="https://omotenashi-api.qolso.com" />
+          <label for="room-input">Room code (shared by your team)</label>
+          <input id="room-input" type="text" placeholder="ROSIES-B" autocapitalize="characters" />
+          <button type="submit">Save and reconnect</button>
+        </form>
+        <p class="hint">Without a room code you get a private sample floor. Voice is transcribed, then discarded.</p>
+      </details>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
