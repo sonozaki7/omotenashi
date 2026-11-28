@@ -1,6 +1,6 @@
 import { createApp } from "./app.js";
 import { loadReservations } from "./connectors/calendar.js";
-import { ClaudeIntents } from "./connectors/claude.js";
+import { ClaudeHandover } from "./connectors/claude.js";
 import { loadNotionMenu } from "./connectors/notion.js";
 import { Telegram } from "./connectors/telegram.js";
 import { readEnv } from "./env.js";
@@ -9,8 +9,8 @@ import { createWhisper } from "./voice/whisper.js";
 
 const env = readEnv();
 const rooms = new Rooms();
-const telegram = new Telegram(env.telegramToken, env.telegramChat);
-const claude = new ClaudeIntents(env.anthropicKey);
+const telegram = new Telegram(env.telegramToken, env.telegramChannels);
+const claude = new ClaudeHandover(env.anthropicKey);
 const room = env.room;
 
 const server = createApp({
@@ -18,8 +18,9 @@ const server = createApp({
   telegram,
   claude,
   whisper: createWhisper(env),
-  ...(room ? { kitchenRoom: room } : {}),
+  ...(room ? { teamRoom: room } : {}),
   ...(env.telegramSecret ? { telegramSecret: env.telegramSecret } : {}),
+  telegramPoll: env.telegramPoll,
   trustProxy: env.trustProxy,
   version: "0.1.0",
 });
@@ -53,7 +54,11 @@ async function syncConnectors() {
 }
 
 server.listen(env.port, env.host, () => {
-  console.info(`[omotenashi] http://${env.host}:${env.port} room=${room ?? "-"} telegram=${telegram.live ? "live" : "dry-run"} claude=${claude.enabled ? "on" : "off"}`);
+  console.info(`[omotenashi] http://${env.host}:${env.port} room=${room ?? "-"} telegram=${room && telegram.live ? "live" : "dry-run"} claude=${claude.enabled ? "on" : "off"}`);
   void syncConnectors();
   setInterval(() => void syncConnectors(), 5 * 60_000).unref();
 });
+
+const shutdown = () => server.close();
+process.once("SIGTERM", shutdown);
+process.once("SIGINT", shutdown);

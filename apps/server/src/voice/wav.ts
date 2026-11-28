@@ -49,7 +49,7 @@ export function pcmDurationMs(pcm: Buffer): number {
 
 /**
  * Convert signed 16-bit little-endian PCM to the Float32 mono PCM that T3's
- * /api/voice/transcribe endpoint expects.
+ * /api/voice endpoint expects.
  */
 export function pcm16ToFloat32(pcm: Buffer): Buffer {
   const samples = Math.floor(pcm.length / BYTES_PER_SAMPLE);

@@ -28,14 +28,45 @@ ssh $OMOTENASHI_DEPLOY_HOST 'sudo mv /tmp/nginx-omotenashi-api.conf /etc/nginx/s
 ## Connectors (optional)
 
 Put `KEY=value` lines in `/srv/apps/omotenashi-cloud/secrets.env` (see `apps/server/.env.example`), then `./deploy/deploy.sh`.
-Telegram webhook, once the bot token is in place:
+For local use, put the same settings in `apps/server/.env`. Keep both files private.
+
+### Telegram team chats
+
+1. Create a bot with **@BotFather**. Save its token as `TELEGRAM_BOT_TOKEN` and add the bot to each team group.
+2. By default, the bot sees replies to it and messages addressed to it, such as commands or mentions. To receive ordinary group text, use **`/setprivacy` → Disable** in BotFather, then remove and re-add the bot to each group. Only turn this on for groups whose members expect their messages on the glasses.
+3. Before starting polling or registering a webhook, send a message the bot can see in each group. Run `npm --prefix apps/server run telegram:chats` from the repo root. It lists titles, types and IDs from pending updates without clearing them. It cannot list old chats with no pending messages.
+4. Set `OMOTENASHI_ROOM` to the team code staff enter on their devices. Set `TELEGRAM_CHANNELS` to the group IDs: for example `kitchen=-1001234567890,manager=-1009876543210`. Use one distinct group per channel. IDs must match the app's channel IDs (for example, `bar` and `host` for the diner, `front` and `sake` for the counter). Add `notes=...` to share saved notes; leave it out to keep them on the floor. For kitchen only, `TELEGRAM_CHAT_ID` or the older `TELEGRAM_KITCHEN_CHAT` still works. A `kitchen` entry in the map takes precedence.
+
+Pick **one** way to receive updates:
+
+- **Polling (laptop, no public URL):** set `TELEGRAM_POLL=1`. If the bot already has a webhook, remove it with Telegram's [deleteWebhook](https://core.telegram.org/bots/api#deletewebhook) without dropping pending updates. Run one poller per bot. Stop it before using the chat discovery command.
+- **Webhook (public HTTPS):** leave `TELEGRAM_POLL=0`, set a strong random `TELEGRAM_WEBHOOK_SECRET`, and register `https://omotenashi-api.qolso.com/api/telegram` with [setWebhook](https://core.telegram.org/bots/api#setwebhook). Use the same secret in Telegram and on the server. For example, with a private local `apps/server/.env`:
 
 ```bash
-curl -fsS "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
-  --form-string "url=https://omotenashi-api.qolso.com/api/telegram" \
-  --form-string "secret_token=$TELEGRAM_WEBHOOK_SECRET" \
-  --form-string 'allowed_updates=["message","callback_query"]'
+node --env-file=apps/server/.env --input-type=module <<'JS'
+const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_WEBHOOK_SECRET: secret } = process.env;
+if (!token || !secret) throw new Error("Set the bot token and webhook secret first");
+const response = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({
+    url: "https://omotenashi-api.qolso.com/api/telegram",
+    secret_token: secret,
+    allowed_updates: ["message", "callback_query"],
+  }),
+}).catch(() => null);
+if (!response?.ok || !(await response.json()).ok) throw new Error("Telegram did not register the webhook");
+console.log("Webhook registered");
+JS
 ```
+
+Try a message to the manager, a reply in the group, and the **Seen** and **On it** buttons. `sent` means Telegram accepted the post, not that someone read it. Without a token or channel mapping, sends log what they would post and do not claim delivery. Private practice rooms never post. Floors and message history live in memory and reset on restart. A team code is shared access, not individual sign-in; do not use a public demo code for real guest details.
+
+### Shift handover and voice
+
+Send `POST /api/handover?mode=counter` (or `mode=floor`) with JSON `{}` and the same `X-Omotenashi-Device` and `X-Omotenashi-Room` headers as the floor. It returns `{ text, channel, posted, via }` and adds the handover to the manager chat on the glasses. `posted` is true only when Telegram accepted it from the configured team room. With `ANTHROPIC_API_KEY`, Claude may shorten the summary (`via: "claude"`). If Claude is off, unavailable, or does not select intact phrases from the original, the server uses the original (`via: "rules"`).
+
+`POST /api/voice` takes raw 16 kHz, signed 16-bit little-endian PCM audio and returns only `{ text }`. Claude is never used for voice. Open room-mic audio (`purpose=room`) returns an empty string for speech the shared router ignores. Press-to-talk (`purpose=ptt`) returns the transcript for the glasses to route.
 
 ## Roll back
 

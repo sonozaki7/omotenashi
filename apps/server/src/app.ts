@@ -2,28 +2,32 @@
 //
 //   GET  /api/health
 //   GET  /api/floor?mode=floor|counter          the floor for this device (or its room)
-//   POST /api/action?mode=  {"action": {...}}   apply one action; the kitchen hears the effects
-//   POST /api/voice?mode=&purpose=ptt|room      raw PCM in, {text, intent?} out; audio discarded
+//   POST /api/action?mode=  {"action": {...}}   apply one action; route its effects
+//   POST /api/voice?mode=&purpose=ptt|room      raw PCM in, {text} out; audio discarded
 //   POST /api/reset?mode=                        restart a private sample
-//   POST /api/telegram                           Telegram webhook (kitchen replies and buttons)
+//   POST /api/handover?mode=                     draft and send the manager a shift handover
+//   POST /api/telegram                           Telegram webhook (team replies and buttons)
 //
 // Headers: X-Omotenashi-Device (required, an opaque id), X-Omotenashi-Room (optional team code).
 
 import http from "node:http";
+import { timingSafeEqual } from "node:crypto";
 import type { Action, Mode } from "../../../shared/contract.js";
-import { parseIntent, validateAction, type Intent } from "../../../shared/intents.js";
-import type { ClaudeIntents } from "./connectors/claude.js";
-import { callbackAction, kitchenAction, type Telegram } from "./connectors/telegram.js";
+import { routeUtterance } from "../../../shared/intents.js";
+import type { ClaudeHandover } from "./connectors/claude.js";
+import type { Telegram, TelegramUpdate } from "./connectors/telegram.js";
+import { cleanText, telegramReceiver } from "./connectors/telegram-inbound.js";
 import type { Rooms } from "./rooms.js";
 import type { Transcriber } from "./voice/whisper.js";
 
 export interface Deps {
   rooms: Rooms;
   telegram: Telegram;
-  claude: ClaudeIntents;
+  claude: ClaudeHandover;
   whisper: Transcriber;
-  /** The team room the Telegram group and the connectors feed. */
-  kitchenRoom?: string;
+  /** The only room the Telegram groups and other connectors can feed. */
+  teamRoom?: string;
+  telegramPoll?: boolean;
   telegramSecret?: string;
   trustProxy?: boolean;
   version: string;
@@ -76,17 +80,40 @@ function modeOf(url: URL): Mode {
 const DEVICE = /^[A-Za-z0-9_-]{6,64}$/;
 const ROOM = /^[A-Z0-9-]{3,24}$/;
 
+function checkSecret(value: unknown, secret: string | undefined): boolean {
+  if (typeof value !== "string" || !secret) return false;
+  const actual = Buffer.from(value);
+  const expected = Buffer.from(secret);
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
+
 export function createApp(deps: Deps): http.Server {
   const perIp = new RateLimit(300);
   const perDevice = new RateLimit(150);
   const voicePerDevice = new RateLimit(40);
+  const messagesPerDevice = new RateLimit(20);
+  const handoversPerDevice = new RateLimit(4);
+  const poll = new AbortController();
+  const receiveTelegram = telegramReceiver(deps.telegram, deps.rooms, deps.teamRoom, poll.signal);
 
-  deps.rooms.onEffects = (room, effects) => {
-    // Only the team room talks to the kitchen group; private samples stay private (dry-run log only).
-    if (room === deps.kitchenRoom) void deps.telegram.send(effects, room).catch((error) => console.warn("[telegram]", String(error)));
-  };
+  async function deliver(key: string, mode: Mode, team: boolean, result: ReturnType<Rooms["act"]>): Promise<boolean> {
+    const outcomes = await Promise.all(result.effects.map(async (effect) => {
+      let posted = false;
+      try {
+        posted = await deps.telegram.send(effect, key, team, result.floor);
+      } catch {
+        console.warn(`[telegram] Send failed for ${effect.kind}`);
+      }
+      if (effect.kind === "message") {
+        const original = result.floor.messages.find((item) => item.id === effect.id);
+        if (original) deps.rooms.updateDelivery(key, mode, original, posted ? "sent" : "failed");
+      }
+      return posted;
+    }));
+    return outcomes.some(Boolean);
+  }
 
-  return http.createServer(async (req, res) => {
+  const server = http.createServer(async (req, res) => {
     const started = Date.now();
     res.setHeader("access-control-allow-origin", "*");
     res.setHeader("access-control-allow-headers", "content-type, x-omotenashi-device, x-omotenashi-room");
@@ -99,32 +126,19 @@ export function createApp(deps: Deps): http.Server {
     const ip = (deps.trustProxy ? String(req.headers["x-forwarded-for"] ?? "").split(",")[0]?.trim() : "") || req.socket.remoteAddress || "?";
     try {
       if (url.pathname === "/api/health") {
-        send(res, 200, { ok: true, version: deps.version, rooms: deps.rooms.size, telegram: deps.telegram.live ? "live" : "dry-run", claude: deps.claude.enabled });
+        send(res, 200, { ok: true, version: deps.version, rooms: deps.rooms.size, telegram: deps.teamRoom && deps.telegram.live ? "live" : "dry-run", claude: deps.claude.enabled });
         return;
       }
       if (url.pathname === "/api/telegram" && req.method === "POST") {
-        if (deps.telegramSecret && req.headers["x-telegram-bot-api-secret-token"] !== deps.telegramSecret) {
+        if (deps.telegramPoll) {
+          send(res, 409, { error: "Polling enabled" });
+          return;
+        }
+        if (!checkSecret(req.headers["x-telegram-bot-api-secret-token"], deps.telegramSecret)) {
           send(res, 401, { error: "bad secret" });
           return;
         }
-        const update = JSON.parse((await readBody(req, MAX_JSON)).toString("utf8")) as {
-          message?: { text?: string };
-          callback_query?: { id: string; data?: string };
-        };
-        const room = deps.kitchenRoom;
-        if (room && update.callback_query?.data) {
-          const result = callbackAction(update.callback_query.data);
-          if (result?.action && result.room === room) {
-            deps.rooms.act(room, "floor", result.action, true);
-          }
-          await deps.telegram.answerCallback(update.callback_query.id, result?.answer ?? "OK").catch(() => undefined);
-        } else if (room && update.message?.text) {
-          for (const mode of ["floor", "counter"] as const) {
-            const { floor } = deps.rooms.floor(room, mode, true);
-            const action = kitchenAction(update.message.text, floor);
-            if (action) deps.rooms.act(room, mode, action, true);
-          }
-        }
+        await receiveTelegram(JSON.parse((await readBody(req, MAX_JSON)).toString("utf8")) as TelegramUpdate);
         send(res, 200, { ok: true });
         return;
       }
@@ -145,7 +159,8 @@ export function createApp(deps: Deps): http.Server {
       const roomHeader = String(req.headers["x-omotenashi-room"] ?? "").toUpperCase();
       const shared = ROOM.test(roomHeader);
       const room = shared ? `room:${roomHeader}` : `device:${device}`;
-      const key = shared && roomHeader === deps.kitchenRoom ? deps.kitchenRoom : room;
+      const team = shared && roomHeader === deps.teamRoom;
+      const key = team ? roomHeader : room;
       const mode = modeOf(url);
 
       if (url.pathname === "/api/floor" && req.method === "GET") {
@@ -158,13 +173,55 @@ export function createApp(deps: Deps): http.Server {
         return;
       }
       if (url.pathname === "/api/action" && req.method === "POST") {
-        const body = JSON.parse((await readBody(req, MAX_JSON)).toString("utf8")) as { action?: Action };
-        const action = body.action;
+        const body = JSON.parse((await readBody(req, MAX_JSON)).toString("utf8")) as { action?: Action } | null;
+        let action = body?.action;
         if (!action || typeof action !== "object" || typeof action.type !== "string") {
           send(res, 400, { error: "Missing action" });
           return;
         }
-        send(res, 200, deps.rooms.act(key, mode, action, shared));
+        if (action.type === "inbox" || action.type === "message-status") {
+          send(res, 403, { error: "Server-only action" });
+          return;
+        }
+        if (action.type === "message" || action.type === "note") {
+          const text = cleanText(action.text);
+          if (!text || (action.type === "message" && (typeof action.channel !== "string" || action.channel.length > 64))
+            || (action.table !== undefined && (typeof action.table !== "string" || action.table.length > 32))
+            || (action.seat !== undefined && (!Number.isSafeInteger(action.seat) || action.seat < 1))) {
+            send(res, 400, { error: "Invalid message or note" });
+            return;
+          }
+          if (action.type === "message" && !messagesPerDevice.allow(device)) {
+            send(res, 429, { error: "Too many team messages" });
+            return;
+          }
+          action = { ...action, text };
+        }
+        const result = deps.rooms.act(key, mode, action, shared);
+        void deliver(key, mode, team, result);
+        send(res, 200, result);
+        return;
+      }
+      if (url.pathname === "/api/handover" && req.method === "POST") {
+        const body: unknown = JSON.parse((await readBody(req, MAX_JSON)).toString("utf8"));
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+          send(res, 400, { error: "Expected a JSON object" });
+          return;
+        }
+        if (!messagesPerDevice.allow(device) || !handoversPerDevice.allow(device)) {
+          send(res, 429, { error: "Too many handovers or team messages" });
+          return;
+        }
+        const base = deps.rooms.draftHandover(key, mode, shared);
+        const rewritten = await deps.claude.rewrite(base).catch(() => {
+          console.warn("[claude] Handover rewrite failed; using the original");
+          return null;
+        });
+        const text = rewritten ?? base;
+        const channel = "manager";
+        const result = deps.rooms.saveHandover(key, mode, text, shared);
+        const posted = await deliver(key, mode, team, result);
+        send(res, 200, { text, channel, posted, via: rewritten ? "claude" : "rules" });
         return;
       }
       if (url.pathname === "/api/voice" && req.method === "POST") {
@@ -173,26 +230,16 @@ export function createApp(deps: Deps): http.Server {
           return;
         }
         const audio = await readBody(req, MAX_AUDIO);
-        const text = await deps.whisper.transcribe(audio);
-        // Room-mic utterances are routed on the glasses (most are dropped there); only push-to-talk,
-        // which is a deliberate command, may use Claude when the rules fall back to a note.
-        let intent: Intent | null = null;
-        if (url.searchParams.get("purpose") !== "room" && text) {
+        let text = await deps.whisper.transcribe(audio);
+        // The glasses choose whether to send or save. For the open room mic, do not return small talk.
+        if (url.searchParams.get("purpose") === "room" && text) {
           const { floor } = deps.rooms.floor(key, mode, shared);
           const table = url.searchParams.get("table") ?? undefined;
           const seatValue = Number(url.searchParams.get("seat"));
-          const seat = Number.isInteger(seatValue) && seatValue > 0 ? seatValue : undefined;
-          intent = parseIntent(text, floor, { ...(table ? { table } : {}), ...(seat ? { seat } : {}) });
-          if ((!intent || intent.via === "note") && deps.claude.enabled) {
-            const placed = await deps.claude.place(text, floor, table).catch((error) => {
-              console.warn("[claude]", String(error));
-              return null;
-            });
-            const action = placed ? validateAction(placed.action, floor) : null;
-            if (placed && action) intent = { action, confirm: placed.confirm, via: "claude" };
-          }
+          const seat = Number.isSafeInteger(seatValue) && seatValue > 0 ? seatValue : undefined;
+          if (routeUtterance(text, floor, { table, seat }).kind === "ignore") text = "";
         }
-        send(res, 200, { text, intent });
+        send(res, 200, { text });
         return;
       }
       send(res, 404, { error: "Not found" });
@@ -205,4 +252,12 @@ export function createApp(deps: Deps): http.Server {
       console.info(`[http] ${req.method} ${url.pathname} ${res.statusCode} ${Date.now() - started}ms`);
     }
   });
+
+  server.once("listening", () => {
+    if (deps.telegramPoll && deps.telegram.live && deps.teamRoom) {
+      void deps.telegram.poll(receiveTelegram, poll.signal);
+    }
+  });
+  server.once("close", () => poll.abort());
+  return server;
 }

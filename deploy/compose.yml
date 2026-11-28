@@ -10,9 +10,11 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:4393:8790"
-    # Optional server-only secrets (never synced, never in the repo): TELEGRAM_BOT_TOKEN,
-    # TELEGRAM_KITCHEN_CHAT, TELEGRAM_WEBHOOK_SECRET, NOTION_TOKEN, NOTION_MENU_DB, GOOGLE_*,
-    # ANTHROPIC_API_KEY, OMOTENASHI_ROOM. Missing file = private sample floors only.
+    # Optional server-only config (never synced, never in the repo):
+    # OMOTENASHI_ROOM, TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNELS, TELEGRAM_POLL,
+    # TELEGRAM_WEBHOOK_SECRET, legacy TELEGRAM_CHAT_ID or TELEGRAM_KITCHEN_CHAT,
+    # ANTHROPIC_API_KEY, NOTION_TOKEN, NOTION_MENU_DB, GOOGLE_*.
+    # Read from env_file, not hardcoded here. Missing file = private sample floors only.
     env_file:
       - path: /srv/apps/omotenashi-cloud/secrets.env
         required: false

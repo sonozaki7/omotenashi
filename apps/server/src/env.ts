@@ -9,9 +9,10 @@ export interface Env {
   /** Speech-to-text: whisper.cpp model path (the Docker image bakes one in). */
   whisperModel?: string;
   whisperThreads: number;
-  /** Telegram kitchen channel. */
+  /** Telegram groups keyed by the floor channel id. */
   telegramToken?: string;
-  telegramChat?: string;
+  telegramChannels: ReadonlyMap<string, string>;
+  telegramPoll: boolean;
   /** Shared secret Telegram echoes in X-Telegram-Bot-Api-Secret-Token on webhook calls. */
   telegramSecret?: string;
   /** Notion database that holds the menu and allergen matrix. */
@@ -23,7 +24,7 @@ export interface Env {
   googleRefreshToken?: string;
   googleClientId?: string;
   googleClientSecret?: string;
-  /** Claude places phrases the deterministic rules cannot. */
+  /** Claude can tighten the shift handover. */
   anthropicKey?: string;
   /** The room the connectors feed (a team shares it by typing this code on their glasses). */
   room?: string;
@@ -32,6 +33,23 @@ export interface Env {
 function optional(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
   return trimmed ? trimmed : undefined;
+}
+
+function telegramChannels(source: NodeJS.ProcessEnv): ReadonlyMap<string, string> {
+  const channels = new Map<string, string>();
+  const configured = optional(source.TELEGRAM_CHANNELS);
+  for (const entry of configured?.split(",") ?? []) {
+    const match = /^([a-z][a-z0-9_-]{0,31})\s*=\s*(-[1-9]\d*)$/.exec(entry.trim());
+    if (!match || channels.has(match[1]!)) throw new Error("Invalid or repeated channel in TELEGRAM_CHANNELS");
+    channels.set(match[1]!, match[2]!);
+  }
+  const kitchen = optional(source.TELEGRAM_CHAT_ID) ?? optional(source.TELEGRAM_KITCHEN_CHAT);
+  if (kitchen && !channels.has("kitchen")) {
+    if (!/^-[1-9]\d*$/.test(kitchen)) throw new Error("Telegram kitchen chat id must be a negative group id");
+    channels.set("kitchen", kitchen);
+  }
+  if (new Set(channels.values()).size !== channels.size) throw new Error("Each Telegram channel must have a different group id");
+  return channels;
 }
 
 export function readEnv(source: NodeJS.ProcessEnv = process.env): Env {
@@ -43,7 +61,8 @@ export function readEnv(source: NodeJS.ProcessEnv = process.env): Env {
     whisperModel: optional(source.WHISPER_MODEL),
     whisperThreads: Number(source.WHISPER_THREADS ?? 4),
     telegramToken: optional(source.TELEGRAM_BOT_TOKEN),
-    telegramChat: optional(source.TELEGRAM_KITCHEN_CHAT),
+    telegramChannels: telegramChannels(source),
+    telegramPoll: source.TELEGRAM_POLL === "1",
     telegramSecret: optional(source.TELEGRAM_WEBHOOK_SECRET),
     notionToken: optional(source.NOTION_TOKEN),
     notionMenuDb: optional(source.NOTION_MENU_DB),

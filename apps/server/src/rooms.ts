@@ -1,14 +1,23 @@
 // One floor per room. A room is either a team's shared code (every server's glasses, the host stand and
-// the kitchen's Telegram see one floor) or a single device's private sample. Memory only: a restart
+// the venue's Telegram groups see one floor) or a single device's private sample. Memory only: a restart
 // returns everyone to a fresh sample, and nothing a guest said is ever written down.
 
-import type { Action, Effect, Floor, Mode } from "../../../shared/contract.js";
+import type { Action, Effect, Floor, MessageStatus, Mode, TeamMessage } from "../../../shared/contract.js";
 import { apply, refresh } from "../../../shared/engine.js";
+import { handoverText } from "../../../shared/handover.js";
 import { sampleFloor, sampleScript } from "../../../shared/sample.js";
+
+interface Slot {
+  floor: Floor;
+  startedAt: number;
+  fired: number;
+  version: number;
+  handovers: Set<string>;
+}
 
 export interface Room {
   key: string;
-  floors: Partial<Record<Mode, { floor: Floor; startedAt: number; fired: number; version: number }>>;
+  floors: Partial<Record<Mode, Slot>>;
   touchedAt: number;
   /** Shared rooms do not run the sample script: real events drive them. */
   shared: boolean;
@@ -19,8 +28,6 @@ export const IDLE_MS = 2 * 24 * 60 * 60_000;
 
 export class Rooms {
   private readonly rooms = new Map<string, Room>();
-  /** Called with every effect a change produced (the Telegram kitchen channel listens). */
-  onEffects: (room: string, effects: Effect[]) => void = () => undefined;
 
   constructor(private readonly clock: () => number = Date.now) {}
 
@@ -52,7 +59,7 @@ export class Rooms {
     let slot = room.floors[mode];
     const now = this.clock();
     if (!slot) {
-      slot = { floor: refresh(sampleFloor(mode, now), now), startedAt: now, fired: 0, version: 1 };
+      slot = { floor: refresh(sampleFloor(mode, now), now), startedAt: now, fired: 0, version: 1, handovers: new Set() };
       room.floors[mode] = slot;
     }
     // Private samples play their script on read, so a device that polls sees the service move.
@@ -80,8 +87,33 @@ export class Rooms {
     const result = apply(slot.floor, action, this.clock());
     slot.floor = result.floor;
     slot.version += 1;
-    if (result.effects.length) this.onEffects(key, result.effects);
     return { floor: slot.floor, version: `${slot.version}`, said: result.said, effects: result.effects };
+  }
+
+  draftHandover(key: string, mode: Mode, shared: boolean): string {
+    const { floor, handovers } = this.slot(this.room(key, shared), mode);
+    // Previous summaries are still visible in the inbox, but must not get pasted into each new one.
+    return handoverText({ ...floor, messages: floor.messages.filter((message) => !handovers.has(message.id)) });
+  }
+
+  saveHandover(key: string, mode: Mode, text: string, shared: boolean) {
+    const result = this.act(key, mode, { type: "message", channel: "manager", text }, shared);
+    const handovers = this.rooms.get(key)?.floors[mode]?.handovers;
+    const id = result.effects.find((effect) => effect.kind === "message")?.id;
+    if (handovers && id) {
+      const visible = new Set(result.floor.messages.map((message) => message.id));
+      for (const older of handovers) if (!visible.has(older)) handovers.delete(older);
+      handovers.add(id);
+    }
+    return result;
+  }
+
+  /** An async send may finish after a sample was reset or the message was evicted. */
+  updateDelivery(key: string, mode: Mode, original: TeamMessage, status: MessageStatus) {
+    const room = this.rooms.get(key);
+    const current = room?.floors[mode]?.floor.messages.find((item) => item.id === original.id && item.dir === "out");
+    if (!room || !current || current.at !== original.at || current.text !== original.text || current.channel !== original.channel) return;
+    this.act(key, mode, { type: "message-status", id: original.id, status }, room.shared);
   }
 
   /** Replace the menu (from Notion) for a room. Orders keep their dish ids. */
