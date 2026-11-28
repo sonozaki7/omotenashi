@@ -11,7 +11,7 @@
 | **Website and simulator** | https://omotenashi.qolso.com |
 | **Demo video** (2 min) | https://omotenashi.qolso.com/media/omotenashi-demo.mp4 |
 | **Install on G2** | QR at https://omotenashi.qolso.com/#g2 (opens `/app/`), or sideload `omotenashi.ehpk` from the [latest release](https://github.com/sonozaki7/omotenashi/releases/latest) |
-| **Cloud** | https://omotenashi-api.qolso.com (team rooms, Telegram groups, speech to text, handover) |
+| **Cloud** | Server deployed and tested internally; public HTTPS and live Telegram setup still pending. The website and G2 Practice mode do not need it. [Setup and limits](deploy/README.md) |
 | **Tracks** | Messaging & News (main: every team is a Telegram group) · AI Assistants & Work (Claude handover, Notion menu, Google Calendar bookings) · Best Telegram integration |
 
 ## The problem

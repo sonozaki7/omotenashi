@@ -39,7 +39,8 @@ The menu and allergen matrix can live in Notion, and bookings in Google Calendar
 | Demo video | https://omotenashi.qolso.com/media/omotenashi-demo.mp4 (also attached to the release) |
 | App package | `omotenashi.ehpk` on the [latest release](https://github.com/sonozaki7/omotenashi/releases/latest) |
 | Glasses app QR | https://omotenashi.qolso.com/#g2 (opens https://omotenashi.qolso.com/app/) |
-| Cloud API (health) | https://omotenashi-api.qolso.com/api/health |
+
+The judge demo runs locally in the browser with fictional Practice data. It needs no account, room code or cloud API. Telegram replies in the demo are simulated. A real venue connection requires the separate cloud setup described in [deploy/README.md](../deploy/README.md); its public HTTPS route and live Telegram verification are still pending.
 
 ## How to test (judges)
 
@@ -60,9 +61,12 @@ The menu and allergen matrix can live in Notion, and bookings in Google Calendar
 
 ## Before submitting (owner checklist)
 
-- [ ] Cloudflare, zone qolso.com: CNAME `omotenashi` → `sonozaki7.github.io`, **DNS only** (grey cloud). Then GitHub, Settings, Pages: tick **Enforce HTTPS** once the certificate is issued.
-- [ ] Cloudflare: A record `omotenashi-api` → the server, **proxied**; then [deploy/README.md](../deploy/README.md).
-- [ ] Telegram: a bot from @BotFather, one group per team with the bot in it, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHANNELS` in the server secrets ([deploy/README.md](../deploy/README.md)).
+- [x] Public website: correct DNS, valid GitHub certificate and **Enforce HTTPS** enabled.
+- [x] Cloud prepared: DNS record and isolated container deployed; note/handover/transcription checked through server loopback. This is **not** public API verification.
+- [ ] For a real team demo: finish the public API HTTPS setup in [deploy/README.md](../deploy/README.md). Automated certificate setup was blocked in the preparation environment.
+- [ ] For a real team demo: create a dedicated Telegram bot and team groups, configure them privately, then verify a message, Seen acknowledgement and reply. No live bot was available during preparation.
 - [ ] Even developer portal (optional): upload `omotenashi.ehpk` as a beta build so it survives a locked phone.
 - [ ] Open every link above in a private window; the video plays without a login.
 - [ ] Fill the DoraHacks form from this page and press **Submit** (not just Save).
+
+The browser demo and film do not depend on the two real-team setup items. Keep the integration limits above in the submitted text; do not describe simulated receipts as proof of live Telegram delivery.
