@@ -13,16 +13,23 @@ Same shape as Pinpoint Cloud, on its own port, folder, container and certificate
 
 The image bakes whisper.cpp `v1.9.6` and `ggml-base.en.bin` (pinned, sha256 checked), runs Node 22 as uid 10001 on a read-only root filesystem.
 
+## Current preparation status (2026-11-28)
+
+- The isolated service is deployed on the existing host, version 0.1.1, with a healthy container. Source hashes were checked against the tested local files. Pinpoint's container was not restarted.
+- Server-loopback checks passed for cross-origin headers (including `Origin: null`), saving/reading a note and building a rule-based handover. A nine-second clip of the demo's synthetic narration was transcribed successfully by the installed Whisper model. This is not a live microphone or G2 test.
+- The public API's HTTPS setup was blocked by the preparation environment. The public URL is **not ready**, even though the container is healthy. Finish the first-time HTTPS step below, then require public health and workflow checks.
+- No Omotenashi bot token or team groups were available, so Telegram is `dry-run`, Claude is off, and there is no verified real delivery/Seen/reply round trip. Do not reuse Pinpoint's bot, which has its own receiver.
+- The public website, demo film and G2 Practice mode are independent of this service.
+
 ## First time
 
 ```bash
 # 1. DNS: Cloudflare, zone qolso.com, A record omotenashi-api -> <server IP>, proxied.
-# 2. nginx site (HTTP part serves the ACME challenge):
-scp deploy/nginx-omotenashi-api.conf $OMOTENASHI_DEPLOY_HOST:/tmp/
-ssh $OMOTENASHI_DEPLOY_HOST 'sudo mv /tmp/nginx-omotenashi-api.conf /etc/nginx/sites-available/omotenashi-api.qolso.com'
-# 3. Container, then certificate + enable the site:
-./deploy/deploy.sh
+# 2. Bootstrap HTTP challenge, issue the certificate, then enable HTTPS:
+export OMOTENASHI_ACME_EMAIL=you@example.com
 ./deploy/setup-https.sh
+# 3. Build the isolated container and require a successful public health check:
+./deploy/deploy.sh
 ```
 
 ## Connectors (optional)

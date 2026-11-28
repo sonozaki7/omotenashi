@@ -342,4 +342,4 @@ export interface Effect {
 }
 
 /** Health of the connection between the glasses and the restaurant. */
-export type Link = "sample" | "live" | "offline";
+export type Link = "sample" | "cloud" | "live" | "offline";

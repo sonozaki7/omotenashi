@@ -23,7 +23,7 @@ const server = createApp({
   ...(env.telegramSecret ? { telegramSecret: env.telegramSecret } : {}),
   telegramPoll: env.telegramPoll,
   trustProxy: env.trustProxy,
-  version: "0.1.0",
+  version: "0.1.1",
 });
 
 async function syncConnectors() {

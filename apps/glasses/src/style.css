@@ -27,7 +27,7 @@ body {
   gap: 12px;
 }
 
-.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .top p { margin: 0; }
 .brand { font-weight: 700; font-size: 20px; display: flex; align-items: center; gap: 10px; letter-spacing: 0.01em; }
 .mark {

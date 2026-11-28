@@ -164,7 +164,10 @@ export function createApp(deps: Deps): http.Server {
       const mode = modeOf(url);
 
       if (url.pathname === "/api/floor" && req.method === "GET") {
-        send(res, 200, deps.rooms.floor(key, mode, shared));
+        send(res, 200, {
+          ...deps.rooms.floor(key, mode, shared),
+          connection: { telegram: team && deps.telegram.live ? "configured" : team ? "dry-run" : "unlinked" },
+        });
         return;
       }
       if (url.pathname === "/api/reset" && req.method === "POST") {

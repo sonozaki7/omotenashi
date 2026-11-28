@@ -61,7 +61,7 @@ echo "public endpoint not healthy yet; checking the container through SSH loopba
 if body="$(ssh "$HOST" "curl -fsS --max-time 5 'http://127.0.0.1:${LOCAL_PORT}/api/health'" 2>/dev/null)"; then
   echo "container health OK (public layer not reachable): ${body}"
   echo "Public URL check: curl -sS ${PUBLIC_URL}/api/health"
-  exit 0
+  exit 1
 fi
 
 echo "health check FAILED — inspect with:"

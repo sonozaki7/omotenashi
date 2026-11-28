@@ -193,7 +193,7 @@ function heading(page: Page, content: string, width = 552): void {
 }
 
 function practice(state: State): string {
-  return state.ui.link === "sample" ? " · Practice" : state.ui.link === "offline" ? " · Offline Practice" : "";
+  return state.ui.link === "sample" ? " · Practice" : state.ui.link === "offline" ? " · Offline Practice" : state.ui.link === "cloud" ? " · No Telegram" : "";
 }
 
 function put(page: Page, name: string, content: string, y: number, brightness = 3, lines = 1, x = 16, width = W - x - 8): void {
@@ -721,7 +721,7 @@ function confirmScreen(state: State, now: number): Hud {
   }
   put(page, "body", action.text, 41, 4, 5, large ? 142 : 16);
   const left = Math.max(0, Math.ceil((pending.until - now) / 1000));
-  put(page, "countdown", `${ui.link === "live" ? "Queue" : message ? "Send" : "Save"} in ${left}s`, 179, 3);
+  put(page, "countdown", `${ui.link === "live" || ui.link === "cloud" ? "Queue" : message ? "Send" : "Save"} in ${left}s`, 179, 3);
   put(page, "voice-controls", 'Say "yes" now or "cancel" to stop.', 216, 2);
   strip(page, state, [{ gesture: "tap", does: "check" }, { gesture: "double", does: "back" }]);
   put(page, "footer", "Tap: confirm · Double-tap: cancel", 254, 2, 1, ui.icons ? 218 : 16);

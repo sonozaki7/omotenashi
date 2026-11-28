@@ -1,6 +1,6 @@
 {
   "name": "omotenashi-workspace",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Omotenashi: the floor, the kitchen and every guest's allergies on Even G2, hands-free.",
   "engines": { "node": ">=22.13.0" },

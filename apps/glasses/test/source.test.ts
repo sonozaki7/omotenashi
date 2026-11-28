@@ -3,6 +3,20 @@ import { test } from "node:test";
 import { apply } from "../../../shared/engine";
 import { CloudSource, SampleSource } from "../src/source";
 
+test("Cloud reports Telegram only when this room is configured; absent metadata fails closed", async () => {
+  const original = globalThis.fetch;
+  const baseline = new SampleSource("counter", () => 60_000).floor();
+  try {
+    for (const telegram of [undefined, "unlinked", "dry-run", "configured"]) {
+      globalThis.fetch = async () => Response.json({ floor: baseline, version: "1", ...(telegram ? { connection: { telegram } } : {}) });
+      const source = await CloudSource.connect("https://test.invalid", "device", "counter", "TEST");
+      assert.equal(source.link, telegram === "configured" ? "live" : "cloud");
+    }
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 test("Practice delivers pending -> sent -> seen, then may add a teammate reply", async () => {
   let now = 60_000;
   const source = new SampleSource("counter", () => now);

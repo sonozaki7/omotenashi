@@ -476,7 +476,7 @@ function commitPending(state: State, now: number): Step {
   if (!action) return { state, commands: [] };
   const previous = back(state);
   const until = now + UNDO_MS;
-  if (state.ui.link === "live") {
+  if (state.ui.link === "live" || state.ui.link === "cloud") {
     // Telegram posts can't reliably be recalled. Hold the post locally until Undo expires.
     const item = { action, until };
     const ui = flash({ ...previous.ui, queue: [...previous.ui.queue, item], undo: { kind: "queued", item, until } }, action.type === "message" ? "Queued to send" : "Queued to save", now);

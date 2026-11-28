@@ -180,7 +180,8 @@ export function deviceId(storage: Pick<Storage, "getItem" | "setItem"> | undefin
 }
 
 export class CloudSource implements FloorSource {
-  readonly link: Link = "live";
+  private telegramConfigured = false;
+  get link(): Link { return this.telegramConfigured ? "live" : "cloud"; }
   private current: Floor;
   private timer: ReturnType<typeof setInterval> | undefined;
   private listener: ((floor: Floor) => void) | undefined;
@@ -218,8 +219,12 @@ export class CloudSource implements FloorSource {
     const revision = this.revision;
     const response = await fetch(`${this.base}/api/floor?mode=${this.mode}`, { headers: this.headers(), signal: AbortSignal.timeout(6000) });
     if (!response.ok) throw new Error(`floor ${response.status}`);
-    const body = await response.json() as { floor: Floor; version: string };
-    if (revision !== this.revision || body.version === this.version) return false;
+    const body = await response.json() as { floor: Floor; version: string; connection?: { telegram: string } };
+    if (revision !== this.revision) return false;
+    const configured = body.connection?.telegram === "configured";
+    const connectionChanged = configured !== this.telegramConfigured;
+    this.telegramConfigured = configured;
+    if (body.version === this.version) return connectionChanged;
     this.version = body.version;
     this.current = refresh(body.floor, Date.now());
     return true;

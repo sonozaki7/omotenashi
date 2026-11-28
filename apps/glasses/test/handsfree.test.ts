@@ -68,7 +68,7 @@ test("messages accept aliases and punctuation, preserve message words and detect
   });
 });
 
-const state = (link: "sample" | "live" = "sample"): State => ({ floor: diner(), ui: initialUi("floor", link) });
+const state = (link: "sample" | "cloud" | "live" = "sample"): State => ({ floor: diner(), ui: initialUi("floor", link) });
 
 test("press, speak, release: confirm after 3 seconds without retaining ignored speech", () => {
   const s = state();
@@ -104,8 +104,8 @@ test("cancel stops a pending note; undo removes just that note, preserving updat
   assert.equal(ambient(state(), "yes", T).state.ui.screen, "now");
 });
 
-test("live voice sends no irreversible action until the undo window expires", () => {
-  const preview = ambient(state("live"), "Tell the kitchen salmon in 4 min", T).state;
+for (const link of ["live", "cloud"] as const) test(`${link} voice sends no irreversible action until the undo window expires`, () => {
+  const preview = ambient(state(link), "Tell the kitchen salmon in 4 min", T).state;
   const confirmed = ambient(preview, "send", T + 20);
   assert.equal(confirmed.state.ui.queue.length, 1);
   assert.deepEqual(confirmed.commands, []);

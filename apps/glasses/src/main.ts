@@ -86,7 +86,7 @@ function render() {
   void hardware?.render(hud);
   el.canvas.setAttribute("aria-label", hud.text.filter((box) => !box.capture && box.content).map((box) => box.content).join(" · "));
   el.link.dataset.state = state.ui.link;
-  el.link.textContent = state.ui.link === "live" ? "Live" : state.ui.link === "offline" ? "Offline: Practice" : "Practice";
+  el.link.textContent = state.ui.link === "live" ? "Telegram configured" : state.ui.link === "cloud" ? "Cloud · No Telegram" : state.ui.link === "offline" ? "Offline: Practice" : "Practice";
   el.venue.textContent = `${state.floor.venue.name} · ${state.floor.venue.kind}`;
   el.modes.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.mode === state.floor.mode)));
   el.listen.setAttribute("aria-pressed", String(phoneListening));
@@ -101,7 +101,7 @@ function render() {
 }
 
 function setFloor(floor: Floor) {
-  state = floorChanged(state, floor);
+  state = floorChanged({ ...state, ui: { ...state.ui, link: source.link } }, floor);
   render();
 }
 
@@ -438,7 +438,7 @@ async function boot() {
   if (apiBase && room) {
     try {
       source = await CloudSource.connect(apiBase, deviceId(storage), mode, room);
-      state = maybeInterrupt({ floor: source.floor(), ui: initialUi(mode, "live", state.ui.icons, state.ui.handsFree, coachPref === "on") });
+      state = maybeInterrupt({ floor: source.floor(), ui: initialUi(mode, source.link, state.ui.icons, state.ui.handsFree, coachPref === "on") });
     } catch (error) {
       console.info("[omotenashi] cloud unavailable, running Practice", error);
       state = { ...state, ui: { ...state.ui, link: DEVICE_BUILD ? "sample" : "offline" } };

@@ -153,6 +153,20 @@ async function eventually(check: () => boolean): Promise<void> {
   assert.fail("Expected state change did not arrive");
 }
 
+test("http: room connection status distinguishes configured Telegram, dry-run and an unlinked room", async (t) => {
+  const configured = await http(t, { telegram: bot().telegram });
+  const dry = await http(t);
+  const connection = async (base: string, room: string) => {
+    const response = await fetch(`${base}/api/floor`, { headers: { "x-omotenashi-device": "device-status", "x-omotenashi-room": room } });
+    assert.equal(response.status, 200);
+    return ((await response.json()) as { connection: { telegram: string } }).connection.telegram;
+  };
+  assert.equal(await connection(configured.base, "ROSIES"), "configured");
+  assert.equal(await connection(configured.base, "WRONG"), "unlinked");
+  assert.equal(await connection(configured.base, ""), "unlinked");
+  assert.equal(await connection(dry.base, "ROSIES"), "dry-run");
+});
+
 test("http: devices get private samples; team actions are shared; voice returns only the permitted transcript", async (t) => {
   let transcript = "What a beautiful evening.";
   const app = await http(t, { whisper: { transcribe: async () => transcript } });

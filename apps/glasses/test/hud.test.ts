@@ -29,6 +29,8 @@ function everyScreen(): [string, Hud][] {
   const surface = (state: State, screen: Screen, ui: Partial<State["ui"]> = {}) =>
     add(screen, { ...state, ui: { ...state.ui, ...ui, screen } });
   add("now", d);
+  add("cloud without Telegram", { ...d, ui: { ...d.ui, link: "cloud" } });
+  add("counter without Telegram", { ...c, ui: { ...c.ui, link: "cloud" } });
   add("now scrolled", { ...d, ui: { ...d.ui, cursor: 9 } });
   surface(d, "table", { table: "4" });
   surface(d, "table", { table: "5" });
