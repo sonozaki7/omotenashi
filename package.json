@@ -10,6 +10,7 @@
     "dev:glasses": "npm --prefix apps/glasses run dev",
     "dev:web": "npm --prefix apps/web run dev",
     "dev:server": "npm --prefix apps/server run dev",
-    "pack": "npm --prefix apps/glasses run pack"
+    "pack": "npm --prefix apps/glasses run pack",
+    "video": "npm --prefix video run build"
   }
 }

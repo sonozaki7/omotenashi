@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Omotenashi · Film stage</title>
+  <link rel="stylesheet" href="./src/stage.css">
+</head>
+<body>
+  <main id="stage">
+    <header>
+      <p class="brand"><span aria-hidden="true"></span> Omotenashi</p>
+      <p class="proof">Practice data · the real app, in a simulator</p>
+    </header>
+    <section id="feature">
+      <div class="heading">
+        <p id="chapter" class="eyebrow"></p>
+        <h1 id="title"></h1>
+      </div>
+      <div class="showcase">
+        <div class="display">
+          <div class="lens"><canvas aria-label="Live rendering of the glasses display"></canvas></div>
+          <div class="under">
+            <p class="eyebrow">Even G2 view <span class="ghost">/</span> 576 × 288</p>
+            <p id="gesture" hidden></p>
+            <p id="heard" hidden></p>
+          </div>
+        </div>
+        <aside id="board" aria-label="Practice context"></aside>
+      </div>
+    </section>
+    <section id="card" hidden>
+      <p id="card-kicker" class="eyebrow"></p>
+      <h1 id="card-title"></h1>
+      <p id="card-sub"></p>
+      <div id="card-link"></div>
+    </section>
+    <footer>
+      <div id="edit-progress" aria-hidden="true"></div>
+      <p id="caption"></p>
+      <p id="count" aria-hidden="true"></p>
+    </footer>
+  </main>
+  <script type="module" src="./src/stage.ts"></script>
+</body>
+</html>
