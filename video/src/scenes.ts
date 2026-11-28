@@ -104,7 +104,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "coach", chapter: "02 / The floor", title: "Learn before a live shift",
+    id: "coach", chapter: "02 / Training", title: "Learn before a live shift",
     narration: "New to the counter? Coach shows how to serve a piece and what to say. Look up aburi, a quick sear, in the glossary.",
     speech: "New to the counter? Coach shows how to serve a piece and what to say. Look up ah boo ree, a quick sear, in the glossary.",
     caption: "Practice the service and get to know the menu language.",
@@ -118,7 +118,7 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "diner", chapter: "02 / The floor", title: "Keep table service on track",
+    id: "diner", chapter: "03 / The floor", title: "Keep table service on track",
     narration: "On the diner floor, a chowder order clashes with a guest's shellfish allergy. The server can record the swap, then check what's next at table four.",
     caption: "Catch the allergy, then get back to the steps of service.",
     minimum: 13, panel: "diner",
@@ -130,12 +130,12 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "hotel", chapter: "03 / The team", title: "Reach housekeeping",
+    id: "hotel", chapter: "04 / The team", title: "Reach housekeeping",
     narration: "Message housekeeping. Room four twelve needs towels. The same flow works for another team, without pulling out a phone.",
     caption: "Each team has its own chat. This request goes to Housekeeping.",
     minimum: 11, panel: "chat", channel: "housekeeping",
-    // TODO: Use the app's built-in Hotel practice room once present. The fallback seeds a practice channel.
-    fallback: "Housekeeping practice channel",
+    // A practice floor with a hotel's team chats (shared HOTEL_CHANNELS); the app has no hotel screens.
+    fallback: "Hotel team chats, practice floor",
     beats: [
       { at: 0, kind: "go", room: "hotel" },
       { at: 3250, kind: "voice", text: "message housekeeping room 412 needs towels",
@@ -147,15 +147,16 @@ export const scenes: Scene[] = [
     ],
   },
   {
-    id: "handover", chapter: "03 / The team", title: "Hand over the shift",
-    narration: "Back at the diner, the manager's handover summarizes where service stands and which tables have severe allergies.",
+    id: "handover", chapter: "04 / The team", title: "Hand over the shift",
+    narration: "Back at the counter, one tap sends the manager a handover: the course, the allergy swap, the note on seat three, and anything still open.",
     caption: "The next shift starts with the details that matter.",
     minimum: 10, panel: "chat", channel: "manager",
     beats: [
-      { at: 0, kind: "go", room: "diner" },
-      ring(250, "double"), { at: 750, kind: "select", target: { screen: "notes" } }, ring(1250, "tap"),
-      { at: 2500, kind: "handover" },
-      status(4000, "manager", "sent"), status(5500, "manager", "seen"),
+      // The counter is still where the Coach scene left it (glossary card): two steps back to the list.
+      { at: 0, kind: "go", room: "counter" },
+      ring(250, "double"), ring(500, "double"), { at: 1000, kind: "select", target: { screen: "notes" } }, ring(1500, "tap"),
+      { at: 2750, kind: "handover" },
+      status(4250, "manager", "sent"), status(5750, "manager", "seen"),
     ],
   },
   {

@@ -56,15 +56,13 @@ function practiceRoom(next: Room): Floor {
     return floor;
   }
   if (next === "hotel") {
-    const hotelFloor = (sample as typeof sample & { hotelFloor?: (t: number) => Floor }).hotelFloor;
-    if (hotelFloor) return hotelFloor(now);
-    // One local practice channel, without inventing a Hotel product screen.
+    // The app has no hotel screens; this is a practice floor with a hotel's team chats only.
     usesHotelFallback = true;
     const base = sample.dinerFloor(now);
     return {
       ...base, tables: [], menu: [], reservations: [],
       venue: { name: "Hotel practice", kind: "Hotel", section: "Guest services" },
-      channels: [{ id: "housekeeping", name: "Housekeeping", icon: "door", quick: ["On it", "Done"] }],
+      channels: sample.HOTEL_CHANNELS,
     };
   }
   return sample.dinerFloor(now);
