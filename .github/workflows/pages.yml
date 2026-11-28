@@ -1,8 +1,8 @@
 name: Deploy website
 
 # Builds apps/web (Vite + TypeScript) and the glasses app (/app/) into the GitHub Pages artifact at
-# https://omotenashi.qolso.com/. Static assets (fonts, media, OG image, favicon,
-# CNAME) still live in apps/site; Vite copies them into the built output.
+# https://omotenashi.qolso.com/. Vite copies static assets from apps/site and
+# current screenshots and demo media from docs/media into the built output.
 # Build output is never committed.
 
 on:
@@ -11,6 +11,7 @@ on:
     paths:
       - "apps/web/**"
       - "apps/site/**"
+      - "docs/media/**"
       - "shared/**"
       - "apps/glasses/src/**"
       - ".github/workflows/pages.yml"
@@ -57,7 +58,10 @@ jobs:
         run: |
           test -f apps/web/dist/index.html
           test -f apps/web/dist/CNAME
-          test -f apps/web/dist/media/hud/hud-floor-allergy.png
+          test -f apps/web/dist/media/social.jpg
+          if test -f docs/media/omotenashi-demo.mp4; then
+            test -f apps/web/dist/media/omotenashi-demo.mp4
+          fi
           test -f apps/web/dist/app/index.html
           test -f apps/web/dist/media/g2-qr.svg
 

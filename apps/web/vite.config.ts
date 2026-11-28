@@ -1,5 +1,6 @@
 import { fileURLToPath, URL } from "node:url";
 import qrcode from "qrcode-generator";
+import { mediaPlugin } from "./media-plugin.ts";
 import { defineConfig, type Plugin } from "vite";
 
 /** The installed glasses build the QR code opens (Even app -> Even Hub -> Scan QR). */
@@ -11,7 +12,7 @@ function g2QrPlugin(): Plugin {
     const code = qrcode(0, "M");
     code.addData(G2_APP_URL);
     code.make();
-    return code.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    return code.createSvgTag({ cellSize: 6, margin: 24, scalable: true });
   };
   return {
     name: "omotenashi-g2-qr",
@@ -30,7 +31,7 @@ function g2QrPlugin(): Plugin {
 export default defineConfig({
   base: "./",
   publicDir: fileURLToPath(new URL("../site", import.meta.url)),
-  plugins: [g2QrPlugin()],
+  plugins: [g2QrPlugin(), mediaPlugin()],
   build: { target: "es2022", assetsInlineLimit: 0, sourcemap: false },
-  server: { host: "127.0.0.1", port: 4391, strictPort: true },
+  server: { host: "127.0.0.1", port: 0, strictPort: true },
 });

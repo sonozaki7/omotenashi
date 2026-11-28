@@ -3,163 +3,287 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Omotenashi</title>
-    <meta name="description" content="Omotenashi puts the floor, the kitchen and every guest's allergies on Even G2 smart glasses. Hands-free, for servers and chefs." />
-    <meta property="og:title" content="Omotenashi: hospitality, heads-up" />
-    <meta property="og:description" content="Tables, tickets and every guest's allergies on Even G2. Say it, don't tap it." />
-    <meta property="og:image" content="https://omotenashi.qolso.com/media/hud/hud-floor-allergy.png" />
+    <title>Omotenashi — Heads-up hospitality for Even G2</title>
+    <meta name="description" content="See the next course, guest preferences and service cues on Even G2. Rehearse an omakase seating or a diner rush in the browser." />
+    <link rel="canonical" href="https://omotenashi.qolso.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Omotenashi" />
+    <meta property="og:url" content="https://omotenashi.qolso.com/" />
+    <meta property="og:title" content="Omotenashi — Heads-up hospitality" />
+    <meta property="og:description" content="The next course, guest preferences and service cues, at a glance. Try an omakase seating or a diner rush in your browser." />
+    <meta property="og:image" content="https://omotenashi.qolso.com/media/social.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Omotenashi, heads-up hospitality, with green omakase and diner displays." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Omotenashi — Heads-up hospitality" />
+    <meta name="twitter:description" content="Service cues on Even G2. Try an omakase seating or a diner rush in your browser." />
+    <meta name="twitter:image" content="https://omotenashi.qolso.com/media/social.jpg" />
+    <meta name="twitter:image:alt" content="Omotenashi, heads-up hospitality, with green omakase and diner displays." />
     <meta name="theme-color" content="#f5efe4" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/media/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <header class="nav">
-      <a class="brand" href="#top"><span class="noren" aria-hidden="true"><i></i><i></i><i></i></span>Omotenashi</a>
+    <a class="skip button" href="#main">Skip to content</a>
+    <header class="nav wrap">
+      <a class="brand" href="#main"><span class="noren" aria-hidden="true"><i></i><i></i><i></i></span>Omotenashi</a>
       <nav aria-label="Sections">
-        <a href="#stories">Stories</a>
-        <a href="#voice">Hands-free</a>
+        <a href="#chef">On shift</a>
+        <a href="#training">Training</a>
         <a href="#hud">The display</a>
-        <a href="#try">Try it</a>
       </nav>
+      <a class="button nav-cta" href="#g2">Install on G2 <span aria-hidden="true">↗</span></a>
     </header>
 
-    <main id="top">
-      <section class="hero">
+    <main id="main" tabindex="-1">
+      <div class="wrap hero">
         <div class="hero-copy">
-          <p class="kicker">おもてなし · <em>omotenashi</em>, wholehearted hospitality</p>
-          <h1>Every guest, every table,<br />every allergy. Heads up.</h1>
-          <p class="lede">Omotenashi is an Even G2 app for the people who host: the server running six tables in a diner and the omakase chef with rice on their hands. It listens for what matters and shows the next thing that needs you, so you can look at your guests instead of a screen.</p>
-          <ul class="proof">
-            <li><span data-icon="alert"></span>Catches a severe allergy before the plate leaves the pass</li>
-            <li><span data-icon="mic"></span>Hands-free: say "seat 3 done", "yes", "86 uni"</li>
-            <li><span data-icon="telegram"></span>The kitchen gets it in its Telegram group, with buttons</li>
-          </ul>
-          <p class="cta"><a class="button primary" href="#try">Try the simulator</a> <a class="button" href="#stories">See the two stories</a></p>
+          <p class="kicker"><span lang="ja">おもてなし</span> <span aria-hidden="true">/</span> For Even G2</p>
+          <h1>Eyes on your guests.<br /><em>Details in view.</em></h1>
+          <p class="lede">See what to serve, what guests prefer, and what to do next on your Even G2 glasses.</p>
+          <p class="audience">For omakase chefs, diner servers, hotel teams, and anyone training to join them.</p>
+          <div class="cta">
+            <a class="button primary" href="#try">Try a practice service <span aria-hidden="true">↓</span></a>
+            <!-- demo:only --><a class="button" href="#demo"><span aria-hidden="true">▶</span> Watch the demo</a><!-- /demo:only -->
+            <a class="text-link" href="#g2">Install on G2</a>
+          </div>
         </div>
 
-        <figure class="sim" id="try" aria-labelledby="sim-title">
-          <figcaption class="sim-head">
-            <h2 id="sim-title">Live simulator</h2>
-            <div class="rooms" role="group" aria-label="Room">
-              <button type="button" data-mode="floor" aria-pressed="true"><span data-icon="table"></span>Diner</button>
-              <button type="button" data-mode="counter" aria-pressed="false"><span data-icon="nigiri"></span>Omakase</button>
+        <section class="sim" id="try" tabindex="-1" aria-labelledby="sim-title">
+          <div class="sim-head">
+            <div>
+              <p class="sim-live"><span aria-hidden="true"></span> Live simulator</p>
+              <h2 id="sim-title">Practice service</h2>
             </div>
-          </figcaption>
-          <div class="lens">
-            <canvas id="hud" width="1152" height="576" role="img" aria-label="What the glasses show"></canvas>
+            <div class="rooms" role="group" aria-label="Practice service">
+              <button type="button" data-mode="counter" aria-pressed="true"><span data-icon="nigiri" aria-hidden="true"></span>Omakase</button>
+              <button type="button" data-mode="floor" aria-pressed="false"><span data-icon="table" aria-hidden="true"></span>Diner</button>
+            </div>
           </div>
-          <p class="ear" id="ear" role="status">This is the real glasses app, running a sample service. Things will happen on their own.</p>
-          <div class="say" role="group" aria-label="Say something">
-            <p class="say-label">Say it out loud <button type="button" id="mic" class="mic" aria-pressed="false"><span data-icon="mic"></span><span id="mic-label">Use my mic</span></button> or tap a phrase:</p>
-            <div class="chips" id="chips"></div>
+          <div class="lens" id="lens" tabindex="0" role="group" aria-label="Glasses display" aria-describedby="keys">
+            <canvas id="hud-canvas" width="1152" height="576" role="img" aria-label="Practice service display"></canvas>
+          </div>
+          <p class="sr-only" id="hud-readout" role="status"></p>
+          <noscript><p>Enable JavaScript to try the service, or <a href="#hud">see the display gallery</a>.</p></noscript>
+          <div class="ring" role="group" aria-label="Simulated R1 ring controls">
+            <button type="button" data-input="up" aria-label="Swipe up"><span data-icon="up" aria-hidden="true"></span></button>
+            <button type="button" data-input="down" aria-label="Swipe down"><span data-icon="down" aria-hidden="true"></span></button>
+            <button type="button" data-input="tap"><span data-icon="tap" aria-hidden="true"></span>Tap</button>
+            <button type="button" data-input="double"><span data-icon="double" aria-hidden="true"></span>Back</button>
+            <button type="button" id="coach" aria-pressed="false"><span data-icon="coach" aria-hidden="true"></span>Coach</button>
+            <button type="button" id="restart"><span data-icon="undo" aria-hidden="true"></span>Restart</button>
+          </div>
+          <p class="keys" id="keys">Focus the display to use ↑ / ↓, Enter to tap, and Esc to go back.</p>
+          <details class="say" open>
+            <summary>Try a note or team message</summary>
+            <div class="chips" id="chips" aria-label="Example phrases" role="group"></div>
             <form id="say-form" class="say-form">
-              <label class="sr-only" for="say-input">Type what you would say</label>
-              <input id="say-input" type="text" autocomplete="off" placeholder="Type anything you'd say on the floor" />
-              <button type="submit">Say</button>
+              <label class="sr-only" for="say-input">Type a note or team message</label>
+              <input id="say-input" type="text" maxlength="220" autocomplete="off" placeholder="Type a note or message" />
+              <button type="submit">Try it</button>
             </form>
-          </div>
-          <div class="ring" role="group" aria-label="R1 ring">
-            <button type="button" data-input="up" aria-label="Swipe up"><span data-icon="up"></span></button>
-            <button type="button" data-input="down" aria-label="Swipe down"><span data-icon="down"></span></button>
-            <button type="button" data-input="tap"><span data-icon="tap"></span>Tap</button>
-            <button type="button" data-input="double"><span data-icon="double"></span>Back</button>
-            <button type="button" id="restart"><span data-icon="undo"></span>Restart</button>
-          </div>
-          <p class="keys">Keyboard: arrows swipe, Enter taps, Esc goes back.</p>
-        </figure>
-      </section>
+            <button type="button" id="mic" class="mic" aria-pressed="false"><span data-icon="mic" aria-hidden="true"></span><span id="mic-label">Use my mic</span></button>
+            <p class="ear" id="ear" role="status">Fictional service. Nothing is sent to Telegram.</p>
+          </details>
+        </section>
+      </div>
 
-      <section class="band" id="stories">
-        <h2>Two rooms, one idea</h2>
-        <p class="section-lede">Hospitality is a hundred small promises at once. Omotenashi keeps the ones you can't see: the allergy on seat 2, the check table 6 asked for, the course seat 6 hasn't finished.</p>
-        <div class="stories">
-          <article class="story">
-            <header><span data-icon="table" data-size="28"></span><h3>The diner server</h3></header>
-            <p>Friday, 7:40 pm. Eight tables in section B. The glasses show the floor as eight tiles and one list: what needs you, oldest first. A ticket for clam chowder lands for table 4, seat 2. Dana has a severe shellfish allergy. The whole display turns into one warning before the kitchen fires it.</p>
-            <ol class="beats">
-              <li><b>Glance.</b> Check at T6, refill at T7, the Parks arriving with a tree-nut allergy.</li>
-              <li><b>Catch.</b> <q>ALLERGY · Table 4 · seat 2. Clam chowder contains shellfish. Swap to tomato soup.</q></li>
-              <li><b>Act.</b> Say <q>yes</q>. The swap goes to the kitchen's Telegram group, bold, with a Seen button.</li>
-              <li><b>Ask.</b> A guest asks if the chowder has dairy. The glasses answer before you could open the menu.</li>
-            </ol>
-            <img src="media/hud/hud-floor-allergy.png" alt="Glasses display: ALLERGY, Table 4 seat 2, clam chowder contains shellfish, swap to tomato soup" loading="lazy" width="576" height="288" />
-          </article>
-          <article class="story">
-            <header><span data-icon="nigiri" data-size="28"></span><h3>The omakase chef</h3></header>
-            <p>Eight seats, fourteen courses, both hands in the rice. The ring stays in a pocket. The counter is eight tiles: who is still eating, who can't have what, who is celebrating. The chef already narrates every course to the guests; Omotenashi listens to that.</p>
-            <ol class="beats">
-              <li><b>Before plating.</b> Next is hotate, a scallop. Seat 3, Ms. Chen, severe shellfish: <q>swap to kanpachi?</q> <q>Yes.</q></li>
-              <li><b>Pace.</b> <q>Seat 6 done.</q> Everyone is clear; the cursor sits on the next course.</li>
-              <li><b>Call it.</b> <q>Next, Hokkaido scallop with sudachi.</q> That is the command: course 4 goes out, swaps listed.</li>
-              <li><b>Listen.</b> A guest says <q>I'm allergic to sesame, actually.</q> It waits on the glasses for a <q>yes</q>.</li>
-            </ol>
-            <img src="media/hud/hud-counter-now.png" alt="Glasses display: the omakase counter as eight seat tiles with allergens and guest notes" loading="lazy" width="576" height="288" />
-          </article>
+      <aside class="wrap judge" aria-labelledby="judge-title">
+        <div><p class="kicker">Hackathon quick start</p><h2 id="judge-title">For judges: try it in 60 seconds</h2></div>
+        <ol>
+          <li>Pick <strong>Omakase</strong>. Tap to record the practice swap if an allergy alert appears. Use <strong>Tap</strong> again to open the course.</li>
+          <li>Turn on <strong>Coach</strong> to see a serving tip. Switch to <strong>Diner</strong> for a different service.</li>
+          <li>Try the kitchen message. Tap <strong>Cancel</strong> before the preview ends.</li>
+        </ol>
+        <a class="text-link" href="#try">Open the simulator <span aria-hidden="true">↑</span></a>
+      </aside>
+
+      <section class="wrap band feature" id="chef">
+        <div>
+          <p class="kicker"><span class="index">01</span> For the chef</p>
+          <h2>Know the course.<br />Know the guest.</h2>
+          <p class="section-lede">At the omakase counter, see what is ready to serve and which seats need a different plate.</p>
+          <dl class="detail-list">
+            <div><dt>Course cards</dt><dd>Origin, season, preparation, how to serve it, and a short line to say to guests.</dd></div>
+            <div><dt>Guest cards</dt><dd>Less rice, light wasabi, left-handed, sake preferences, past visits, favorites, allergies, and notes.</dd></div>
+            <div><dt>Seat by seat</dt><dd>See who's still eating, spot a menu conflict, and check the alternative for that seat.</dd></div>
+          </dl>
+        </div>
+        <div class="display-panel">
+          <p class="display-label"><span>G2 display</span><span>01 / Counter</span></p>
+          <figure data-hud="hud-counter-now"><img alt="Green glasses display with current course and omakase seat tiles" /><figcaption>The counter and its current course.</figcaption></figure>
+          <figure data-hud="hud-counter-course"><img alt="Course card on the glasses with preparation and serving details" /><figcaption>Open a course for the details.</figcaption></figure>
         </div>
       </section>
 
-      <section class="band alt" id="voice">
-        <h2>Hands-free by default</h2>
-        <p class="section-lede">The G2 microphone stays open, and every utterance is sorted into one of five lanes. Four of them do something. The fifth, everything else said in the room, is dropped on the spot. Nothing is recorded or kept.</p>
-        <div class="lanes">
-          <div class="lane"><span data-icon="check" data-size="26"></span><h3>Controls</h3><p><q>yes</q> is a tap. <q>cancel</q>, <q>back</q>, <q>undo</q>, <q>skip</q>. The ring, spoken.</p></div>
-          <div class="lane"><span data-icon="ordered" data-size="26"></span><h3>Staff phrases</h3><p><q>table 4 wants the check</q>, <q>seat 3 done</q>, <q>86 the pie</q>, <q>fire 2</q>. Anything else only after <q>Omo, …</q></p></div>
-          <div class="lane"><span data-icon="ask" data-size="26"></span><h3>Menu questions</h3><p><q>Does the chowder have dairy?</q> from anyone, answered from the allergen matrix.</p></div>
-          <div class="lane"><span data-icon="guest" data-size="26"></span><h3>What guests say</h3><p><q>I'm allergic to sesame.</q> Shown as a suggestion; saved only on your <q>yes</q>.</p></div>
-          <div class="lane muted"><span data-icon="out" data-size="26"></span><h3>Everything else</h3><p>Small talk, the game last night, the soy sauce. Ignored, never stored.</p></div>
+      <section class="wrap band feature reverse" id="floor">
+        <div>
+          <p class="kicker"><span class="index">02</span> For the floor</p>
+          <h2>See what needs you next.</h2>
+          <p class="section-lede">On a busy diner shift, keep the whole section in view without looking down at a phone.</p>
+          <dl class="detail-list">
+            <div><dt>Table tiles</dt><dd>See which tables are seated, eating, ready for the check, or waiting to be cleared.</dd></div>
+            <div><dt>Steps of service</dt><dd>Open a table for its next step. Open a dish card for ingredients and recorded allergens.</dd></div>
+            <div><dt>Allergy alerts</dt><dd>A known conflict interrupts the display with the seat, dish, and menu-listed swap to verify with the kitchen.</dd></div>
+          </dl>
         </div>
-        <p class="fine">Every spoken action shows on the glasses for three seconds before it is saved, so <q>cancel</q> always wins. The ring still works for everything, and push-to-talk (hold) is there when the room is loud.</p>
+        <div class="display-panel">
+          <p class="display-label"><span>G2 display</span><span>02 / Floor</span></p>
+          <figure data-hud="hud-floor-now"><img alt="Green glasses display of the diner floor with table tiles" /><figcaption>Table status and the next things that need attention.</figcaption></figure>
+          <figure data-hud="hud-floor-allergy"><img alt="Allergy alert on the glasses identifying the affected diner seat and a menu swap" /><figcaption>A conflict gets its own screen.</figcaption></figure>
+        </div>
       </section>
 
-      <section class="band" id="hud">
-        <h2>A display an ordinary person reads at a glance</h2>
-        <p class="section-lede">576 × 288 pixels of green. The chrome is icons and numbers; the content is words. A severe allergen is a filled tile you can't miss; what needs you is brightest.</p>
+      <section class="band tinted" id="training">
+        <div class="wrap">
+          <p class="kicker"><span class="index">03</span> Coach &amp; Practice</p>
+          <h2>Rehearse before your first shift.</h2>
+          <p class="section-lede">New to hospitality? Learn the order of service and the language of the room before you’re in front of a guest.</p>
+          <div class="two">
+            <article class="card course">
+              <span class="tile-icon" data-icon="words" aria-hidden="true"></span>
+              <h3>Coach</h3>
+              <p>See what to do next, what to say, and why it matters. Open reference cards for steps of service, etiquette, common terms, and useful phrases.</p>
+            </article>
+            <article class="card course">
+              <span class="tile-icon" data-icon="sample" aria-hidden="true"></span>
+              <h3>Practice</h3>
+              <p>Run a Friday diner rush or an omakase seating on G2 or in your browser. Restart any time. The guests, orders, and team messages are fictional.</p>
+            </article>
+          </div>
+          <p class="cta"><a class="button primary" href="#try">Start practicing <span aria-hidden="true">↑</span></a></p>
+        </div>
+      </section>
+
+      <section class="band wrap feature" id="voice">
+        <div>
+          <p class="kicker"><span class="index">04</span> Notes &amp; messages</p>
+          <h2>Speak to the team, not the menu.</h2>
+          <p class="section-lede">Use the ring to navigate. Voice is just for taking notes and sending short team messages.</p>
+          <dl class="detail-list">
+            <div><dt>Preview first</dt><dd>A note or message shows on the display for three seconds. Say <q>cancel</q> to stop it or use undo after confirming.</dd></div>
+            <div><dt>Conversation stays out</dt><dd>Other speech is ignored and not saved by Omotenashi. Browser mic use is optional and uses your browser’s speech recognition; use the chips or type to try it without audio.</dd></div>
+          </dl>
+        </div>
+        <div class="card phrases">
+          <p class="kicker">Three things you can say</p>
+          <ul>
+            <li><span data-icon="note" aria-hidden="true"></span><div><b>Shift note</b><q>note seat 3 prefers less rice</q></div></li>
+            <li><span data-icon="chef" aria-hidden="true"></span><div><b>Back kitchen</b><q>tell the back two more uni for seat 5</q></div></li>
+            <li><span data-icon="telegram" aria-hidden="true"></span><div><b>Manager</b><q>message the manager walk-in for two at 8:30?</q></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="band tinted" id="teams">
+        <div class="wrap feature">
+          <div>
+            <p class="kicker"><span class="index">05</span> Hotels &amp; bigger teams</p>
+            <h2>Get the right message to the right team.</h2>
+            <p class="section-lede">Each team uses a Telegram group. Replies and <strong>Seen</strong> acknowledgments come back to the glasses. At the end of the shift, the manager gets a handover drawn from what staff noted and sent.</p>
+          </div>
+          <div class="card team-card">
+            <h3><span data-icon="cloche" aria-hidden="true"></span> Restaurant</h3>
+            <ul><li>Back kitchen</li><li>Bar</li><li>Manager</li><li>Host</li></ul>
+            <h3><span data-icon="door" aria-hidden="true"></span> Hotel</h3>
+            <ul><li>Front desk</li><li>Housekeeping</li><li>Concierge</li><li>Maintenance</li><li>Management</li></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="band wrap" id="hud">
+        <p class="kicker"><span class="index">06</span> The G2 display</p>
+        <h2>What’s on the glasses</h2>
+        <p class="section-lede">A 576 × 288 pixel display. Icons show status; short lines tell you what to do with it. These images are renders of the app, not footage through the glasses.</p>
         <div class="gallery">
-          <figure><img src="media/hud/hud-floor-now.png" alt="Diner floor: eight table tiles and the list of what needs you" loading="lazy" width="576" height="288" /><figcaption>The floor: eight tiles, one list, oldest first.</figcaption></figure>
-          <figure><img src="media/hud/hud-floor-table.png" alt="Table 4: seat diagram with allergens and the meal's progress" loading="lazy" width="576" height="288" /><figcaption>A table: every seat's allergies, the meal left to right.</figcaption></figure>
-          <figure><img src="media/hud/hud-floor-answer.png" alt="Menu answer: clam chowder, all ten allergens with the ones it contains lit" loading="lazy" width="576" height="288" /><figcaption>An answer: all ten allergens, the ones in the dish lit.</figcaption></figure>
-          <figure><img src="media/hud/hud-counter-guest.png" alt="A guest said they are allergic to sesame; save it? say yes" loading="lazy" width="576" height="288" /><figcaption>Something a guest said, waiting for your "yes".</figcaption></figure>
+          <figure data-hud="hud-counter-guest"><img alt="Glasses display showing a guest card from the omakase service" /><figcaption>Guest card · Omakase</figcaption></figure>
+          <figure data-hud="hud-floor-table"><img alt="Glasses display with a diner table’s seat details" /><figcaption>Table card · Diner</figcaption></figure>
+          <figure data-hud="hud-floor-dish"><img alt="Glasses display of a dish card and its allergens" /><figcaption>Dish card · Diner</figcaption></figure>
+          <figure data-hud="hud-counter-allergy"><img alt="Glasses display with an allergy conflict at the counter" /><figcaption>Allergy alert · Omakase</figcaption></figure>
+          <figure data-hud="hud-coach-steps"><img alt="Coach steps of service on the glasses display" /><figcaption>Steps of service · Coach</figcaption></figure>
+          <figure data-hud="hud-messages"><img alt="Glasses display with team messages" /><figcaption>Team messages · Voice</figcaption></figure>
         </div>
-        <div class="legend">
-          <div><h3>Allergens</h3><ul id="legend-allergens"></ul></div>
-          <div><h3>Tables</h3><ul id="legend-states"></ul></div>
-          <div><h3>Guests</h3><ul id="legend-tags"></ul></div>
-          <div><h3>Wants you</h3><ul id="legend-alerts"></ul></div>
+        <details class="disclosure">
+          <summary>More screens</summary>
+          <div class="gallery">
+            <figure data-hud="hud-message-confirm"><img alt="Team message preview awaiting confirmation" /><figcaption>Message preview</figcaption></figure>
+            <figure data-hud="hud-note-confirm"><img alt="Note preview awaiting confirmation" /><figcaption>Note preview</figcaption></figure>
+            <figure data-hud="hud-notes"><img alt="Shift notes on the glasses display" /><figcaption>Shift notes</figcaption></figure>
+            <figure data-hud="hud-coach-glossary"><img alt="Coach glossary on the glasses display" /><figcaption>Glossary</figcaption></figure>
+            <figure data-hud="hud-floor-words"><img alt="Diner display using words instead of icons" /><figcaption>Words-only view</figcaption></figure>
+          </div>
+        </details>
+        <details class="disclosure">
+          <summary>Icon legend</summary>
+          <div class="legend">
+            <div><h3>Allergens</h3><ul id="legend-allergens"></ul></div>
+            <div><h3>Tables</h3><ul id="legend-states"></ul></div>
+            <div><h3>Guests</h3><ul id="legend-tags"></ul></div>
+            <div><h3>Alerts</h3><ul id="legend-alerts"></ul></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- demo:only -->
+      <section class="band tinted" id="demo">
+        <div class="wrap feature">
+          <div>
+            <p class="kicker"><span class="index">07</span> Demo</p>
+            <h2>See a service in motion.</h2>
+            <p class="section-lede">A walkthrough of Omotenashi’s display, practice service, and team workflow.</p>
+            <a class="text-link" href="#try">Try the same controls</a>
+          </div>
+          <div class="video">
+            <video controls playsinline preload="none" width="1920" height="1080" aria-label="Omotenashi demo" data-demo></video>
+            <!-- demo:transcript -->
+          </div>
+        </div>
+      </section>
+      <!-- /demo:only -->
+
+      <section class="band wrap" id="integrations">
+        <p class="kicker">Connections</p>
+        <h2>Works with tools teams already use.</h2>
+        <p class="section-lede">Connected services need setup. Browser practice doesn’t use your accounts or real guest records.</p>
+        <div class="integrations">
+          <article class="card"><span data-icon="telegram" aria-hidden="true"></span><h3>Telegram</h3><p>Team groups, in-chat buttons, and replies via webhook or polling.</p></article>
+          <article class="card"><span data-icon="claude" aria-hidden="true"></span><h3>Claude</h3><p>Drafts the manager’s shift handover from notes and messages, with a check against adding new facts.</p></article>
+          <article class="card"><span data-icon="notion" aria-hidden="true"></span><h3>Notion</h3><p>A team-managed menu and a record of which allergens each dish contains.</p></article>
+          <article class="card"><span data-icon="calendar" aria-hidden="true"></span><h3>Google Calendar</h3><p>Upcoming bookings and their service notes.</p></article>
+          <article class="card"><span data-icon="tap" aria-hidden="true"></span><h3>Even Hub &amp; R1</h3><p>The Even Hub software kit draws the display. Use the R1 ring to swipe, tap, and go back.</p></article>
         </div>
       </section>
 
-      <section class="band alt" id="how">
-        <h2>Built on what the restaurant already uses</h2>
-        <div class="cards">
-          <article><span data-icon="telegram" data-size="28"></span><h3>Telegram, the kitchen channel</h3><p>Tickets, fires, swaps and 86s post to the kitchen's group with buttons. The pass taps <b>Up T4</b> or types <q>86 uni</q>, and it lands on every server's glasses.</p></article>
-          <article><span data-icon="notion" data-size="28"></span><h3>Notion, the menu and allergen matrix</h3><p>One row per dish: allergens, safe swaps, what the chef says when serving. Change it in Notion; the glasses follow within five minutes.</p></article>
-          <article><span data-icon="calendar" data-size="28"></span><h3>Google Calendar, tonight's book</h3><p>Bookings with their notes: <q>tree nut, severe, seat 1</q>, <q>anniversary</q>. They arrive on the glasses ten minutes before the guests do.</p></article>
-          <article><span data-icon="claude" data-size="28"></span><h3>Claude, for the odd sentence</h3><p>Fixed rules handle the everyday phrases. When a push-to-talk sentence doesn't fit them, Claude places it, and a check drops any table, dish or allergen that isn't real.</p></article>
+      <section class="band tinted" id="g2">
+        <div class="wrap install">
+          <div>
+            <p class="kicker">On your glasses</p>
+            <h2>Install on Even G2.</h2>
+            <p class="section-lede">In the Even app, open the developer section in Even Hub and scan this code. Start with a practice service.</p>
+            <a class="text-link" href="/app/">Open the G2 app link <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="qr-card">
+            <img src="/media/g2-qr.svg" alt="QR code for omotenashi.qolso.com/app/" width="164" height="164" loading="lazy" />
+            <span>Scan in Even Hub</span>
+          </div>
         </div>
       </section>
 
-      <section class="band" id="safety">
-        <h2>Safety and privacy</h2>
-        <ul class="facts">
-          <li><b>Allergies are never auto-cleared.</b> A clash stays at the top of the list until the dish is swapped or someone says "got it".</li>
-          <li><b>Audio is transcribed, then discarded.</b> Room speech that isn't for the app is dropped before anything is stored. The server logs routes and timings, never words.</li>
-          <li><b>Three seconds to change your mind.</b> Every spoken action shows first; "cancel" stops it, "undo" reverses it.</li>
-          <li><b>Tell your guests.</b> In places where recording rules apply, a table card saying the staff use voice assistants is the honest default. The app records nothing.</li>
+      <section class="band wrap limits" id="safety">
+        <p class="kicker">What to know</p>
+        <h2>Built for the hackathon.</h2>
+        <ul>
+          <li><strong>Simulator tested.</strong> Built and tested in Even’s official simulator. We didn’t have G2 hardware to verify fit, speech accuracy, or timing during a real shift.</li>
+          <li><strong>Fictional practice.</strong> The browser demo uses sample guests and never sends team messages to live chats.</li>
+          <li><strong>An aid, not an allergen-safety system.</strong> Follow your venue’s allergy and cross-contact procedures. Verify ingredients and substitutions with the kitchen.</li>
         </ul>
       </section>
-
-      <section class="band alt install" id="g2">
-        <div>
-          <h2>On your G2</h2>
-          <p>Open the Even app, go to Even Hub, then the developer section, and scan this code. It starts on a sample service, so you can try it at home before your shift.</p>
-          <p class="fine">Built and tested in Even's official simulator. Real-hardware timing of the always-open mic is still to be measured.</p>
-        </div>
-        <img class="qr" src="media/g2-qr.svg" alt="QR code that installs Omotenashi on Even G2" width="180" height="180" />
-      </section>
     </main>
-
-    <footer class="foot">
-      <p>Omotenashi · built for the Heads Up hackathon (Even Realities × TVM Ventures), November 2026. Not affiliated with Even Realities, Telegram, Notion, Google or Anthropic. Restaurants, guests and dishes in the sample are fictional.</p>
+    <footer class="wrap foot">
+      <a class="brand" href="#main"><span class="noren" aria-hidden="true"><i></i><i></i><i></i></span>Omotenashi</a>
+      <p>Independent project for the 2026 Heads Up hackathon.</p>
     </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>

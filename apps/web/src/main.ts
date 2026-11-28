@@ -1,14 +1,14 @@
 // The website: icons in the markup, and a simulator that runs the real glasses app (same state machine,
-// same screen builder, same painter) on a sample service. "Use my mic" feeds the browser's speech
-// recognition into the same hands-free router the glasses use.
+// same screen builder, same painter) on a fictional practice service.
 
 import "./site.css";
+import { wireBrowserSpeech } from "./browser-speech";
 import { ALLERGEN_NAME, ALLERGENS, TAG_NAME, type GuestTag, type Mode, type TableState } from "../../../shared/contract";
 import { ALERT_ICON, ALLERGEN_ICON, STATE_ICON, STATE_NAME, TAG_ICON, iconSvg, isIconId, type IconId } from "../../../shared/icons";
 import { routeUtterance } from "../../../shared/intents";
 import type { Input } from "../../glasses/src/events";
 import { hudFor } from "../../glasses/src/hud";
-import { ambient, floorChanged, handle, heard, initialUi, maybeInterrupt, tickUi, voiceContext, type Command, type State } from "../../glasses/src/model";
+import { ambient, floorChanged, handle, initialUi, maybeInterrupt, tickUi, voiceContext, type Command, type State } from "../../glasses/src/model";
 import { paintHud } from "../../glasses/src/paint";
 import { SampleSource } from "../../glasses/src/source";
 
@@ -32,29 +32,37 @@ function legend(list: string, items: [IconId, string][]) {
 }
 
 legend("#legend-allergens", ALLERGENS.map((id) => [ALLERGEN_ICON[id], ALLERGEN_NAME[id]]));
-legend("#legend-states", (["open", "seated", "ordered", "eating", "check", "dirty"] as TableState[]).map((id) => [STATE_ICON[id], STATE_NAME[id]]));
+legend("#legend-states", (["open", "seated", "ordered", "eating", "check", "paid", "dirty"] as TableState[]).map((id) => [STATE_ICON[id], STATE_NAME[id]]));
 legend("#legend-tags", (["vip", "regular", "birthday", "anniversary", "kid", "accessible", "first", "rush"] as GuestTag[]).map((id) => [TAG_ICON[id], TAG_NAME[id]]));
-legend("#legend-alerts", [[ALERT_ICON.allergy, "Allergy clash"], [ALERT_ICON["food-up"], "Food is up"], [ALERT_ICON.request, "A guest wants you"], [ALERT_ICON["check-in"], "Not visited lately"], [ALERT_ICON.arriving, "Booking arriving"], [ALERT_ICON.out, "86: out tonight"]]);
+legend("#legend-alerts", [[ALERT_ICON.allergy, "Allergy conflict"], [ALERT_ICON["food-up"], "Food is up"], [ALERT_ICON.request, "A guest wants you"], [ALERT_ICON["check-in"], "Not visited lately"], [ALERT_ICON.arriving, "Booking arriving"], [ALERT_ICON.out, "86: out tonight"]]);
 hydrate();
 
 // --- the simulator
 
-const canvas = document.querySelector<HTMLCanvasElement>("#hud")!;
+const canvas = document.querySelector<HTMLCanvasElement>("#hud-canvas")!;
 const ctx = canvas.getContext("2d")!;
 ctx.scale(2, 2);
 const ear = document.querySelector<HTMLElement>("#ear")!;
 const chips = document.querySelector<HTMLElement>("#chips")!;
+const coach = document.querySelector<HTMLButtonElement>("#coach")!;
+const readout = document.querySelector<HTMLElement>("#hud-readout")!;
 
 const PHRASES: Record<Mode, string[]> = {
-  floor: ["yes", "table 7 needs a refill", "does the clam chowder have dairy?", "86 the pecan pie", "table 4 seat 1 no gluten", "undo", "the game was great last night"],
-  counter: ["yes", "seat 6 done", "next we have Hokkaido scallop with sudachi", "I'm allergic to sesame actually", "does the uni have shellfish?", "cancel"],
+  counter: ["note seat 3 prefers less rice", "tell the back two more uni for seat 5", "message the manager walk-in for two at 8:30?", "cancel", "undo"],
+  floor: ["note table 4 seat 3 prefers less rice", "tell the back table 4 is ready", "message the manager walk-in for two at 8:30?", "cancel", "undo"],
 };
 
-let source = new SampleSource("floor");
-let state: State = maybeInterrupt({ floor: source.floor(), ui: initialUi("floor", "sample") });
+let source = new SampleSource("counter");
+let state: State = maybeInterrupt({ floor: source.floor(), ui: initialUi("counter", "sample", true, true, false) });
 
-function render() {
-  paintHud(ctx, hudFor(state, Date.now()));
+function render(announce = false) {
+  coach.setAttribute("aria-pressed", String(state.ui.coach));
+  const hud = hudFor(state, Date.now());
+  paintHud(ctx, hud);
+  const summary = hud.text.map((box) => box.content.trim()).filter(Boolean).join(" · ");
+  const label = summary || "Practice service display";
+  if (canvas.getAttribute("aria-label") !== label) canvas.setAttribute("aria-label", label);
+  if (announce && readout.textContent !== label) readout.textContent = label;
   document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.mode === state.floor.mode)));
 }
 
@@ -63,7 +71,7 @@ function renderChips() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "chip";
-    button.textContent = `"${phrase}"`;
+    button.textContent = phrase === "cancel" ? "Cancel" : phrase === "undo" ? "Undo" : `“${phrase}”`;
     button.addEventListener("click", () => say(phrase));
     return button;
   }));
@@ -74,6 +82,16 @@ async function run(commands: Command[]) {
     if (command.kind === "act") await source.act(command.action, command.floor);
     if (command.kind === "mode") await switchMode(command.mode);
     if (command.kind === "restart") await restart();
+    if (command.kind === "practice-undo") source.replace(command.floor);
+    if (command.kind === "handover") {
+      const current = source;
+      try {
+        await current.handover();
+        if (source === current) ear.textContent = "Handover added to practice messages. Nothing was sent to Telegram.";
+      } catch {
+        if (source === current) ear.textContent = "Couldn’t add the practice handover.";
+      }
+    }
   }
 }
 
@@ -81,9 +99,10 @@ async function switchMode(mode: Mode) {
   source.stop();
   source = new SampleSource(mode);
   source.start(onFloor);
-  state = maybeInterrupt({ floor: source.floor(), ui: initialUi(mode, "sample", state.ui.icons) });
+  state = maybeInterrupt({ floor: source.floor(), ui: initialUi(mode, "sample", state.ui.icons, state.ui.handsFree, state.ui.coach) });
+  ear.textContent = "Fictional service. Nothing is sent to Telegram.";
   renderChips();
-  render();
+  render(true);
 }
 
 async function restart() {
@@ -98,24 +117,24 @@ function onFloor(floor: State["floor"]) {
 function step(input: Input) {
   const result = handle(state, input, Date.now());
   state = result.state;
-  render();
-  void run(result.commands).then(render);
+  render(true);
+  void run(result.commands).then(() => render());
 }
 
 function say(text: string) {
   const routed = routeUtterance(text, state.floor, voiceContext(state));
   if (routed.kind === "ignore") {
-    ear.textContent = `Ignored (small talk): "${text}"`;
-    // A typed or tapped phrase that is clearly not for the app still shows that it was dropped.
-    if (/^(omo|hey omo)\b/i.test(text)) state = heard(state, text, Date.now());
-    render();
+    ear.textContent = state.ui.pending ? "Preview still open. Say or tap Cancel to stop it." : "Ignored. Try a note or address a team.";
     return;
   }
-  const result = ambient(state, text, Date.now(), routed);
+  const result = ambient(state, text, Date.now());
+  const preview = result.state.ui.screen === "confirm";
+  ear.textContent = preview
+    ? "Preview on the display. Say or tap Cancel to stop it."
+    : result.state.ui.flash !== state.ui.flash ? result.state.ui.flash?.text ?? "" : "No pending change.";
   state = result.state;
-  ear.textContent = `Acted on (${routed.kind}): "${text}"`;
   render();
-  void run(result.commands).then(render);
+  void run(result.commands).then(() => render());
 }
 
 document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach((button) => button.addEventListener("click", () => {
@@ -124,6 +143,20 @@ document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach((button) => 
 }));
 document.querySelectorAll<HTMLButtonElement>("[data-input]").forEach((button) => button.addEventListener("click", () => step({ kind: button.dataset.input } as Input)));
 document.querySelector("#restart")?.addEventListener("click", () => void restart());
+coach.addEventListener("click", () => {
+  const enabled = !state.ui.coach;
+  state = { ...state, ui: { ...state.ui, coach: enabled } };
+  if (!enabled) {
+    while (state.ui.screen === "coach" || state.ui.screen === "coach-card") {
+      const result = handle(state, { kind: "double" }, Date.now());
+      if (result.state === state) break;
+      state = result.state;
+    }
+  }
+  state = floorChanged(state, state.floor);
+  ear.textContent = enabled ? "Coach is on. Check a card for tips, or open Coach from the service list." : "Coach is off.";
+  render();
+});
 document.querySelector<HTMLFormElement>("#say-form")!.addEventListener("submit", (event) => {
   event.preventDefault();
   const input = document.querySelector<HTMLInputElement>("#say-input")!;
@@ -131,68 +164,27 @@ document.querySelector<HTMLFormElement>("#say-form")!.addEventListener("submit",
   input.value = "";
 });
 canvas.addEventListener("click", () => step({ kind: "tap" }));
-window.addEventListener("keydown", (event) => {
-  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLButtonElement) return;
+document.querySelector("#lens")!.addEventListener("keydown", (event) => {
+  const keyboard = event as KeyboardEvent;
   const map: Record<string, Input> = { ArrowUp: { kind: "up" }, ArrowDown: { kind: "down" }, Enter: { kind: "tap" }, Escape: { kind: "double" } };
-  const input = map[event.key];
-  if (!input) return;
-  const rect = canvas.getBoundingClientRect();
-  if (rect.bottom < 0 || rect.top > window.innerHeight) return; // only while the simulator is on screen
+  const input = map[keyboard.key];
+  if (!input || keyboard.altKey || keyboard.ctrlKey || keyboard.metaKey) return;
   event.preventDefault();
   step(input);
 });
 
-// Browser speech recognition, continuous: the hands-free mic.
-type Recognition = {
-  continuous: boolean; interimResults: boolean; lang: string; start(): void; stop(): void;
-  onresult: ((event: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
-  onend: (() => void) | null; onerror: ((event: { error: string }) => void) | null;
-};
-const Speech = (window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition }).SpeechRecognition
-  ?? (window as unknown as { webkitSpeechRecognition?: new () => Recognition }).webkitSpeechRecognition;
-const mic = document.querySelector<HTMLButtonElement>("#mic")!;
-const micLabel = document.querySelector<HTMLElement>("#mic-label")!;
-let listening = false;
-let recognition: Recognition | undefined;
-if (!Speech) {
-  mic.disabled = true;
-  micLabel.textContent = "Mic needs Chrome or Safari";
-}
-mic.addEventListener("click", () => {
-  if (!Speech) return;
-  if (listening) {
-    listening = false;
-    recognition?.stop();
-  } else {
-    recognition = new Speech();
-    recognition.continuous = true;
-    recognition.interimResults = false;
-    recognition.lang = "en-US";
-    recognition.onresult = (event) => {
-      for (let index = event.resultIndex; index < event.results.length; index++) {
-        const result = event.results[index];
-        if (result?.isFinal) say(result[0].transcript.trim());
-      }
-    };
-    recognition.onerror = (event) => { ear.textContent = `Mic: ${event.error}`; };
-    recognition.onend = () => { if (listening) recognition?.start(); };
-    recognition.start();
-    listening = true;
-  }
-  mic.setAttribute("aria-pressed", String(listening));
-  micLabel.textContent = listening ? "Listening. Speak." : "Use my mic";
-});
+wireBrowserSpeech(say, ear);
 
 setInterval(() => {
   const result = tickUi(state, Date.now());
   const changed = result.state !== state;
+  if (state.ui.pending && !result.state.ui.pending) ear.textContent = result.state.ui.flash?.text ?? "Preview finished.";
   state = result.state;
   if (changed || state.ui.screen === "confirm") render();
-  if (result.commands.length) void run(result.commands).then(render);
+  if (result.commands.length) void run(result.commands).then(() => render());
 }, 500);
 
 source.start(onFloor);
 renderChips();
-const fontsReady = (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts?.ready;
-void fontsReady?.then(render);
+void document.fonts.load("500 16px Inter").then(() => render());
 render();

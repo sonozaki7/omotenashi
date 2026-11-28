@@ -1,0 +1,178 @@
+#!/usr/bin/env node
+// After npm --prefix apps/web run build, check the built site (not the dev server):
+//   node apps/web/scripts/check-site.mjs [screenshot-dir]
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { mkdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "../../glasses/node_modules/playwright/index.mjs";
+import { preview } from "vite";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const out = resolve(process.argv[2] ?? join(tmpdir(), "omotenashi-site-check"));
+await mkdir(out, { recursive: true });
+const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const executablePath = process.env.CHROME_PATH || (existsSync(chrome) ? chrome : undefined);
+const server = await preview({ root, logLevel: "error", preview: { host: "127.0.0.1", port: 0 } });
+let browser;
+
+try {
+  browser = await chromium.launch({ executablePath });
+  const url = server.resolvedUrls.local[0];
+  const errors = [];
+  const page = await browser.newPage();
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+  page.on("response", (res) => { if (res.status() >= 400) errors.push(`${res.status()} ${res.url()}`); });
+  page.on("request", (req) => {
+    if (req.url().startsWith("http") && !req.url().startsWith(url)) errors.push(`Unexpected external request: ${req.url()}`);
+  });
+  await page.addInitScript(() => {
+    // Exercise failed mic permission without requesting real audio or browser consent.
+    window.SpeechRecognition = class {
+      start() { queueMicrotask(() => this.onerror?.()); }
+      abort() { this.onend?.(); }
+    };
+  });
+  const shots = new Set([390, 1280]);
+  const widths = [320, 375, 390, 768, 1024, 1280, 1440];
+  for (const colorScheme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
+      await page.goto(url);
+      await page.waitForFunction(() => document.querySelector("#hud-canvas")?.getAttribute("aria-label") !== "Practice service display");
+      await page.evaluate(() => document.fonts.ready);
+      const failures = await page.evaluate(async () => {
+        const failures = [];
+        for (const name of document.querySelectorAll('a[href^="#"]')) {
+          if (!document.getElementById(name.hash.slice(1))) failures.push(`Broken anchor: ${name.hash}`);
+        }
+        const details = [...document.querySelectorAll(".disclosure")];
+        for (const node of details) node.open = true;
+        await Promise.all([...document.images].map((img) => {
+          img.loading = "eager";
+          return img.decode().catch(() => failures.push(`Image failed: ${img.src}`));
+        }));
+        const { clientWidth, scrollWidth } = document.documentElement;
+        if (scrollWidth > clientWidth) failures.push(`Page overflows: ${scrollWidth} > ${clientWidth}`);
+        for (const panel of document.querySelectorAll(".hero-copy, .sim, .card, .judge, .display-panel, .qr-card, .gallery, .legend, .video")) {
+          const { left, right } = panel.getBoundingClientRect();
+          for (const child of panel.querySelectorAll("button, input, a, img, h2, h3, li, p, figcaption")) {
+            if (!child.getClientRects().length) continue;
+            const range = document.createRange();
+            range.selectNodeContents(child);
+            for (const rect of [child.getBoundingClientRect(), ...range.getClientRects()]) {
+              if (rect.left < left - 1 || rect.right > right + 1) failures.push(`${panel.className}: ${child.textContent?.slice(0, 48) || child.nodeName}`);
+            }
+          }
+        }
+        for (const node of details) node.open = false;
+        return failures;
+      });
+      assert.deepEqual(failures, [], `${width}px ${colorScheme} layout`);
+      if (shots.has(width)) {
+        // Let Chromium paint after closing the extra disclosure panels.
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await page.screenshot({ path: join(out, `${width}-${colorScheme}-top.png`) });
+        await page.screenshot({ path: join(out, `${width}-${colorScheme}.png`), fullPage: true });
+      }
+    }
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install();
+  await page.goto(url);
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Skip to content");
+  const hud = page.locator("#hud-canvas");
+  const lens = page.locator("#lens");
+  const start = await hud.getAttribute("aria-label");
+  await lens.press("Enter");
+  await page.waitForFunction((before) => document.querySelector("#hud-canvas")?.getAttribute("aria-label") !== before, start);
+  // The counter may open on an allergy interrupt. The next tap opens the course.
+  if (!/Prep:/.test(await hud.getAttribute("aria-label"))) await lens.press("Enter");
+  assert.match(await hud.getAttribute("aria-label"), /Prep:/);
+  assert.doesNotMatch(await hud.getAttribute("aria-label"), /Coach:/);
+  assert.equal(await page.locator("#coach").getAttribute("aria-pressed"), "false");
+  await page.locator("#coach").click();
+  assert.equal(await page.locator("#coach").getAttribute("aria-pressed"), "true");
+  assert.match(await hud.getAttribute("aria-label"), /Coach:/);
+  await lens.press("Escape");
+
+  const status = page.locator("#ear");
+  const chip = (text) => page.locator("#chips").getByRole("button", { name: text });
+  await chip(/note seat 3/i).click();
+  assert.match(await status.textContent(), /preview/i);
+  await chip("Cancel").click();
+  assert.match(await status.textContent(), /cancelled/i);
+
+  await chip(/tell the back/i).click();
+  assert.match(await status.textContent(), /preview/i);
+  await page.clock.runFor(3500);
+  assert.doesNotMatch(await status.textContent(), /preview on/i);
+  await chip("Undo").click();
+  assert.match(await status.textContent(), /undone/i);
+
+  await chip(/message the manager/i).click();
+  assert.match(await status.textContent(), /preview/i);
+  await lens.press("Escape");
+  await page.getByRole("button", { name: "Diner", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "Diner", exact: true }).getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator("#coach").getAttribute("aria-pressed"), "true");
+  await chip(/note table 4/i).click();
+  assert.match(await status.textContent(), /preview/i);
+  await chip("Cancel").click();
+  const say = page.locator("#say-input");
+  await say.fill("Please drop the check.");
+  await say.press("Enter");
+  assert.match(await status.textContent(), /ignored/i);
+  assert.doesNotMatch(await status.textContent(), /drop the check/i);
+  await page.locator("#mic").click();
+  assert.match(await status.textContent(), /couldn’t use the mic/i);
+  assert.equal(await page.locator("#mic").getAttribute("aria-pressed"), "false");
+  await page.getByRole("button", { name: "Restart", exact: true }).click();
+  assert.match(await status.textContent(), /fictional/i);
+
+  const social = await page.evaluate(async () => {
+    const img = new Image();
+    img.src = "./media/social.jpg";
+    await img.decode();
+    return [img.naturalWidth, img.naturalHeight];
+  });
+  assert.deepEqual(social, [1200, 630]);
+  const deviceApp = await page.request.get(`${url}app/`);
+  assert.ok(deviceApp.ok(), "G2 app link");
+  assert.match(await deviceApp.text(), /name="robots" content="noindex"/, "Real G2 app, not a homepage fallback");
+  const video = page.locator("#demo video");
+  if (await video.count()) {
+    const source = await video.locator("source").getAttribute("src");
+    const res = await page.request.get(new URL(source, url).href, { headers: { Range: "bytes=0-1" } });
+    assert.equal(res.status(), 206, "Video supports seeking");
+    assert.match(res.headers()["content-type"], /^video\/mp4/);
+    await video.evaluate(async (element) => {
+      element.muted = true;
+      await element.play();
+    });
+    await page.waitForFunction(() => document.querySelector("#demo video").currentTime > 0);
+    await video.evaluate((element) => element.pause());
+    const track = video.locator("track");
+    if (await track.count()) {
+      const captions = await page.request.get(new URL(await track.getAttribute("src"), url).href);
+      assert.match(await captions.text(), /^WEBVTT/);
+      assert.ok(await page.getByText("Read the demo transcript", { exact: true }).count());
+    }
+    if (await video.getAttribute("poster")) {
+      assert.ok((await page.request.get(new URL(await video.getAttribute("poster"), url).href)).ok(), "Video poster served");
+    }
+  } else {
+    assert.equal(await page.getByRole("link", { name: "Watch the demo" }).count(), 0, "Absent video leaves no dead CTA");
+  }
+  assert.deepEqual(errors, [], "Browser or asset errors");
+  console.log(`Passed 14 layouts and the simulator smoke test. Screenshots: ${out}`);
+} finally {
+  await browser?.close();
+  await server.close();
+}
