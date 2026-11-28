@@ -27,7 +27,7 @@
 | **The counter at a glance** | Eight seats: who is still eating, severe allergies as filled tiles, regulars and celebrations, the course now and next with every swap. | Scroll with the ring. |
 | **Course cards** | Each of the 14 courses: name and romaji, origin, season, prep, how to serve, the line to say to guests, allergens, the swaps for each seat, and how long the course has been out. | Tap; scroll to browse the whole menu. |
 | **Guest cards** | Preferences (less rice, light wasabi, left-handed, sake), visits and favorites, allergies, notes, pace. | Tap a seat. |
-| **Allergy interrupt** | A course or ticket that clashes with a seat's severe allergy takes the whole display, with the menu's own safe swap. | Tap records the swap and tells the kitchen. |
+| **Allergy interrupt** | A course or ticket that clashes with a seat's severe allergy takes the whole display, with the alternative the menu lists for that allergen. | Tap records the swap and tells the kitchen, who verify it. |
 | **The diner floor** | Eight table tiles, the steps of service with the next one lit, dish cards with allergens and pairings. | Scroll and tap. |
 | **Team messages** | Back kitchen, bar, manager; in a hotel, front desk, housekeeping, concierge, maintenance. Delivery (sent, seen) and replies come back. | Say "tell the back two more uni for seat 5", or tap a quick reply. |
 | **Notes and handover** | Notes on a seat, a table or the shift. One tap sends the manager a handover. | Say "note seat 3 prefers less rice". |
@@ -54,13 +54,19 @@ The rule from Pinpoint, applied to restaurants: **chrome is icons and numbers, c
 | **Messages** | **Coach** | **Diner table** | **Dish card** |
 | ![messages](docs/media/hud-messages.png) | ![coach](docs/media/hud-coach-steps.png) | ![table](docs/media/hud-floor-table.png) | ![dish](docs/media/hud-floor-dish.png) |
 
+The same build in Even's official simulator, with its own G2 font and image handling (the allergen tile is an image container):
+
+| Allergy (first screen) | Counter after the swap | Course card | Guest card |
+|---|---|---|---|
+| ![allergy in the official simulator](docs/media/sim-official-allergy.png) | ![counter in the official simulator](docs/media/sim-official-counter.png) | ![course card in the official simulator](docs/media/sim-official-course.png) | ![guest card in the official simulator](docs/media/sim-official-guest.png) |
+
 ## Integrations
 
 | Integration | What Omotenashi does | Status |
 |---|---|---|
-| **Telegram** (Bot API) | Every team is a Telegram group: the back kitchen, the bar, the manager, or a hotel's front desk and housekeeping. Messages from the glasses post with **Seen** and **On it** buttons; delivery and replies come back to the glasses. The kitchen also gets tickets, swaps and 86s, and can answer "86 uni" or tap **Up T4**. Webhook (secret checked) or long polling. | Built and tested with a mocked Bot API. |
+| **Telegram** (Bot API) | Every team is a Telegram group: the back kitchen, the bar, the manager, or a hotel's front desk and housekeeping. Messages from the glasses post with **Seen** and **On it** buttons; delivery and replies come back to the glasses. The kitchen also gets tickets, swaps and 86s, and can answer "86 uni" or tap **Up T4**. Webhook (secret checked) or long polling. | Built and tested with a mocked Bot API. Needs a bot token and one group per team; the website and the film use Practice with simulated replies. |
 | **Claude** (`claude-opus-5-5`) | Shortens the shift handover for the manager. The handover is built by rules from the floor; Claude may only keep phrases from it (every line must appear in the original, and no new numbers), otherwise the original is sent. | Built and tested with a stub client. |
-| **Notion** | The menu and allergen matrix: one row per dish (allergens, safe swaps, the line to say, course order, 86). Re-read every 5 minutes. | Built and tested with a recorded row shape. |
+| **Notion** | The menu and allergen matrix: one row per dish (allergens, listed alternatives, the line to say, course order, 86). Re-read every 5 minutes. | Built and tested with a recorded row shape. |
 | **Google Calendar** | Tonight's bookings with their notes ("tree nut, severe, seat 1", "anniversary"). They appear 10 minutes before arrival and carry onto the seats. | Built and tested with a recorded event shape; `calendar.readonly`. |
 | **Whisper** (whisper.cpp, base.en) | Speech to text on Omotenashi Cloud. Audio is deleted as soon as it is transcribed. | Carried over from Pinpoint Cloud, where it ran in production. |
 
@@ -115,7 +121,7 @@ Who pays: owner-operators of small, high-touch restaurants (omakase counters, ch
 
 ## Honest notes
 
-- Built and tested in Even's official simulator; no G2 hardware was available. **The open mic is not verified on hardware**: battery, Bluetooth audio and accuracy in a loud room are unknown, and push-to-talk is the fallback ([docs/voice.md](docs/voice.md)).
+- Built and tested in Even's official simulator (captures above); no G2 hardware was available. **The open mic is not verified on hardware**: battery, Bluetooth audio and accuracy in a loud room are unknown, and push-to-talk is the fallback ([docs/voice.md](docs/voice.md)).
 - Practice data is fictional (Sushi Kaito, Rosie's Diner). The connectors are tested against mocked and recorded API shapes.
 - The demo film is the real app code on a fixed clock with scripted speech and team replies; it shows no live microphone or Telegram connection.
 - Omotenashi is an aid, not an allergen-safety system. The kitchen's own process stays the source of truth.

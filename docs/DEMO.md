@@ -21,7 +21,7 @@ Narration is AI-generated on this Mac with Kokoro-82M (voice `af_heart`, Apache-
 | 0:06 | The counter | Read the counter at a glance | Eight seats, course 3 of 14, who is still eating, Now and Next. |
 | 0:15 | The counter | Introduce the next bite | The course card: golden-eye snapper from Chiba, the prep, the line to say. |
 | 0:25 | The counter | Remember the small things | A swipe to seat 2: left-handed (angle the nigiri), less rice, an anniversary, seven visits, favorite anago. |
-| 0:35 | The counter | Catch the shellfish clash | Hotate is next and seat 3 has a severe shellfish allergy: the full-screen interrupt with the menu's swap, kanpachi. One tap records it. |
+| 0:35 | The counter | Catch the shellfish clash | Hotate is next and seat 3 has a severe shellfish allergy: the full-screen interrupt with the alternative the menu lists, kanpachi, and a reminder to verify it with the kitchen. One tap records it. |
 | 0:47 | The counter | Leave a note by voice | "note seat 3 prefers less rice": the three-second confirm, then the note on the seat. |
 | 0:57 | The counter | Talk to the back kitchen | "tell the back two more uni for seat 5": pending, sent, Seen, then Ken's reply in Messages. |
 | 1:09 | Training | Learn before a live shift | Coach: the omakase steps of service ("Serve nigiri", what to say, why), then the glossary (aburi). |
