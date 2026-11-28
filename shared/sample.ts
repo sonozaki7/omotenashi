@@ -118,6 +118,33 @@ export const COUNTER_CHANNELS: Channel[] = [
   { id: "sake", name: "Sake", icon: "bar", aliases: ["sommelier", "drinks", "bar"], quick: ["On it", "Thanks"] },
 ];
 
+/** A hotel's team chats: what a front-of-house or guest-services wearer messages. */
+export const HOTEL_CHANNELS: Channel[] = [
+  { id: "frontdesk", name: "Front desk", icon: "frontdesk", aliases: ["front desk", "reception", "the desk", "desk"], quick: ["On it", "Done", "5 min"] },
+  { id: "housekeeping", name: "Housekeeping", icon: "housekeeping", aliases: ["house keeping", "rooms", "room service"], quick: ["On it", "Done", "10 min"] },
+  { id: "concierge", name: "Concierge", icon: "concierge", aliases: ["the concierge", "bell desk", "bell"], quick: ["On it", "Booked", "Thanks"] },
+  { id: "maintenance", name: "Maintenance", icon: "maintenance", aliases: ["engineering", "facilities", "repairs"], quick: ["On my way", "Fixed", "Later"] },
+  { id: "manager", name: "Management", icon: "manager", aliases: ["management", "the manager", "duty manager", "gm"], quick: ["Yes", "No", "On my way"] },
+];
+
+const KNOWN_CHANNELS: Channel[] = [...COUNTER_CHANNELS, ...DINER_CHANNELS, ...HOTEL_CHANNELS];
+
+/**
+ * Add the team chats a venue configured (for example the Telegram groups on the server) to a floor.
+ * Channels the floor already has keep their own names; a known id brings its usual name, icon and
+ * aliases; any other id becomes a plain chat named after it ("spa" is "Spa").
+ */
+export function withChannels(floor: Floor, ids: Iterable<string>): Floor {
+  const channels = [...floor.channels];
+  for (const id of ids) {
+    if (channels.some((channel) => channel.id === id)) continue;
+    const known = KNOWN_CHANNELS.find((channel) => channel.id === id);
+    const name = id.replace(/[-_]+/g, " ").replace(/^./, (letter) => letter.toUpperCase());
+    channels.push(known ?? { id, name, icon: "chat", quick: ["On it", "Thanks"] });
+  }
+  return channels.length === floor.channels.length ? floor : { ...floor, channels };
+}
+
 export function dinerFloor(now: number): Floor {
   return {
     mode: "floor",

@@ -5,7 +5,7 @@
 import type { Action, Effect, Floor, MessageStatus, Mode, TeamMessage } from "../../../shared/contract.js";
 import { apply, refresh } from "../../../shared/engine.js";
 import { handoverText } from "../../../shared/handover.js";
-import { sampleFloor, sampleScript } from "../../../shared/sample.js";
+import { sampleFloor, sampleScript, withChannels } from "../../../shared/sample.js";
 
 interface Slot {
   floor: Floor;
@@ -29,7 +29,11 @@ export const IDLE_MS = 2 * 24 * 60 * 60_000;
 export class Rooms {
   private readonly rooms = new Map<string, Room>();
 
-  constructor(private readonly clock: () => number = Date.now) {}
+  /**
+   * @param teamChannels the team chats the venue configured (the Telegram groups). Team rooms get
+   *   them on top of the practice venue's own, so a hotel's "housekeeping" group is a real channel.
+   */
+  constructor(private readonly clock: () => number = Date.now, private readonly teamChannels: readonly string[] = []) {}
 
   get size(): number {
     return this.rooms.size;
@@ -59,7 +63,9 @@ export class Rooms {
     let slot = room.floors[mode];
     const now = this.clock();
     if (!slot) {
-      slot = { floor: refresh(sampleFloor(mode, now), now), startedAt: now, fired: 0, version: 1, handovers: new Set() };
+      const base = sampleFloor(mode, now);
+      const floor = room.shared ? withChannels(base, this.teamChannels) : base;
+      slot = { floor: refresh(floor, now), startedAt: now, fired: 0, version: 1, handovers: new Set() };
       room.floors[mode] = slot;
     }
     // Private samples play their script on read, so a device that polls sees the service move.

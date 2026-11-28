@@ -8,7 +8,8 @@ import { Rooms } from "./rooms.js";
 import { createWhisper } from "./voice/whisper.js";
 
 const env = readEnv();
-const rooms = new Rooms();
+// "notes" is where note effects are posted, not a team chat the glasses message.
+const rooms = new Rooms(Date.now, [...env.telegramChannels.keys()].filter((id) => id !== "notes"));
 const telegram = new Telegram(env.telegramToken, env.telegramChannels);
 const claude = new ClaudeHandover(env.anthropicKey);
 const room = env.room;
