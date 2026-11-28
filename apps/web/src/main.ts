@@ -43,7 +43,7 @@ const canvas = document.querySelector<HTMLCanvasElement>("#hud-canvas")!;
 const ctx = canvas.getContext("2d")!;
 ctx.scale(2, 2);
 const ear = document.querySelector<HTMLElement>("#ear")!;
-const chips = document.querySelector<HTMLElement>("#chips")!;
+const example = document.querySelector<HTMLSelectElement>("#example")!;
 const coach = document.querySelector<HTMLButtonElement>("#coach")!;
 const readout = document.querySelector<HTMLElement>("#hud-readout")!;
 
@@ -57,6 +57,8 @@ let state: State = maybeInterrupt({ floor: source.floor(), ui: initialUi("counte
 
 function render(announce = false) {
   coach.setAttribute("aria-pressed", String(state.ui.coach));
+  document.querySelector<HTMLButtonElement>("#cancel-message")!.hidden = !state.ui.pending;
+  document.querySelector<HTMLButtonElement>("#undo-message")!.hidden = !state.ui.undo;
   const hud = hudFor(state, Date.now());
   paintHud(ctx, hud);
   const summary = hud.text.map((box) => box.content.trim()).filter(Boolean).join(" · ");
@@ -67,15 +69,19 @@ function render(announce = false) {
 }
 
 function renderChips() {
-  chips.replaceChildren(...PHRASES[state.floor.mode].map((phrase) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "chip";
-    button.textContent = phrase === "cancel" ? "Cancel" : phrase === "undo" ? "Undo" : `“${phrase}”`;
-    button.addEventListener("click", () => say(phrase));
-    return button;
-  }));
+  const placeholder = new Option("Choose a note or message…", "");
+  const labels = ["Remember a guest preference", "Ask the back kitchen", "Message the manager"];
+  example.replaceChildren(placeholder, ...PHRASES[state.floor.mode].slice(0, 3).map((phrase, i) => new Option(labels[i], phrase)));
 }
+
+example.addEventListener("change", () => {
+  if (example.value) say(example.value);
+  example.value = "";
+});
+for (const action of ["cancel", "undo"]) document.querySelector(`#${action}-message`)!.addEventListener("click", () => {
+  say(action);
+  document.querySelector<HTMLInputElement>("#say-input")!.focus();
+});
 
 async function run(commands: Command[]) {
   for (const command of commands) {

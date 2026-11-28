@@ -15,12 +15,13 @@ const out = resolve(process.argv[2] ?? join(tmpdir(), "omotenashi-site-check"));
 await mkdir(out, { recursive: true });
 const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const executablePath = process.env.CHROME_PATH || (existsSync(chrome) ? chrome : undefined);
-const server = await preview({ root, logLevel: "error", preview: { host: "127.0.0.1", port: 0 } });
+const targetUrl = process.env.OMOTENASHI_CHECK_URL;
+const server = targetUrl ? undefined : await preview({ root, logLevel: "error", preview: { host: "127.0.0.1", port: 0 } });
 let browser;
 
 try {
   browser = await chromium.launch({ executablePath });
-  const url = server.resolvedUrls.local[0];
+  const url = targetUrl ? new URL(targetUrl).href : server.resolvedUrls.local[0];
   const errors = [];
   const page = await browser.newPage();
   page.on("pageerror", (error) => errors.push(error.message));
@@ -90,7 +91,7 @@ try {
   const hud = page.locator("#hud-canvas");
   const lens = page.locator("#lens");
   const start = await hud.getAttribute("aria-label");
-  await lens.press("Enter");
+  await page.getByRole("button", { name: "Tap to select", exact: true }).click();
   await page.waitForFunction((before) => document.querySelector("#hud-canvas")?.getAttribute("aria-label") !== before, start);
   // The counter may open on an allergy interrupt. The next tap opens the course.
   if (!/Prep:/.test(await hud.getAttribute("aria-label"))) await lens.press("Enter");
@@ -103,28 +104,31 @@ try {
   await lens.press("Escape");
 
   const status = page.locator("#ear");
-  const chip = (text) => page.locator("#chips").getByRole("button", { name: text });
-  await chip(/note seat 3/i).click();
+  const pick = async (index) => page.locator("#example").selectOption({ index });
+  assert.equal(await page.locator("#cancel-message").isVisible(), false);
+  assert.equal(await page.locator("#undo-message").isVisible(), false);
+  await pick(1);
   assert.match(await status.textContent(), /preview/i);
-  await chip("Cancel").click();
+  await page.locator("#cancel-message").click();
   assert.match(await status.textContent(), /cancelled/i);
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "say-input");
 
-  await chip(/tell the back/i).click();
+  await pick(2);
   assert.match(await status.textContent(), /preview/i);
   await page.clock.runFor(3500);
   assert.doesNotMatch(await status.textContent(), /preview on/i);
-  await chip("Undo").click();
+  await page.locator("#undo-message").click();
   assert.match(await status.textContent(), /undone/i);
 
-  await chip(/message the manager/i).click();
+  await pick(3);
   assert.match(await status.textContent(), /preview/i);
   await lens.press("Escape");
   await page.getByRole("button", { name: "Diner", exact: true }).click();
   assert.equal(await page.getByRole("button", { name: "Diner", exact: true }).getAttribute("aria-pressed"), "true");
   assert.equal(await page.locator("#coach").getAttribute("aria-pressed"), "true");
-  await chip(/note table 4/i).click();
+  await pick(1);
   assert.match(await status.textContent(), /preview/i);
-  await chip("Cancel").click();
+  await page.locator("#cancel-message").click();
   const say = page.locator("#say-input");
   await say.fill("Please drop the check.");
   await say.press("Enter");
@@ -174,5 +178,5 @@ try {
   console.log(`Passed 14 layouts and the simulator smoke test. Screenshots: ${out}`);
 } finally {
   await browser?.close();
-  await server.close();
+  await server?.close();
 }

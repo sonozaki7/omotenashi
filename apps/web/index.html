@@ -67,25 +67,41 @@
           </div>
           <p class="sr-only" id="hud-readout" role="status"></p>
           <noscript><p>Enable JavaScript to try the service, or <a href="#hud">see the display gallery</a>.</p></noscript>
-          <div class="ring" role="group" aria-label="Simulated R1 ring controls">
-            <button type="button" data-input="up" aria-label="Swipe up"><span data-icon="up" aria-hidden="true"></span></button>
-            <button type="button" data-input="down" aria-label="Swipe down"><span data-icon="down" aria-hidden="true"></span></button>
-            <button type="button" data-input="tap"><span data-icon="tap" aria-hidden="true"></span>Tap</button>
-            <button type="button" data-input="double"><span data-icon="double" aria-hidden="true"></span>Back</button>
-            <button type="button" id="coach" aria-pressed="false"><span data-icon="coach" aria-hidden="true"></span>Coach</button>
-            <button type="button" id="restart"><span data-icon="undo" aria-hidden="true"></span>Restart</button>
+          <div class="control-deck">
+            <div class="deck-heading"><span>R1 ring</span><span>Navigate the display</span></div>
+            <div class="ring" role="group" aria-label="Simulated R1 ring controls">
+              <div class="ring-wheel">
+                <button class="wheel-up" type="button" data-input="up" aria-label="Swipe up"><span data-icon="up" aria-hidden="true"></span></button>
+                <button class="ring-tap" type="button" data-input="tap" aria-label="Tap to select"><span data-icon="tap" aria-hidden="true"></span><span>Tap</span></button>
+                <button class="wheel-down" type="button" data-input="down" aria-label="Swipe down"><span data-icon="down" aria-hidden="true"></span></button>
+              </div>
+              <div class="ring-guide">
+                <strong>Scroll. Tap. Serve.</strong>
+                <p>Use the arrows to browse.<br>Tap the centre to select.</p>
+                <button class="ring-back" type="button" data-input="double"><span data-icon="double" aria-hidden="true"></span>Back <small>Double-tap</small></button>
+              </div>
+            </div>
+            <p class="keys" id="keys">Focus the display: <kbd>↑</kbd> <kbd>↓</kbd> browse · <kbd>Enter</kbd> select · <kbd>Esc</kbd> back</p>
+            <div class="service-tools" role="group" aria-label="Service tools">
+              <span>Service tools</span>
+              <button class="coach-toggle" type="button" id="coach" aria-pressed="false">Coach<span class="toggle-track" aria-hidden="true"></span></button>
+              <button type="button" id="restart"><span data-icon="undo" aria-hidden="true"></span>Restart</button>
+            </div>
           </div>
-          <p class="keys" id="keys">Focus the display to use ↑ / ↓, Enter to tap, and Esc to go back.</p>
           <details class="say" open>
-            <summary>Try a note or team message</summary>
-            <div class="chips" id="chips" aria-label="Example phrases" role="group"></div>
+            <summary>Say it. Keep your hands free.</summary>
+            <label class="example-picker" for="example">Try a practice example
+              <select id="example"><option value="">Choose a note or message…</option></select>
+            </label>
             <form id="say-form" class="say-form">
               <label class="sr-only" for="say-input">Type a note or team message</label>
-              <input id="say-input" type="text" maxlength="220" autocomplete="off" placeholder="Type a note or message" />
-              <button type="submit">Try it</button>
+              <button type="button" id="mic" class="mic" aria-pressed="false"><span data-icon="mic" aria-hidden="true"></span><span class="sr-only" id="mic-label">Use my mic</span></button>
+              <input id="say-input" type="text" maxlength="220" autocomplete="off" placeholder="Or type a note or message…" />
+              <button class="preview-action" type="submit">Preview <span aria-hidden="true">↗</span></button>
             </form>
-            <button type="button" id="mic" class="mic" aria-pressed="false"><span data-icon="mic" aria-hidden="true"></span><span id="mic-label">Use my mic</span></button>
-            <p class="ear" id="ear" role="status">Fictional service. Nothing is sent to Telegram.</p>
+            <div class="voice-status"><p class="ear" id="ear" role="status">Fictional service. Nothing is sent to Telegram.</p>
+              <div class="context-actions"><button type="button" id="cancel-message" hidden>Cancel</button><button type="button" id="undo-message" hidden>Undo</button></div>
+            </div>
           </details>
         </section>
       </div>
