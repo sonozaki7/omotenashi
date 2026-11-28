@@ -12,9 +12,9 @@
     <main class="shell">
       <header class="top">
         <p class="brand"><span class="mark" aria-hidden="true"></span> Omotenashi</p>
-        <p class="link" id="link" data-state="sample" role="status">Sample service</p>
+        <p class="link" id="link" data-state="sample" role="status">Practice</p>
       </header>
-      <p class="venue" id="venue">Rosie's Diner · Diner</p>
+      <p class="venue" id="venue">Sushi Kaito · Omakase</p>
 
       <section class="card lens" aria-label="What the glasses show">
         <canvas id="hud" width="576" height="288" role="img" aria-label="The glasses display"></canvas>
@@ -24,8 +24,8 @@
       <section class="card" aria-labelledby="room-title">
         <h2 id="room-title">Room</h2>
         <div class="modes" role="group" aria-label="Room">
-          <button type="button" data-mode="floor" aria-pressed="true"><span data-icon="table" data-size="22"></span> Diner floor</button>
-          <button type="button" data-mode="counter" aria-pressed="false"><span data-icon="nigiri" data-size="22"></span> Omakase counter</button>
+          <button type="button" data-mode="floor" aria-pressed="false"><span data-icon="table" data-size="22"></span> Diner floor</button>
+          <button type="button" data-mode="counter" aria-pressed="true"><span data-icon="nigiri" data-size="22"></span> Omakase counter</button>
         </div>
       </section>
 
@@ -47,16 +47,16 @@
           <li><span data-icon="swipe"></span> Swipe: move</li>
           <li><span data-icon="tap"></span> Tap: do it</li>
           <li><span data-icon="hold"></span> Hold: talk</li>
-          <li><span data-icon="double"></span> Double: back / undo</li>
+          <li><span data-icon="double"></span> Double: back</li>
         </ul>
         <div class="listen-row">
           <button type="button" id="listen" aria-pressed="false"><span data-icon="mic" data-size="20"></span> Listen with this phone</button>
-          <p class="ear" id="ear" role="status">Hands-free: listening for staff phrases</p>
+          <p class="ear" id="ear" role="status">Hands-free: notes and team messages</p>
         </div>
         <form class="say" id="say">
           <label for="say-input">Or type what you'd say</label>
           <div class="row">
-            <input id="say-input" type="text" autocomplete="off" placeholder="seat 3 done · yes · I'm allergic to shellfish" />
+            <input id="say-input" type="text" autocomplete="off" placeholder="Note seat 3 prefers less rice" />
             <button type="submit">Send</button>
           </div>
         </form>
@@ -71,7 +71,7 @@
           <input id="room-input" type="text" placeholder="ROSIES-B" autocapitalize="characters" />
           <button type="submit">Save and reconnect</button>
         </form>
-        <p class="hint">Without a room code you get a private sample floor. Voice is transcribed, then discarded.</p>
+        <p class="hint">Without a room code you get a private Practice floor. Voice is transcribed, then discarded.</p>
       </details>
     </main>
     <script type="module" src="/src/main.ts"></script>

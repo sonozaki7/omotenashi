@@ -17,24 +17,24 @@ function seats(count: number): Seat[] {
 // ---------------------------------------------------------------------------------------------------
 // Diner
 
-export const DINER_MENU: Dish[] = [
-  { id: "coffee", name: "Bottomless coffee", short: "Coffee", allergens: [], station: "bar", section: "drinks" },
-  { id: "shake", name: "Vanilla milkshake", short: "Shake", allergens: ["dairy"], station: "bar", section: "drinks", subs: { dairy: "lemonade" } },
-  { id: "lemonade", name: "Fresh lemonade", short: "Lemonade", allergens: [], station: "bar", section: "drinks" },
-  { id: "chowder", name: "New England clam chowder", short: "Clam chowder", allergens: ["shellfish", "dairy", "gluten"], station: "cold", section: "starters", subs: { shellfish: "tomato-soup", dairy: "tomato-soup" } },
-  { id: "tomato-soup", name: "Roast tomato soup", short: "Tomato soup", allergens: [], station: "cold", section: "starters" },
-  { id: "wings", name: "Buffalo wings", short: "Wings", allergens: ["dairy"], station: "fry", section: "starters" },
-  { id: "satay", name: "Chicken satay, peanut sauce", short: "Satay", allergens: ["peanut", "soy"], station: "grill", section: "starters", subs: { peanut: "wings" } },
-  { id: "burger", name: "Classic cheeseburger", short: "Cheeseburger", allergens: ["dairy", "gluten", "sesame"], station: "grill", section: "mains", subs: { gluten: "burger-gf", sesame: "burger-gf" } },
-  { id: "burger-gf", name: "Cheeseburger, lettuce wrap", short: "Burger, lettuce wrap", allergens: ["dairy"], station: "grill", section: "mains" },
-  { id: "shrimp", name: "Shrimp po'boy", short: "Shrimp po'boy", allergens: ["shellfish", "gluten", "egg"], station: "fry", section: "mains", subs: { shellfish: "chicken-sand" } },
-  { id: "chicken-sand", name: "Fried chicken sandwich", short: "Chicken sandwich", allergens: ["gluten", "egg", "dairy"], station: "fry", section: "mains" },
-  { id: "pancakes", name: "Buttermilk pancakes", short: "Pancakes", allergens: ["gluten", "dairy", "egg"], station: "grill", section: "mains" },
-  { id: "salmon", name: "Grilled salmon plate", short: "Salmon", allergens: ["fish"], station: "grill", section: "mains", subs: { fish: "steak" } },
-  { id: "steak", name: "Steak and eggs", short: "Steak & eggs", allergens: ["egg"], station: "grill", section: "mains" },
-  { id: "fries", name: "Fries", short: "Fries", allergens: [], station: "fry", section: "sides" },
-  { id: "pie", name: "Pecan pie", short: "Pecan pie", allergens: ["treenut", "gluten", "dairy", "egg"], station: "pastry", section: "dessert", subs: { treenut: "sundae" } },
-  { id: "sundae", name: "Hot fudge sundae", short: "Sundae", allergens: ["dairy"], station: "pastry", section: "dessert" },
+const DINER_MENU: Dish[] = [
+  { id: "coffee", name: "Bottomless coffee", short: "Coffee", allergens: [], station: "bar", section: "drinks", description: "House drip coffee, refills included.", pairing: "Try it with pecan pie.", tip: "Ask how they take it before bringing cream." },
+  { id: "shake", name: "Vanilla milkshake", short: "Shake", allergens: ["dairy"], station: "bar", section: "drinks", subs: { dairy: "lemonade" }, description: "Hand-spun vanilla ice cream and whole milk.", pairing: "Classic with a cheeseburger.", tip: "Offer a straw and mention the dairy." },
+  { id: "lemonade", name: "Fresh lemonade", short: "Lemonade", allergens: [], station: "bar", section: "drinks", description: "Fresh lemon juice, simple syrup and ice.", pairing: "Bright alongside Buffalo wings.", tip: "Offer a refill before the main arrives." },
+  { id: "chowder", name: "New England clam chowder", short: "Clam chowder", allergens: ["shellfish", "dairy", "gluten"], station: "cold", section: "starters", subs: { shellfish: "tomato-soup", dairy: "tomato-soup" }, description: "Creamy clam soup with diced potatoes.", pairing: "Coffee and a side salad make it lunch.", tip: "Mollusks are shellfish too. Check the stock." },
+  { id: "tomato-soup", name: "Roast tomato soup", short: "Tomato soup", allergens: [], station: "cold", section: "starters", description: "Roasted tomatoes blended with vegetable stock.", pairing: "Offer it with the lettuce-wrap burger.", tip: "Check the garnish before calling it dairy-free." },
+  { id: "wings", name: "Buffalo wings", short: "Wings", allergens: ["dairy"], station: "fry", section: "starters", description: "Crisp wings tossed in Buffalo hot sauce and butter.", pairing: "Try them with lemonade.", tip: "Check the shared fryer before an allergy order." },
+  { id: "satay", name: "Chicken satay, peanut sauce", short: "Satay", allergens: ["peanut", "soy"], station: "grill", section: "starters", subs: { peanut: "wings" }, description: "Grilled chicken skewers with soy marinade and peanut dip.", pairing: "Pair with fresh lemonade.", tip: "Removing the dip after plating is not a swap." },
+  { id: "burger", name: "Classic cheeseburger", short: "Cheeseburger", allergens: ["dairy", "gluten", "sesame"], station: "grill", section: "mains", subs: { gluten: "burger-gf", sesame: "burger-gf" }, description: "Griddled beef, American cheese and a toasted sesame bun.", pairing: "Offer fries and a vanilla shake.", tip: "Use a fresh prep area for a bun substitution." },
+  { id: "burger-gf", name: "Cheeseburger, lettuce wrap", short: "Burger, lettuce wrap", allergens: ["dairy"], station: "grill", section: "mains", description: "The cheeseburger wrapped in crisp lettuce.", pairing: "Offer tomato soup instead of fries.", tip: "Verify shared grill and prep surfaces first." },
+  { id: "shrimp", name: "Shrimp po'boy", short: "Shrimp po'boy", allergens: ["shellfish", "gluten", "egg"], station: "fry", section: "mains", subs: { shellfish: "chicken-sand" }, description: "Fried shrimp, lettuce and remoulade on French bread.", pairing: "Offer fries and fresh lemonade.", tip: "Ask the kitchen about shared fryer oil." },
+  { id: "chicken-sand", name: "Fried chicken sandwich", short: "Chicken sandwich", allergens: ["gluten", "egg", "dairy"], station: "fry", section: "mains", description: "Buttermilk fried chicken, pickles and mayo.", pairing: "Pair with fries or lemonade.", tip: "Check which other foods share the fryer." },
+  { id: "pancakes", name: "Buttermilk pancakes", short: "Pancakes", allergens: ["gluten", "dairy", "egg"], station: "grill", section: "mains", description: "Buttermilk stack with butter and maple syrup.", pairing: "Offer a side of eggs or house coffee.", tip: "Bring syrup on the side for sharing." },
+  { id: "salmon", name: "Grilled salmon plate", short: "Salmon", allergens: ["fish"], station: "grill", section: "mains", subs: { fish: "steak" }, description: "Grilled salmon with lemon and seasonal vegetables.", pairing: "Try fresh lemonade for a bright pairing.", tip: "Check the garnish and confirm the grill setup." },
+  { id: "steak", name: "Steak and eggs", short: "Steak & eggs", allergens: ["egg"], station: "grill", section: "mains", description: "Griddled steak with two eggs cooked to order.", pairing: "Offer coffee and a side of fries.", tip: "Ask how they want the steak and the eggs." },
+  { id: "fries", name: "Fries", short: "Fries", allergens: [], station: "fry", section: "sides", description: "Crisp golden potatoes, lightly salted.", pairing: "Add to a burger or sandwich.", tip: "No listed ingredients are not a fryer clearance." },
+  { id: "pie", name: "Pecan pie", short: "Pecan pie", allergens: ["treenut", "gluten", "dairy", "egg"], station: "pastry", section: "dessert", subs: { treenut: "sundae" }, description: "Pecan and brown sugar filling in a flaky crust.", pairing: "Offer warm pie with hot coffee.", tip: "Point out the pecans when recommending it." },
+  { id: "sundae", name: "Hot fudge sundae", short: "Sundae", allergens: ["dairy"], station: "pastry", section: "dessert", description: "Vanilla ice cream topped with hot fudge.", pairing: "Try it with a cup of coffee.", tip: "Check toppings and scoop cross-contact." },
 ];
 
 function dinerTables(now: number): Table[] {
@@ -105,17 +105,17 @@ function dinerReservations(now: number): Reservation[] {
 /** The diner's team chats (Telegram groups on the server). */
 export const DINER_CHANNELS: Channel[] = [
   { id: "kitchen", name: "Kitchen", icon: "chef", aliases: ["back", "the back", "the pass", "pass", "line", "cooks", "cook", "grill"], quick: ["On it", "2 min", "Thanks"] },
-  { id: "bar", name: "Bar", icon: "cup", aliases: ["bartender", "drinks"], quick: ["On it", "Thanks"] },
-  { id: "manager", name: "Manager", icon: "vip", aliases: ["management", "the manager", "floor manager", "gm"], quick: ["On my way", "Yes", "No"] },
-  { id: "host", name: "Host", icon: "door", aliases: ["host stand", "hostess", "front", "front door"], quick: ["Seat them", "5 min", "Thanks"] },
+  { id: "bar", name: "Bar", icon: "bar", aliases: ["bartender", "drinks"], quick: ["On it", "Thanks"] },
+  { id: "manager", name: "Manager", icon: "manager", aliases: ["management", "the manager", "floor manager", "gm"], quick: ["On my way", "Yes", "No"] },
+  { id: "host", name: "Host", icon: "host", aliases: ["host stand", "hostess", "front", "front door"], quick: ["Seat them", "5 min", "Thanks"] },
 ];
 
 /** The omakase counter's team chats. */
 export const COUNTER_CHANNELS: Channel[] = [
   { id: "kitchen", name: "Back kitchen", icon: "chef", aliases: ["kitchen", "back", "the back", "prep"], quick: ["On it", "2 min", "Thanks"] },
-  { id: "front", name: "Front of house", icon: "door", aliases: ["front", "hall", "host", "floor", "service"], quick: ["On it", "Thanks"] },
-  { id: "manager", name: "Manager", icon: "vip", aliases: ["management", "the manager", "okami", "owner"], quick: ["Yes", "No", "Later"] },
-  { id: "sake", name: "Sake", icon: "cup", aliases: ["sommelier", "drinks", "bar"], quick: ["On it", "Thanks"] },
+  { id: "front", name: "Front of house", icon: "host", aliases: ["front", "hall", "host", "floor", "service"], quick: ["On it", "Thanks"] },
+  { id: "manager", name: "Manager", icon: "manager", aliases: ["management", "the manager", "okami", "owner"], quick: ["Yes", "No", "Later"] },
+  { id: "sake", name: "Sake", icon: "bar", aliases: ["sommelier", "drinks", "bar"], quick: ["On it", "Thanks"] },
 ];
 
 export function dinerFloor(now: number): Floor {
@@ -141,46 +141,46 @@ export function dinerFloor(now: number): Floor {
 // ---------------------------------------------------------------------------------------------------
 // Omakase counter
 
-export const COUNTER_MENU: Dish[] = [
-  { id: "sakizuke", name: "Sakizuke: ankimo, ponzu jelly", short: "Ankimo", allergens: ["fish", "soy", "gluten"], station: "cold", section: "course", say: "Monkfish liver, ponzu jelly", subs: { gluten: "sakizuke-gf", fish: "sakizuke-veg" } },
-  { id: "sakizuke-gf", name: "Ankimo, tamari jelly", short: "Ankimo (tamari)", allergens: ["fish", "soy"], station: "cold", section: "course", say: "Monkfish liver, tamari jelly" },
-  { id: "sakizuke-veg", name: "Goma-dofu", short: "Goma-dofu", allergens: ["sesame"], station: "cold", section: "course", say: "Sesame tofu, wasabi" },
-  { id: "hirame", name: "Hirame, kombu-cured", short: "Hirame", allergens: ["fish"], station: "sushi", section: "course", say: "Fluke, cured in kombu" },
-  { id: "kinmedai", name: "Kinmedai aburi", short: "Kinmedai", allergens: ["fish"], station: "sushi", section: "course", say: "Golden-eye snapper, seared, yuzu salt" },
-  { id: "hotate", name: "Hotate, sudachi", short: "Hotate", allergens: ["shellfish"], station: "sushi", section: "course", say: "Hokkaido scallop, sudachi", subs: { shellfish: "kanpachi" } },
-  { id: "kanpachi", name: "Kanpachi", short: "Kanpachi", allergens: ["fish"], station: "sushi", section: "course", say: "Amberjack, a little ginger" },
-  { id: "chawanmushi", name: "Chawanmushi, crab", short: "Chawanmushi", allergens: ["egg", "shellfish", "soy"], station: "cold", section: "course", say: "Egg custard, snow crab", subs: { shellfish: "chawanmushi-plain", egg: "suimono" } },
-  { id: "chawanmushi-plain", name: "Chawanmushi, ginkgo", short: "Chawanmushi (ginkgo)", allergens: ["egg", "soy"], station: "cold", section: "course", say: "Egg custard, ginkgo" },
-  { id: "suimono", name: "Suimono", short: "Suimono", allergens: ["fish"], station: "cold", section: "course", say: "Clear dashi, mitsuba" },
-  { id: "akami", name: "Akami zuke", short: "Akami", allergens: ["fish", "soy", "gluten"], station: "sushi", section: "course", say: "Lean tuna, soy-marinated", subs: { gluten: "akami-gf" } },
-  { id: "akami-gf", name: "Akami, tamari zuke", short: "Akami (tamari)", allergens: ["fish", "soy"], station: "sushi", section: "course", say: "Lean tuna, tamari-marinated" },
-  { id: "chutoro", name: "Chutoro", short: "Chutoro", allergens: ["fish"], station: "sushi", section: "course", say: "Medium-fat tuna" },
-  { id: "kohada", name: "Kohada", short: "Kohada", allergens: ["fish"], station: "sushi", section: "course", say: "Gizzard shad, vinegar-cured" },
-  { id: "ebi", name: "Kuruma ebi", short: "Ebi", allergens: ["shellfish"], station: "sushi", section: "course", say: "Tiger prawn, just poached", subs: { shellfish: "aji" } },
-  { id: "aji", name: "Aji", short: "Aji", allergens: ["fish"], station: "sushi", section: "course", say: "Horse mackerel, scallion, ginger" },
-  { id: "uni", name: "Uni, Hokkaido", short: "Uni", allergens: ["shellfish"], station: "sushi", section: "course", say: "Sea urchin from Hokkaido", subs: { shellfish: "ikura" } },
-  { id: "ikura", name: "Ikura", short: "Ikura", allergens: ["fish"], station: "sushi", section: "course", say: "Salmon roe, house-cured" },
-  { id: "anago", name: "Anago, tsume", short: "Anago", allergens: ["fish", "soy", "gluten"], station: "sushi", section: "course", say: "Sea eel, sweet tsume glaze" },
-  { id: "tamago", name: "Tamago", short: "Tamago", allergens: ["egg", "fish"], station: "sushi", section: "course", say: "Sweet omelette, shrimp-free" },
-  { id: "miso", name: "Akadashi", short: "Akadashi", allergens: ["soy", "fish"], station: "cold", section: "course", say: "Red miso soup" },
-  { id: "dessert", name: "Hojicha panna cotta", short: "Hojicha", allergens: ["dairy"], station: "pastry", section: "course", say: "Roasted tea panna cotta", subs: { dairy: "melon" } },
-  { id: "melon", name: "Shizuoka melon", short: "Melon", allergens: [], station: "pastry", section: "course", say: "Crown melon" },
+const COUNTER_MENU: Dish[] = [
+  { id: "sakizuke", name: "Sakizuke: ankimo, ponzu jelly", short: "Ankimo", allergens: ["fish", "soy", "gluten"], station: "cold", section: "course", say: "Monkfish liver, ponzu jelly", subs: { gluten: "sakizuke-gf", fish: "sakizuke-veg" }, romaji: "Ankimo", origin: "Ibaraki coast", season: "Winter", prep: "Steam rolled monkfish liver; cut chilled.", serve: "Small dish with a dab of ponzu jelly.", tip: "Lead with one mild, rich bite." },
+  { id: "sakizuke-gf", name: "Ankimo, tamari jelly", short: "Ankimo (tamari)", allergens: ["fish", "soy"], station: "cold", section: "course", say: "Monkfish liver, tamari jelly", romaji: "Ankimo tamari", origin: "Ibaraki coast", season: "Winter", prep: "Steam and chill; plate with verified tamari jelly.", serve: "Serve with a separate spoon.", tip: "Check the tamari label and prep area." },
+  { id: "sakizuke-veg", name: "Goma-dofu", short: "Goma-dofu", allergens: ["sesame"], station: "cold", section: "course", say: "Sesame tofu, wasabi", romaji: "Goma-dofu", origin: "Kaito kitchen", season: "Year-round", prep: "Set ground sesame with kuzu starch.", serve: "Serve chilled with wasabi.", tip: "No soy in this recipe; contains sesame." },
+  { id: "hirame", name: "Hirame, kombu-cured", short: "Hirame", allergens: ["fish"], station: "sushi", section: "course", say: "Fluke, cured in kombu", romaji: "Hirame kobujime", origin: "Chiba coast", season: "Cool months", prep: "Rest fluke between kombu sheets.", serve: "Thin slice on light shari; serve as shaped.", tip: "Kombu firms the fish and adds depth." },
+  { id: "kinmedai", name: "Kinmedai aburi", short: "Kinmedai", allergens: ["fish"], station: "sushi", section: "course", say: "Golden-eye snapper, seared, yuzu salt", romaji: "Kinmedai aburi", origin: "Choshi, Chiba", season: "Late fall to winter", prep: "Quickly torch the skin side.", serve: "Set down warm, with yuzu salt.", tip: "Explain the skin is seared, not the center." },
+  { id: "hotate", name: "Hotate, sudachi", short: "Hotate", allergens: ["shellfish"], station: "sushi", section: "course", say: "Hokkaido scallop, sudachi", subs: { shellfish: "kanpachi" }, romaji: "Hotate", origin: "Hokkaido", season: "Late fall seating", prep: "Butterfly the scallop for an even bite.", serve: "Place on shari; finish with sudachi.", tip: "Check every seat's swap before plating." },
+  { id: "kanpachi", name: "Kanpachi", short: "Kanpachi", allergens: ["fish"], station: "sushi", section: "course", say: "Amberjack, a little ginger", romaji: "Kanpachi", origin: "Kagoshima", season: "Autumn seating", prep: "Slice amberjack across the grain.", serve: "Top with a little grated ginger.", tip: "Use separate tools for the scallop swap." },
+  { id: "chawanmushi", name: "Chawanmushi, crab", short: "Chawanmushi", allergens: ["egg", "shellfish", "soy"], station: "cold", section: "course", say: "Egg custard, snow crab", subs: { shellfish: "chawanmushi-plain", egg: "suimono" }, romaji: "Kani chawanmushi", origin: "Crab from Tottori", season: "Winter", prep: "Strain egg and kombu broth; steam gently.", serve: "Warm cup with a spoon. Mention the crab.", tip: "Keep the steam gentle for a silky custard." },
+  { id: "chawanmushi-plain", name: "Chawanmushi, ginkgo", short: "Chawanmushi (ginkgo)", allergens: ["egg", "soy"], station: "cold", section: "course", say: "Egg custard, ginkgo", romaji: "Ginnan chawanmushi", origin: "Kaito kitchen", season: "Autumn and winter", prep: "Steam with kombu stock and ginkgo.", serve: "Offer it warm with a clean spoon.", tip: "Verify it's from the separate crab-free batch." },
+  { id: "suimono", name: "Suimono", short: "Suimono", allergens: ["fish"], station: "cold", section: "course", say: "Clear dashi, mitsuba", romaji: "Suimono", origin: "Kaito kitchen", season: "Year-round", prep: "Steep kombu and bonito for clear dashi.", serve: "Serve warm, topped with mitsuba.", tip: "Mention the bonito when asked about fish." },
+  { id: "akami", name: "Akami zuke", short: "Akami", allergens: ["fish", "soy", "gluten"], station: "sushi", section: "course", say: "Lean tuna, soy-marinated", subs: { gluten: "akami-gf" }, romaji: "Akami zuke", origin: "Tuna landed in Oma", season: "Late fall to winter", prep: "Marinate lean tuna briefly in shoyu.", serve: "Blot lightly, then shape on shari.", tip: "Tell guests it's already seasoned." },
+  { id: "akami-gf", name: "Akami, tamari zuke", short: "Akami (tamari)", allergens: ["fish", "soy"], station: "sushi", section: "course", say: "Lean tuna, tamari-marinated", romaji: "Akami tamari zuke", origin: "Tuna landed in Oma", season: "Late fall to winter", prep: "Marinate in verified wheat-free tamari.", serve: "Use a separate brush and board.", tip: "Do not assume all tamari is wheat-free." },
+  { id: "chutoro", name: "Chutoro", short: "Chutoro", allergens: ["fish"], station: "sushi", section: "course", say: "Medium-fat tuna", romaji: "Chutoro", origin: "Tuna landed in Oma", season: "Late fall to winter", prep: "Slice across the grain of the belly.", serve: "Serve with fresh wasabi on warm shari.", tip: "Let the fat soften just before serving." },
+  { id: "kohada", name: "Kohada", short: "Kohada", allergens: ["fish"], station: "sushi", section: "course", say: "Gizzard shad, vinegar-cured", romaji: "Kohada sujime", origin: "Tokyo Bay", season: "Autumn seating", prep: "Salt, rinse and cure in rice vinegar.", serve: "Lay skin up to show the silver.", tip: "Vinegar resets the palate after rich tuna." },
+  { id: "ebi", name: "Kuruma ebi", short: "Ebi", allergens: ["shellfish"], station: "sushi", section: "course", say: "Tiger prawn, just poached", subs: { shellfish: "aji" }, romaji: "Kuruma ebi", origin: "Amakusa, Kumamoto", season: "Late fall seating", prep: "Skewer straight and poach in the shell.", serve: "Peel, butterfly and serve warm.", tip: "Check shellfish holds before peeling." },
+  { id: "aji", name: "Aji", short: "Aji", allergens: ["fish"], station: "sushi", section: "course", say: "Horse mackerel, scallion, ginger", romaji: "Aji", origin: "Nagasaki coast", season: "Traditionally summer", prep: "Pin-bone, skin and slice horse mackerel.", serve: "Finish with scallion and ginger.", tip: "Reset the board before making a swap." },
+  { id: "uni", name: "Uni, Hokkaido", short: "Uni", allergens: ["shellfish"], station: "sushi", section: "course", say: "Sea urchin from Hokkaido", subs: { shellfish: "ikura" }, romaji: "Uni gunkan", origin: "Hokkaido", season: "Late fall lot", prep: "Drain and lift the lobes gently.", serve: "Spoon into crisp nori just before serving.", tip: "Nori softens fast once it touches rice." },
+  { id: "ikura", name: "Ikura", short: "Ikura", allergens: ["fish"], station: "sushi", section: "course", say: "Salmon roe, house-cured", romaji: "Ikura gunkan", origin: "Hokkaido", season: "Autumn", prep: "Separate salmon roe and cure lightly.", serve: "Spoon onto shari in a nori cup.", tip: "Build it last so the nori stays crisp." },
+  { id: "anago", name: "Anago, tsume", short: "Anago", allergens: ["fish", "soy", "gluten"], station: "sushi", section: "course", say: "Sea eel, sweet tsume glaze", romaji: "Anago", origin: "Tokyo Bay", season: "Traditionally summer", prep: "Simmer conger until tender; brush tsume.", serve: "Serve warm with a light glaze.", tip: "Give the delicate flesh a light touch." },
+  { id: "tamago", name: "Tamago", short: "Tamago", allergens: ["egg", "fish"], station: "sushi", section: "course", say: "Sweet omelette, shrimp-free", romaji: "Tamago", origin: "Kaito kitchen", season: "Year-round", prep: "Set the dashi omelette in layers.", serve: "Cut a small piece; serve at room temp.", tip: "Confirm the dashi before describing it." },
+  { id: "miso", name: "Akadashi", short: "Akadashi", allergens: ["soy", "fish"], station: "cold", section: "course", say: "Red miso soup", romaji: "Akadashi", origin: "Miso from Aichi", season: "Year-round", prep: "Whisk red miso into hot dashi, off boil.", serve: "Serve warm in a small lidded bowl.", tip: "Avoid boiling once the miso is mixed." },
+  { id: "dessert", name: "Hojicha panna cotta", short: "Hojicha", allergens: ["dairy"], station: "pastry", section: "course", say: "Roasted tea panna cotta", subs: { dairy: "melon" }, romaji: "Hojicha panna cotta", origin: "Tea from Kyoto", season: "Year-round", prep: "Infuse cream with roasted green tea; set.", serve: "Serve chilled with a small spoon.", tip: "Offer the melon swap for dairy avoids." },
+  { id: "melon", name: "Shizuoka melon", short: "Melon", allergens: [], station: "pastry", section: "course", say: "Crown melon", romaji: "Musk melon", origin: "Shizuoka", season: "Year-round greenhouse", prep: "Cut ripe melon with a clean knife.", serve: "Serve cool with a small fork.", tip: "Keep the dairy-free plate separate." },
 ];
 
-export const COUNTER_COURSES: Course[] = [
+const COUNTER_COURSES: Course[] = [
   "sakizuke", "hirame", "kinmedai", "hotate", "chawanmushi", "akami", "chutoro", "kohada",
   "ebi", "uni", "anago", "tamago", "miso", "dessert",
-].map((dish, index) => ({ id: `c${index + 1}`, dish }));
+].map((dish, index) => ({ id: `c${index + 1}`, dish, targetMinutes: [5, 4, 4, 4, 6, 4, 4, 4, 4, 4, 5, 3, 5, 8][index] }));
 
 function counterSeats(now: number): Seat[] {
   return [
-    seat(1, { name: "Mr. Tanaka", tags: ["regular", "vip"], notes: ["less wasabi", "sake: Juyondai"], pace: "fast", done: true, doneAt: now - 1 * MIN }),
-    seat(2, { name: "Mrs. Tanaka", tags: ["regular"], notes: ["smaller rice"], done: true, doneAt: now - 1 * MIN }),
-    seat(3, { name: "Ms. Chen", restrictions: [{ allergen: "shellfish", severity: "severe" }], tags: ["first"], notes: [] }),
+    seat(1, { name: "Mr. Tanaka", tags: ["regular", "vip"], prefs: ["Light wasabi", "Juyondai sake"], visits: 7, lastVisit: "Oct 12", favorite: "Chutoro", language: "Japanese", pace: "fast", done: true, doneAt: now - 1 * MIN }),
+    seat(2, { name: "Mrs. Tanaka", tags: ["regular"], prefs: ["Less rice"], visits: 7, lastVisit: "Oct 12", favorite: "Anago", done: true, doneAt: now - 1 * MIN }),
+    seat(3, { name: "Ms. Chen", prefs: ["Less rice", "Light wasabi"], visits: 1, language: "English", restrictions: [{ allergen: "shellfish", severity: "severe" }], tags: ["first"], notes: [] }),
     seat(4, { name: "Mr. Moreau", tags: ["anniversary"], notes: ["proposing at dessert, candle"], done: true, doneAt: now - 2 * MIN }),
     seat(5, { name: "Ms. Laurent", tags: ["anniversary"], restrictions: [{ allergen: "dairy", severity: "avoid" }], notes: [], done: true, doneAt: now - 2 * MIN }),
     seat(6, { name: "Mr. Silva", restrictions: [{ allergen: "gluten", severity: "severe" }], notes: ["celiac: tamari only"], pace: "slow", swaps: { c1: "sakizuke-gf" } }),
-    seat(7, { name: "Dr. Iyer", notes: ["left-handed"], done: true, doneAt: now }),
+    seat(7, { name: "Dr. Iyer", hand: "left", prefs: ["Junmai sake"], visits: 3, lastVisit: "Sep 21", favorite: "Kohada", done: true, doneAt: now }),
     seat(8, { name: "Mr. Iyer", tags: ["kid"], notes: ["12 years old: no wasabi"], done: true, doneAt: now }),
   ];
 }
@@ -217,25 +217,29 @@ export function sampleFloor(mode: Mode, now: number): Floor {
 }
 
 /** What happens on its own in the sample, `at` ms after it starts. */
-export interface ScriptStep {
+interface ScriptStep {
   at: number;
   action: Action;
 }
 
-export const DINER_SCRIPT: ScriptStep[] = [
+const DINER_SCRIPT: ScriptStep[] = [
   { at: 9_000, action: { type: "up", table: "2" } },
   // The POS sends a ticket someone else rang in: seat 2 at table 4 has a severe shellfish allergy.
   { at: 16_000, action: { type: "order", table: "4", seat: 2, dish: "chowder" } },
   { at: 20_000, action: { type: "request", table: "7", kind: "refill" } },
-  { at: 34_000, action: { type: "kitchen", table: "4", text: "Grill: salmon 4 min" } },
+  { at: 24_000, action: { type: "inbox", channel: "host", text: "Park party is early, 5 min", from: "Ava" } },
+  { at: 34_000, action: { type: "inbox", channel: "kitchen", table: "4", text: "Salmon 4 min", from: "Luis" } },
   { at: 48_000, action: { type: "up", table: "4" } },
+  { at: 55_000, action: { type: "inbox", channel: "manager", text: "I can cover table 7 while you run food.", from: "Bea" } },
   { at: 62_000, action: { type: "out", dish: "pie" } },
   { at: 75_000, action: { type: "request", table: "1", kind: "check" } },
 ];
 
-export const COUNTER_SCRIPT: ScriptStep[] = [
+const COUNTER_SCRIPT: ScriptStep[] = [
   { at: 8_000, action: { type: "seat-done", seat: 3 } },
-  { at: 30_000, action: { type: "kitchen", text: "Back: uni is the last tray tonight" } },
+  { at: 12_000, action: { type: "inbox", channel: "kitchen", from: "Ken", text: "Uni tray 2 arrives 8:15" } },
+  { at: 24_000, action: { type: "inbox", channel: "manager", from: "Aya", text: "Walk-in for 2 at 8:30, can we fit them?" } },
+  { at: 38_000, action: { type: "inbox", channel: "sake", from: "Nao", table: "counter", seat: 4, text: "Seat 4's next pour is Juyondai" } },
 ];
 
 export function sampleScript(mode: Mode): ScriptStep[] {

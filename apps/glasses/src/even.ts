@@ -121,6 +121,7 @@ export interface ConnectEvenOptions {
   bridge?: EvenAppBridge;
   /** Draws one image box to PNG bytes (base64). */
   rasterize?: (box: ImageBox) => Promise<string>;
+  wordsHud?: () => Hud;
 }
 
 class ImageRejected extends Error {}
@@ -134,7 +135,8 @@ export async function connectEven(
   const bridge = options.bridge ?? await waitForEvenAppBridge();
   const rasterize = options.rasterize;
   let iconsAllowed = Boolean(rasterize);
-  const initial = wordsOnly(getHud());
+  const noImages = (hud: Hud) => options.wordsHud?.() ?? wordsOnly(hud);
+  const initial = noImages(getHud());
   const result = await bridge.createStartUpPageContainer(createLayout(initial));
   if (result !== StartUpPageCreateResult.success) throw new Error("Even Hub rejected the initial display");
   let shape = shapeOf(initial);
@@ -143,7 +145,7 @@ export async function connectEven(
   let exitDialogOpen = false;
   const writes = new SerialWrites();
 
-  const effective = (hud: Hud): Hud => (iconsAllowed ? hud : wordsOnly(hud));
+  const effective = (hud: Hud): Hud => (iconsAllowed ? hud : noImages(hud));
 
   function repaint() {
     return writes.run(() => apply(effective(getHud()), true)).catch((error) => {
@@ -194,7 +196,7 @@ export async function connectEven(
 
   async function rebuild(hud: Hud) {
     const ok = await bridge.rebuildPageContainer(rebuildLayout(hud));
-    if (!ok) throw new Error("Even Hub rejected the page rebuild");
+    if (!ok) throw (hud.images.length ? new ImageRejected("Even Hub rejected the image layout") : new Error("Even Hub rejected the page rebuild"));
     shape = shapeOf(hud);
     signatures = new Map(hud.text.map((box) => [box.name, textSignature(box)]));
     imageSigs.clear();
@@ -230,16 +232,39 @@ export async function connectEven(
       console.error("[omotenashi] icons", error);
       setHostStatus("Icons off: the glasses refused an image");
       iconsAllowed = false;
-      await rebuild(wordsOnly(hud));
+      await rebuild(noImages(hud));
     }
+  }
+
+  let latest: Hud | undefined;
+  let scheduled = false;
+  let lastRender = 0;
+
+  function scheduleRender() {
+    if (scheduled) return;
+    scheduled = true;
+    setTimeout(() => {
+      void writes.run(async () => {
+        const frame = latest;
+        latest = undefined;
+        if (frame) {
+          lastRender = Date.now();
+          await apply(effective(frame));
+        }
+      }).catch((error) => {
+        console.error("[omotenashi] display", error);
+        setHostStatus("Display update failed");
+      }).finally(() => {
+        scheduled = false;
+        if (latest) scheduleRender();
+      });
+    }, Math.max(0, 200 - (Date.now() - lastRender)));
   }
 
   return {
     render(hud: Hud) {
-      return writes.run(() => apply(effective(hud))).catch((error) => {
-        console.error("[omotenashi] display", error);
-        setHostStatus("Display update failed");
-      });
+      latest = hud;
+      scheduleRender();
     },
     async exit() {
       exitDialogOpen = true;

@@ -179,7 +179,9 @@ function paintText(ctx: CanvasRenderingContext2D, box: TextBox, palette: Palette
   const pad = box.padding ?? (box.border ? 6 : 0);
   const lines = box.content.split("\n");
   lines.forEach((line, index) => {
-    ctx.fillText(line, box.x + pad + 2, box.y + pad + 20 + index * LINE_HEIGHT);
+    // The browser font is not the glass firmware font. Fit the fallback metrics to the
+    // checked container instead of clipping a word whose browser glyphs are wider.
+    ctx.fillText(line, box.x + pad + 2, box.y + pad + 20 + index * LINE_HEIGHT, box.width - 2 * pad - 4);
   });
   ctx.restore();
 }

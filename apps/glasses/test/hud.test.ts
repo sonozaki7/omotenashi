@@ -5,7 +5,8 @@ import { apply, refresh } from "../../../shared/engine";
 import { counterFloor, dinerFloor } from "../../../shared/sample";
 import { createLayout, shapeOf, wordsOnly } from "../src/even";
 import { H, IMAGE_MAX_H, IMAGE_MAX_W, IMAGE_MIN, MAX_IMAGES, MAX_TEXT, W, hudFor, type Hud } from "../src/hud";
-import { handle, heard, initialUi, type State } from "../src/model";
+import { ambient, entries, floorChanged, handle, initialUi, type Screen, type State } from "../src/model";
+import { textWidth } from "../src/textfit";
 
 const T0 = Date.UTC(2026, 10, 28, 23, 42);
 
@@ -24,26 +25,49 @@ function everyScreen(): [string, Hud][] {
     out.push([`${name} words`, hudFor({ ...state, ui: { ...state.ui, icons: false } }, T0)]);
   };
   const d = diner();
+  const c = counter();
+  const surface = (state: State, screen: Screen, ui: Partial<State["ui"]> = {}) =>
+    add(screen, { ...state, ui: { ...state.ui, ...ui, screen } });
   add("now", d);
   add("now scrolled", { ...d, ui: { ...d.ui, cursor: 9 } });
-  add("now settings row", { ...d, ui: { ...d.ui, cursor: 99 } });
-  add("table 4", { ...d, ui: { ...d.ui, screen: "table", table: "4" } });
-  add("table 5 open", { ...d, ui: { ...d.ui, screen: "table", table: "5" } });
-  add("table 3 dirty", { ...d, ui: { ...d.ui, screen: "table", table: "3" } });
-  const clash = apply(d.floor, { type: "order", table: "4", seat: 2, dish: "chowder" }, T0).floor;
-  add("alert", { floor: clash, ui: { ...d.ui, screen: "alert", alertId: clash.alerts[0]!.id } });
-  add("voice", { ...d, ui: { ...d.ui, screen: "voice", voice: { phase: "listening", startedAt: T0 } } });
-  add("thinking", { ...d, ui: { ...d.ui, screen: "voice", voice: { phase: "thinking", startedAt: T0 } } });
-  add("confirm", heard(d, "table 4 seat 2 is allergic to shellfish", T0));
-  add("confirm note", heard({ ...d, ui: { ...d.ui, cursor: 0 } }, "they would like the booth by the window next time please", T0));
-  add("answer", heard(d, "does the clam chowder have shellfish", T0));
-  add("settings", { ...d, ui: { ...d.ui, screen: "settings" } });
-  const c = counter();
-  add("counter", c);
-  add("counter next", { ...c, ui: { ...c.ui, seatCursor: 8 } });
-  add("counter settings", { ...c, ui: { ...c.ui, seatCursor: 9 } });
-  add("counter alert", { ...c, ui: { ...c.ui, screen: "alert", alertId: c.floor.alerts.find((alert) => alert.priority === 4)!.id } });
-  add("counter answer", heard(c, "does the uni have shellfish", T0));
+  surface(d, "table", { table: "4" });
+  surface(d, "table", { table: "5" });
+  surface(d, "table", { table: "3" });
+  add("diner allergy", floorChanged(d, apply(d.floor, { type: "order", table: "4", seat: 2, dish: "chowder" }, T0).floor));
+  add("counter allergy", floorChanged(c, c.floor));
+  surface(d, "voice", { voice: { phase: "listening", startedAt: T0 } });
+  surface(c, "voice", { voice: { phase: "thinking", startedAt: T0, channel: "manager" } });
+  add("confirm message", ambient(c, "tell the back two more uni for seat five", T0).state);
+  add("long confirm", ambient(c, `tell the back ${"W".repeat(160)}`, T0).state);
+  add("confirm note", ambient(d, "note seat 2 at table 4 prefers a booth", T0).state);
+  surface(c, "counter", { cursor: 4 });
+  surface(c, "counter", { cursor: 1 });
+  surface(c, "course", { index: 3 });
+  surface(c, "course-actions", { index: 3 });
+  surface(c, "guest", { table: "counter", seat: 3 });
+  surface(c, "guest-actions", { table: "counter", seat: 3 });
+  surface(c, "tags", { table: "counter", seat: 3 });
+  surface(c, "allergens", { table: "counter", seat: 3 });
+  surface(c, "severity", { table: "counter", seat: 3, subject: "peanut" });
+  surface(d, "menu");
+  surface(d, "dish", { subject: "chowder" });
+  surface(d, "dish-actions", { subject: "chowder", table: "4" });
+  surface(d, "order-seats", { subject: "chowder", table: "4" });
+  surface(d, "guests", { table: "4" });
+  surface(d, "party-size", { table: "5" });
+  surface(d, "requests", { table: "4" });
+  surface(c, "channels");
+  surface(c, "settings");
+  surface(c, "coach");
+  for (let section = 0; section < 5; section++) surface(c, "coach-card", { section, index: 0 });
+  surface(d, "messages");
+  const f = apply(apply(d.floor, { type: "inbox", channel: "kitchen", text: "Can you bring fries to the pass?", from: "Luis" }, T0).floor,
+    { type: "note", table: "4", seat: 3, text: "A".repeat(160) }, T0).floor;
+  surface({ ...d, floor: f }, "messages", { cursor: 1 });
+  surface({ ...d, floor: f }, "replies", { subject: f.messages[0]!.id });
+  surface({ ...d, floor: f }, "message-body", { subject: f.messages[0]!.id });
+  surface({ ...d, floor: f }, "notes", { cursor: 1 });
+  surface({ ...d, floor: f }, "note", { subject: f.notes[0]!.id });
   return out;
 }
 
@@ -72,7 +96,17 @@ test("every screen fits the Even Hub page limits and passes the SDK's own valida
         assert.equal(overlaps(box, text), false, `${name}: image ${box.name} covers text ${text.name}`);
       }
     }
-    for (const box of hud.text) assert.ok(box.brightness >= 1 && box.brightness <= 4, `${name}: ${box.name} brightness`);
+    for (const box of hud.text) {
+      assert.ok(box.brightness >= 1 && box.brightness <= 4, `${name}: ${box.name} brightness`);
+      if (box.capture) continue;
+      for (const line of box.content.split("\n")) {
+        assert.ok(textWidth(line) <= box.width - 4 - 2 * (box.padding ?? 0), `${name}: ${box.name} fits`);
+        assert.doesNotMatch(line, /[^ -~·]/);
+      }
+      for (const other of hud.text) if (other !== box && !other.capture) {
+        assert.equal(overlaps(box, other), false, `${name}: ${box.name} overlaps ${other.name}`);
+      }
+    }
     const layout = createLayout(hud);
     const check = validateEvenHubPageContainer(layout);
     assert.equal(check.valid, true, `${name}: ${check.valid ? "" : check.message}`);
@@ -121,10 +155,11 @@ test("changing only words keeps the page shape, so the glasses update text in pl
   const a = hudFor(d, T0);
   const b = hudFor({ ...d, ui: { ...d.ui, cursor: 1 } }, T0);
   assert.equal(shapeOf(a), shapeOf(b));
+  const inbox = { ...d, ui: { ...d.ui, screen: "messages" as const } };
+  assert.equal(entries(inbox)[0]?.label, "New message");
 });
 
 function awaitModel() {
   // Imported lazily to keep the test list readable.
-  return { floorChanged: modelFloorChanged };
+  return { floorChanged };
 }
-import { floorChanged as modelFloorChanged } from "../src/model";

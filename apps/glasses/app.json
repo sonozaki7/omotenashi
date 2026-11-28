@@ -16,7 +16,7 @@
     },
     {
       "name": "g2-microphone",
-      "desc": "Hold the ring to say a short note (\"table 4 wants the check\"). Audio is transcribed, then discarded."
+      "desc": "Hold the ring to take a note or message the team. Optional hands-free mode listens for those same phrases. Audio is transcribed, then discarded."
     }
   ],
   "supported_languages": ["en"]

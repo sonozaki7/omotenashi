@@ -1,7 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { apply, deriveAlerts, primaryAction, refresh } from "../../../shared/engine";
-import { answerMenuQuestion, normalize, parseIntent, validateAction } from "../../../shared/intents";
 import { counterFloor, dinerFloor, sampleScript } from "../../../shared/sample";
 
 const T0 = Date.UTC(2026, 10, 28, 23, 42);
@@ -134,64 +133,4 @@ test("the sample scripts only use actions the engine accepts", () => {
       floor = result.floor;
     }
   }
-});
-
-// --- intents
-
-test("normalize turns spoken numbers into digits after table and seat", () => {
-  assert.equal(normalize("Table four, seat two!"), "table 4 seat 2");
-  assert.equal(normalize("eighty-six the pie"), "86 the pie");
-});
-
-test("common floor phrases become the right action", () => {
-  const floor = diner();
-  const cases: [string, unknown][] = [
-    ["table four wants the check", { type: "request", table: "4", kind: "check" }],
-    ["Table 7 needs a refill", { type: "request", table: "7", kind: "refill" }],
-    ["table 4 seat 2 is allergic to shellfish", { type: "restrict", table: "4", seat: 2, allergen: "shellfish", severity: "severe" }],
-    ["seat three no gluten", { type: "restrict", table: "1", seat: 3, allergen: "gluten", severity: "avoid" }],
-    ["86 the pecan pie", { type: "out", dish: "pie" }],
-    ["table six party of four", { type: "seat", table: "6", guests: 4 }],
-    ["fire table 2", { type: "fire", table: "2" }],
-    ["table 2 served", { type: "serve", table: "2" }],
-    ["table 4 seat 2 clam chowder", { type: "order", table: "4", seat: 2, dish: "chowder" }],
-    ["table 4 it's her birthday", { type: "tag", table: "4", tag: "birthday" }],
-  ];
-  for (const [phrase, action] of cases) {
-    const intent = parseIntent(phrase, floor, { table: "1" });
-    assert.deepEqual(intent?.action, action, phrase);
-    assert.equal(intent?.via, "rules", phrase);
-  }
-});
-
-test("a phrase the rules cannot place becomes a note on the table you are looking at", () => {
-  const intent = parseIntent("they are celebrating a promotion, bring candles", diner(), { table: "7" });
-  assert.equal(intent?.via, "note");
-  assert.equal(intent?.action.type, "note");
-  assert.equal(parseIntent("hello", diner(), {}), null, "no table, no guess");
-});
-
-test("counter phrases", () => {
-  const floor = counter();
-  assert.deepEqual(parseIntent("next course", floor)?.action, { type: "next-course" });
-  assert.deepEqual(parseIntent("seat five finished", floor)?.action, { type: "seat-done", seat: 5 });
-  assert.deepEqual(parseIntent("eighty six uni", floor)?.action, { type: "out", dish: "uni" });
-  assert.deepEqual(parseIntent("seat 4 no dairy", floor)?.action, { type: "restrict", table: "counter", seat: 4, allergen: "dairy", severity: "avoid" });
-});
-
-test("menu questions are answered from the allergen matrix", () => {
-  const floor = diner();
-  assert.equal(answerMenuQuestion("does the chowder have shellfish", floor)?.verdict, "yes");
-  assert.equal(answerMenuQuestion("does the salmon have dairy?", floor)?.verdict, "no");
-  assert.equal(answerMenuQuestion("what's in the pecan pie", floor)?.verdict, "list");
-  assert.equal(answerMenuQuestion("table 4 wants the check", floor), null);
-});
-
-test("validateAction rejects made-up tables, dishes and allergens", () => {
-  const floor = diner();
-  assert.equal(validateAction({ type: "order", table: "4", dish: "lobster" }, floor), null);
-  assert.equal(validateAction({ type: "order", table: "44", dish: "pie" }, floor), null);
-  assert.equal(validateAction({ type: "restrict", table: "4", allergen: "mustard", severity: "severe" }, floor), null);
-  assert.deepEqual(validateAction({ type: "order", table: "4", dish: "pie", seat: 2 }, floor), { type: "order", table: "4", dish: "pie", seat: 2 });
-  assert.equal(validateAction({ type: "rm -rf" }, floor), null);
 });

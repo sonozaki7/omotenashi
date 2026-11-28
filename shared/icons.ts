@@ -8,7 +8,7 @@
 import type { AlertKind, AllergenId, GuestTag, RequestKind, TableState } from "./contract.js";
 
 /** A path is stroked; a path starting with `*` is filled. */
-export type IconShape = string;
+type IconShape = string;
 
 const CIRCLE = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z";
 const BUBBLE = "M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6.5L8 20.5V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z";
@@ -89,6 +89,23 @@ export const ICON_SHAPES = {
   menu: ["M4 7h16", "M4 12h16", "M4 17h10"],
   dot: [dot(12, 12, 2.4)],
 
+  chat: [BUBBLE, dot(8, 10), dot(12, 10), dot(16, 10)],
+  inbox: ["M3 13l3-8h12l3 8v6H3z", "M3 13h5l2 3h4l2-3h5"],
+  coach: ["M9 17v-2a6 6 0 1 1 6 0v2z", "M10 21h4", "M12 2V1"],
+  knife: ["M3 16 19 4c2.5 6-1 10-5 12H3z", "M3 16v4h7v-4"],
+  origin: ["M12 21s7-7 7-12A7 7 0 1 0 5 9c0 5 7 12 7 12z", dot(12, 9, 2)],
+  season: ["M4 19C2 10 10 5 21 3c-1 10-5 18-14 17z", "M4 21l12-12"],
+  rice: ["M3 12h18a9 7 0 0 1-18 0z", "M8 21h8", "M6 12a6 6 0 0 1 12 0"],
+  lefthand: ["M16 12V6a1.5 1.5 0 0 0-3 0v5", "M13 11V4.5a1.5 1.5 0 0 0-3 0V11", "M10 11V6a1.5 1.5 0 0 0-3 0v7a7 7 0 0 0 7 7h.5a6.5 6.5 0 0 0 5.5-3l1.8-3.2a1.4 1.4 0 0 0-2.4-1.4L16 15"],
+  bar: ["M4 4h16l-8 9z", "M12 13v7", "M8 20h8", "M7 8h10"],
+  manager: ["M4 7h16v13H4z", "M9 7V4h6v3", "M4 12l8 2 8-2"],
+  host: ["M3 11h18v3H3z", "M6 14v7m12-7v7", "M7 10V4l10 2v5"],
+  housekeeping: ["M3 5v15m18-2v2", "M3 17h18v-5H3z", "M6 12V8h5v4"],
+  frontdesk: ["M3 17h18v3H3z", "M5 17a7 7 0 0 1 14 0", "M12 10V7", "M10 7h4"],
+  concierge: ["M15 4a5 5 0 1 1-3.9 8.1L5 18v3H2v-5l7.1-7.1A5 5 0 0 1 15 4z", dot(16, 8)],
+  maintenance: ["M20 4l-5 5 2 2 5-5c1 5-2 9-7 8l-7 7a3 3 0 0 1-4-4l7-7c-1-5 3-8 9-6z"],
+  failed: [CIRCLE, "M8 8l8 8m0-8-8 8"],
+
   // --- Where things come from and go.
   telegram: ["M21 4 3 11.2l6.2 2.3 2.3 6.5 2.6-4.2 4.9 3.7z", "M9.2 13.5 21 4"],
   notion: ["M6 3.5h9.5L20 8v11.5a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z", "M8.5 16.5v-9l7 9v-9"],
@@ -102,8 +119,6 @@ export const ICON_SHAPES = {
 } as const satisfies Record<string, readonly IconShape[]>;
 
 export type IconId = keyof typeof ICON_SHAPES;
-
-export const ICON_IDS = Object.keys(ICON_SHAPES) as IconId[];
 
 export function isIconId(value: string): value is IconId {
   return Object.prototype.hasOwnProperty.call(ICON_SHAPES, value);

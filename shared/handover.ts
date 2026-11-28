@@ -6,7 +6,7 @@ import { ALLERGEN_NAME, type Floor, type Seat } from "./contract.js";
 import { channelById, dishName } from "./engine.js";
 
 /** At most this many notes go into a handover (newest kept, shown oldest first). */
-export const HANDOVER_NOTES = 8;
+const HANDOVER_NOTES = 8;
 
 function severeLine(seat: Seat): string | undefined {
   const severe = seat.restrictions.filter((item) => item.severity === "severe");
@@ -55,7 +55,7 @@ export function handoverText(floor: Floor): string {
     const where = !table
       ? "Shift"
       : floor.mode === "counter"
-        ? `S${note.seat ?? ""}`
+        ? (note.seat === undefined ? "Counter" : `S${note.seat}`)
         : `T${table.label}${note.seat !== undefined ? ` S${note.seat}` : ""}`;
     lines.push(`Note, ${where}: ${note.text}`);
   }

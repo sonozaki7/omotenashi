@@ -24,18 +24,18 @@ import {
 
 const MIN = 60_000;
 /** A seated table nobody visited for this long gets a check-in alert. */
-export const CHECK_IN_AFTER = 12 * MIN;
+const CHECK_IN_AFTER = 12 * MIN;
 /** A reservation shows up in the queue this long before its time. */
-export const ARRIVING_WINDOW = 10 * MIN;
+const ARRIVING_WINDOW = 10 * MIN;
 /** Kitchen and 86 notes stay in the queue this long. */
-export const FYI_FOR = 3 * MIN;
+const FYI_FOR = 3 * MIN;
 /** Counter: a guest still eating this long after the others finished is "slow" (you may hold the next course). */
-export const SLOW_AFTER = 3 * MIN;
+const SLOW_AFTER = 3 * MIN;
 /** An unread team message stays in the queue this long (it stays unread in the inbox after that). */
-export const MESSAGE_FOR = 10 * MIN;
+const MESSAGE_FOR = 10 * MIN;
 /** How many team messages and notes a floor keeps. */
-export const MESSAGES_KEPT = 40;
-export const NOTES_KEPT = 60;
+const MESSAGES_KEPT = 40;
+const NOTES_KEPT = 60;
 
 export function dishById(floor: Floor, id: string | undefined): Dish | undefined {
   return id ? floor.menu.find((dish) => dish.id === id) : undefined;
@@ -87,7 +87,7 @@ export function safeSwap(floor: Floor, dish: Dish | undefined, seat: Seat | unde
   return undefined;
 }
 
-export function currentCourseDish(floor: Floor, seat?: Seat, offset = 0): Dish | undefined {
+function currentCourseDish(floor: Floor, seat?: Seat, offset = 0): Dish | undefined {
   const course = floor.courses[floor.course + offset];
   if (!course) return undefined;
   return dishById(floor, seat?.swaps[course.id] ?? course.dish);
@@ -279,7 +279,7 @@ function fyiAlerts(floor: Floor, now: number): Alert[] {
 }
 
 /** Highest priority first, then oldest first: the thing that has waited longest at the top of its band. */
-export function sortAlerts(alerts: Alert[]): Alert[] {
+function sortAlerts(alerts: Alert[]): Alert[] {
   return [...alerts].sort((a, b) => b.priority - a.priority || a.at - b.at || a.id.localeCompare(b.id));
 }
 
@@ -333,7 +333,7 @@ function summarizeLines(floor: Floor, lines: OrderLine[]): string {
     .join(", ");
 }
 
-export interface Applied {
+interface Applied {
   floor: Floor;
   effects: Effect[];
   /** One short line for the glasses footer: what just happened. */
@@ -501,7 +501,7 @@ export function apply(input: Floor, action: Action, now = input.now): Applied {
       const text = action.text.trim();
       if (!text) return { floor: refresh(input, now), effects, said: "Nothing to note" };
       const t = table;
-      const seat = t ? seatFor(t, action.seat) : undefined;
+      const seat = t && action.seat !== undefined ? t.seats.find((item) => item.n === action.seat) : undefined;
       if (t) {
         seat?.notes.push(text);
         touch(t, now);
@@ -511,13 +511,13 @@ export function apply(input: Floor, action: Action, now = input.now): Applied {
         at: now,
         text,
         ...(t ? { table: t.id } : {}),
-        ...(t && seat && (floor.mode === "counter" || action.seat !== undefined) ? { seat: seat.n } : {}),
+        ...(t && action.seat !== undefined ? { seat: action.seat } : {}),
       });
       floor.notes = floor.notes.slice(0, NOTES_KEPT);
       const where = !t
         ? "Shift"
         : floor.mode === "counter"
-          ? `S${seat?.n ?? ""}`
+          ? (action.seat !== undefined ? `S${action.seat}` : "Counter")
           : `T${t.label}${action.seat !== undefined && seat ? ` S${seat.n}` : ""}`;
       effects.push({ kind: "note", ...(t ? { table: t.id } : {}), text: `${where}: ${text}` });
       said = "Noted";
@@ -723,14 +723,4 @@ export function tableAllergens(table: Table): { allergen: AllergenId; severe: bo
 /** Minutes since a timestamp, never negative. */
 export function minutesSince(at: number | undefined, now: number): number {
   return at === undefined ? 0 : Math.max(0, Math.floor((now - at) / MIN));
-}
-
-/** One-word course stage of a diner table, for the progress pips. */
-export function stageOf(table: Table): number {
-  const index = ["open", "seated", "ordered", "eating", "check", "paid", "dirty"].indexOf(table.state);
-  return Math.max(0, index);
-}
-
-export function tick(floor: Floor, now: number): Floor {
-  return refresh(floor, now);
 }

@@ -49,7 +49,7 @@ export const ALLERGEN_SHORT: Record<AllergenId, string> = {
 };
 
 /** severe = medical (anaphylaxis); avoid = intolerance or diet; pref = a dislike. */
-export type Severity = "severe" | "avoid" | "pref";
+type Severity = "severe" | "avoid" | "pref";
 
 export interface Restriction {
   allergen: AllergenId;
@@ -70,7 +70,7 @@ export const TAG_NAME: Record<GuestTag, string> = {
   rush: "In a hurry",
 };
 
-export type Pace = "slow" | "steady" | "fast";
+type Pace = "slow" | "steady" | "fast";
 
 export interface Seat {
   n: number;
@@ -79,6 +79,12 @@ export interface Seat {
   tags: GuestTag[];
   /** Free notes in the guest's or staff's words: "less wasabi", "sake: junmai". */
   notes: string[];
+  prefs?: string[];
+  visits?: number;
+  lastVisit?: string;
+  favorite?: string;
+  hand?: "left" | "right";
+  language?: string;
   /** Counter mode: this guest finished the current course. */
   done?: boolean;
   /** Counter mode: when they finished, for pacing. */
@@ -103,11 +109,19 @@ export interface Dish {
   subs?: Partial<Record<AllergenId, string>>;
   /** Out for the night. */
   out?: boolean;
+  romaji?: string;
+  origin?: string;
+  season?: string;
+  prep?: string;
+  serve?: string;
+  tip?: string;
+  pairing?: string;
+  description?: string;
   /** Counter: one-line description the chef says when serving. */
   say?: string;
 }
 
-export type LineStatus = "sent" | "firing" | "up" | "served";
+type LineStatus = "sent" | "firing" | "up" | "served";
 
 export interface OrderLine {
   id: string;
@@ -123,8 +137,6 @@ export interface OrderLine {
 /** Diner flow of one table, left to right. Each step is an icon on the glasses. */
 export type TableState = "open" | "seated" | "ordered" | "eating" | "check" | "paid" | "dirty";
 
-export const TABLE_FLOW: readonly TableState[] = ["open", "seated", "ordered", "eating", "check", "paid", "dirty"];
-
 export type RequestKind = "water" | "check" | "help" | "refill" | "boxes" | "napkins";
 
 export const REQUEST_NAME: Record<RequestKind, string> = {
@@ -136,7 +148,7 @@ export const REQUEST_NAME: Record<RequestKind, string> = {
   napkins: "Napkins",
 };
 
-export interface GuestRequest {
+interface GuestRequest {
   id: string;
   kind: RequestKind;
   at: number;
@@ -162,6 +174,7 @@ export interface Table {
 export interface Course {
   id: string;
   dish: string;
+  targetMinutes?: number;
 }
 
 export interface Reservation {
@@ -203,7 +216,7 @@ export interface Alert {
   swapTo?: string;
 }
 
-export interface Venue {
+interface Venue {
   name: string;
   kind: string;
   /** Section or station of the person wearing the glasses. */

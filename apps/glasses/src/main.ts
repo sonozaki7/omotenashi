@@ -7,12 +7,10 @@ import { iconSvg, isIconId, type IconId } from "../../../shared/icons";
 import { connectEven } from "./even";
 import type { Input } from "./events";
 import { hudFor } from "./hud";
-import { routeUtterance } from "../../../shared/intents";
 import {
   ambient,
   floorChanged,
   handle,
-  heard,
   initialUi,
   maybeInterrupt,
   tickUi,
@@ -39,14 +37,16 @@ function save(key: string, value: string | null) {
   } catch { /* private mode */ }
 }
 
-let mode: Mode = (params.get("mode") ?? saved("omotenashi.mode")) === "counter" ? "counter" : "floor";
+let mode: Mode = (params.get("mode") ?? saved("omotenashi.mode")) === "floor" ? "floor" : "counter";
 const apiBase = (params.get("api") ?? saved("omotenashi.api") ?? DEFAULT_API).replace(/\/$/, "");
 const room = params.get("room") ?? saved("omotenashi.room") ?? undefined;
 const iconsPref = saved("omotenashi.icons") !== "off";
-const handsFreePref = saved("omotenashi.handsfree") !== "off";
+const handsFreePref = saved("omotenashi.handsfree") === "on";
+
+const coachPref = saved("omotenashi.coach");
 
 let source: FloorSource = new SampleSource(mode);
-let state: State = { floor: source.floor(), ui: initialUi(mode, "sample", iconsPref, handsFreePref) };
+let state: State = { floor: source.floor(), ui: initialUi(mode, "sample", iconsPref, handsFreePref, coachPref !== "off") };
 /** Push-to-talk (ring hold). */
 const recorder = new PcmRecorder();
 const silence = new SilenceGate();
@@ -73,18 +73,24 @@ const el = {
 
 const ctx = el.canvas.getContext("2d");
 
+let painted = "";
+
 function render() {
   const now = Date.now();
   const hud = hudFor(state, now);
-  if (ctx) paintHud(ctx, hud);
+  const signature = JSON.stringify(hud);
+  if (signature !== painted) {
+    if (ctx) paintHud(ctx, hud);
+    painted = signature;
+  }
   void hardware?.render(hud);
+  el.canvas.setAttribute("aria-label", hud.text.filter((box) => !box.capture && box.content).map((box) => box.content).join(" · "));
   el.link.dataset.state = state.ui.link;
-  el.link.textContent = state.ui.link === "live" ? "Live" : state.ui.link === "offline" ? "Offline: sample" : "Sample service";
+  el.link.textContent = state.ui.link === "live" ? "Live" : state.ui.link === "offline" ? "Offline: Practice" : "Practice";
   el.venue.textContent = `${state.floor.venue.name} · ${state.floor.venue.kind}`;
   el.modes.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.mode === state.floor.mode)));
   el.listen.setAttribute("aria-pressed", String(phoneListening));
-  const ear = state.ui.lastHeard;
-  el.ear.textContent = ear ? `${ear.used ? "Acted on" : "Ignored"}: "${ear.text}"` : state.ui.handsFree ? "Hands-free: listening for staff phrases" : "Hands-free off: hold to talk";
+  el.ear.textContent = phoneListening || state.ui.handsFree ? "Hands-free: notes and team messages" : "Hands-free off: hold to talk";
   // The queue in words, for the phone and for screen readers.
   el.queue.replaceChildren(...state.floor.alerts.slice(0, 6).map((alert) => {
     const item = document.createElement("li");
@@ -99,19 +105,25 @@ function setFloor(floor: Floor) {
   render();
 }
 
+function notify(text: string) {
+  state = { ...state, ui: { ...state.ui, flash: { text, until: Date.now() + 4000 } } };
+  render();
+}
+
+let sendingHandover = false;
+
 async function run(commands: Command[]) {
   for (const command of commands) {
     switch (command.kind) {
       case "act":
         source.act(command.action, command.floor).catch((error) => {
           console.warn("[omotenashi] action not synced", error);
-          state = { ...state, ui: { ...state.ui, flash: { text: "Not synced: kept on glasses", until: Date.now() + 4000 } } };
-          render();
+          notify("Could not sync. Check before retrying.");
         });
         break;
       case "mic":
         if (command.on) await startMic();
-        else await stopMic();
+        else await stopMic(command.cancel === true);
         break;
       case "exit":
         void hardware?.exit();
@@ -121,14 +133,32 @@ async function run(commands: Command[]) {
         break;
       case "restart": {
         const floor = await source.restart();
-        state = maybeInterrupt({ floor, ui: { ...initialUi(floor.mode, source.link, state.ui.icons, state.ui.handsFree), shown: [] } });
+        state = maybeInterrupt({ floor, ui: { ...initialUi(floor.mode, source.link, state.ui.icons, state.ui.handsFree, state.ui.coach), shown: [] } });
         break;
       }
+      case "practice-undo":
+        if (source instanceof SampleSource) source.replace(command.floor);
+        break;
+      case "handover":
+        if (sendingHandover) break;
+        sendingHandover = true;
+        try {
+          const result = await source.handover();
+          notify(source instanceof SampleSource ? "Practice handover queued" : result.posted ? "Handover posted to Manager" : "Handover not posted to Telegram");
+        } catch {
+          notify("Handover not confirmed. Check Messages.");
+        } finally {
+          sendingHandover = false;
+        }
+        break;
+      case "coach":
+        save("omotenashi.coach", command.on ? "on" : "off");
+        break;
       case "icons":
         save("omotenashi.icons", command.on ? null : "off");
         break;
       case "listen":
-        save("omotenashi.handsfree", command.on ? null : "off");
+        save("omotenashi.handsfree", command.on ? "on" : "off");
         await setRoomMic(command.on);
         break;
     }
@@ -136,10 +166,20 @@ async function run(commands: Command[]) {
 }
 
 async function switchMode(next: Mode) {
-  mode = next;
-  save("omotenashi.mode", next === "counter" ? "counter" : null);
+  if (sendingHandover) {
+    notify("Wait for the handover to finish.");
+    return;
+  }
+  if (state.ui.queue.length) {
+    notify("Wait for queued notes or messages.");
+    return;
+  }
+  ++voiceGeneration;
+  if (micOpen) await stopMic(true);
   const floor = await source.setMode(next);
-  state = maybeInterrupt({ floor, ui: { ...initialUi(next, source.link, state.ui.icons, state.ui.handsFree), flash: state.ui.flash } });
+  mode = next;
+  save("omotenashi.mode", next);
+  state = maybeInterrupt({ floor, ui: { ...initialUi(next, state.ui.link, state.ui.icons, state.ui.handsFree, state.ui.coach), flash: state.ui.flash } });
   render();
 }
 
@@ -147,42 +187,52 @@ function step(input: Input) {
   const result = handle(state, input, Date.now());
   state = result.state;
   render();
-  void run(result.commands).then(render);
+  void run(result.commands).then(render).catch(() => notify("Could not finish that action."));
 }
 
 // --- voice: push-to-talk (ring hold) and the hands-free room mic
 
 let micOpen = false;
 let roomOpen = false;
+let voiceGeneration = 0;
 
 async function startMic() {
+  const generation = ++voiceGeneration;
   recorder.start();
   silence.reset();
   micOpen = true;
-  if (!hardware || roomOpen) return; // Browser preview: the sample "hears" a scripted phrase on release.
+  // Drop partial room speech when a deliberate push-to-talk capture starts.
+  roomRecorder.start();
+  roomGate.reset();
+  if (!hardware || roomOpen) return;
   const ok = await hardware.mic(true);
-  if (ok === false) {
+  if (ok === false && generation === voiceGeneration) {
     micOpen = false;
     recorder.stop();
-    state = heard(state, "", Date.now());
-    render();
+    state = ambient(state, "", Date.now()).state;
+    notify("Could not open the glasses mic.");
   }
 }
 
-async function stopMic() {
+async function stopMic(cancel = false) {
+  const generation = cancel ? ++voiceGeneration : voiceGeneration;
   if (!micOpen) return;
   micOpen = false;
-  if (!roomOpen) await hardware?.mic(false);
   const pcm = recorder.stop();
+  const context = voiceContext(state);
+  const modeAtRelease = state.floor.mode;
+  if (!roomOpen) await hardware?.mic(false);
+  if (cancel) return;
+  const stillCurrent = () => state.ui.screen === "voice" && generation === voiceGeneration && modeAtRelease === state.floor.mode;
   try {
-    const result = await source.voice(pcm, voiceContext(state));
-    if (state.ui.screen !== "voice") return; // cancelled meanwhile
-    state = heard(state, result.text, Date.now(), result.intent ?? undefined);
-  } catch (error) {
-    console.warn("[omotenashi] voice", error);
-    state = heard(state, "", Date.now());
+    const result = await source.voice(pcm, context);
+    if (stillCurrent()) hear(result.text, context);
+  } catch {
+    if (stillCurrent()) {
+      state = ambient(state, "", Date.now()).state;
+      notify("Could not transcribe.");
+    }
   }
-  render();
 }
 
 /** Open or close the glasses mic for hands-free. The ring's push-to-talk still works either way. */
@@ -199,14 +249,18 @@ async function setRoomMic(on: boolean) {
   }
 }
 
-/** Utterances are transcribed one at a time, in order. Audio is never kept after its transcript. */
-let transcribing: Promise<void> = Promise.resolve();
+/** Keep at most one request and one waiting room utterance. Never log or show raw room speech. */
+let transcribing = false;
+let waiting: (() => Promise<void>) | undefined;
 
-function hearRoom(text: string) {
-  const result = ambient(state, text, Date.now());
+function hear(text: string, context = voiceContext(state)) {
+  const wasRecording = state.ui.screen === "voice" && micOpen;
+  const result = ambient(state, text, Date.now(), context);
+  if (result.state === state && !result.commands.length) return;
   state = result.state;
+  if (wasRecording && state.ui.screen !== "voice") void stopMic(true);
   render();
-  if (result.commands.length) void run(result.commands).then(render);
+  if (result.commands.length) void run(result.commands).then(render).catch(() => notify("Could not finish that action."));
 }
 
 function onRoomAudio(pcm: Uint8Array) {
@@ -216,15 +270,40 @@ function onRoomAudio(pcm: Uint8Array) {
   const segment = roomRecorder.stop();
   roomRecorder.start();
   roomGate.reset();
-  if (spoke < 350) return;
-  transcribing = transcribing.then(async () => {
+  if (spoke < 350 || state.ui.screen === "voice") return;
+  const context = voiceContext(state);
+  const modeAtCapture = state.floor.mode;
+  const generation = voiceGeneration;
+  const capturedAt = Date.now();
+  const stillCurrent = () => roomOpen && state.ui.handsFree && state.ui.screen !== "voice"
+    && modeAtCapture === state.floor.mode && generation === voiceGeneration;
+
+  waiting = async () => {
+    if (!stillCurrent() || Date.now() - capturedAt > 3_000) return;
     try {
-      const result = await source.voice(segment, voiceContext(state), "room");
-      if (result.text) hearRoom(result.text);
-    } catch (error) {
-      console.warn("[omotenashi] room voice", error);
-    }
-  });
+      const result = await source.voice(segment, context, "room");
+      if (result.text && stillCurrent()) {
+        const output = ambient(state, result.text, Date.now(), context);
+        if (output.state !== state || output.commands.length) {
+          state = output.state;
+          render();
+          if (output.commands.length) await run(output.commands);
+        }
+      }
+    } catch { /* Audio is transient; leave the ring and push-to-talk available. */ }
+  };
+
+  if (!transcribing) {
+    transcribing = true;
+    void (async () => {
+      while (waiting) {
+        const task = waiting;
+        waiting = undefined;
+        await task();
+      }
+      transcribing = false;
+    })();
+  }
 }
 
 function onInput(input: Input) {
@@ -268,7 +347,7 @@ el.listen.addEventListener("click", () => {
   recognition.onresult = (event) => {
     for (let index = event.resultIndex; index < event.results.length; index++) {
       const result = event.results[index];
-      if (result?.isFinal) hearRoom(result[0].transcript);
+      if (result?.isFinal) hear(result[0].transcript);
     }
   };
   recognition.onend = () => { if (phoneListening) recognition?.start(); };
@@ -284,20 +363,12 @@ el.say.addEventListener("submit", (event) => {
   const text = el.sayInput.value.trim();
   if (!text) return;
   el.sayInput.value = "";
-  // Typed words go through the same router as the room mic; anything it would ignore is taken as an
-  // explicit note instead (you typed it on purpose).
-  if (routeUtterance(text, state.floor, voiceContext(state)).kind !== "ignore") {
-    hearRoom(text);
-    return;
-  }
-  state = { ...state, ui: { ...state.ui, back: state.ui.screen === "voice" ? state.ui.back : state.ui.screen } };
-  state = heard(state, text, Date.now());
-  render();
+  hear(text);
 });
 
 el.modes.forEach((button) => button.addEventListener("click", () => {
   const next = button.dataset.mode === "counter" ? "counter" : "floor";
-  if (next !== state.floor.mode) void switchMode(next);
+  if (next !== state.floor.mode) void switchMode(next).catch(() => notify("Could not change room."));
 }));
 
 el.apiInput.value = apiBase;
@@ -364,12 +435,12 @@ setInterval(() => {
 }, 500);
 
 async function boot() {
-  if (apiBase) {
+  if (apiBase && room) {
     try {
       source = await CloudSource.connect(apiBase, deviceId(storage), mode, room);
-      state = maybeInterrupt({ floor: source.floor(), ui: initialUi(mode, "live", state.ui.icons, state.ui.handsFree) });
+      state = maybeInterrupt({ floor: source.floor(), ui: initialUi(mode, "live", state.ui.icons, state.ui.handsFree, coachPref === "on") });
     } catch (error) {
-      console.info("[omotenashi] cloud unavailable, running the sample", error);
+      console.info("[omotenashi] cloud unavailable, running Practice", error);
       state = { ...state, ui: { ...state.ui, link: DEVICE_BUILD ? "sample" : "offline" } };
     }
   }
@@ -378,7 +449,7 @@ async function boot() {
   render();
 }
 
-void connectEven(() => hudFor(state, Date.now()), onInput, (message) => { el.host.textContent = message; }, { rasterize: rasterizeImage })
+void connectEven(() => hudFor(state, Date.now()), onInput, (message) => { el.host.textContent = message; }, { rasterize: rasterizeImage, wordsHud: () => hudFor({ ...state, ui: { ...state.ui, icons: false } }, Date.now()) })
   .then((connected) => {
     hardware = connected;
     if (state.ui.handsFree) void setRoomMic(true);
