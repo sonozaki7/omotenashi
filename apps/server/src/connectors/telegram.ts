@@ -20,6 +20,7 @@ const ICON: Record<Effect["kind"], string> = {
   swap: "🔁",
   course: "🍣",
   note: "📝",
+  message: "💬",
 };
 
 export interface OutMessage {

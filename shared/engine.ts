@@ -13,11 +13,13 @@ import {
   type AllergenId,
   type Dish,
   type Effect,
+  type Channel,
   type Floor,
   type OrderLine,
   type Restriction,
   type Seat,
   type Table,
+  type TeamMessage,
 } from "./contract.js";
 
 const MIN = 60_000;
@@ -29,6 +31,11 @@ export const ARRIVING_WINDOW = 10 * MIN;
 export const FYI_FOR = 3 * MIN;
 /** Counter: a guest still eating this long after the others finished is "slow" (you may hold the next course). */
 export const SLOW_AFTER = 3 * MIN;
+/** An unread team message stays in the queue this long (it stays unread in the inbox after that). */
+export const MESSAGE_FOR = 10 * MIN;
+/** How many team messages and notes a floor keeps. */
+export const MESSAGES_KEPT = 40;
+export const NOTES_KEPT = 60;
 
 export function dishById(floor: Floor, id: string | undefined): Dish | undefined {
   return id ? floor.menu.find((dish) => dish.id === id) : undefined;
@@ -36,6 +43,21 @@ export function dishById(floor: Floor, id: string | undefined): Dish | undefined
 
 export function tableById(floor: Floor, id: string | undefined): Table | undefined {
   return id ? floor.tables.find((table) => table.id === id) : undefined;
+}
+
+/** A team chat by id, or by its name or a spoken alias ("back" for the kitchen). */
+export function channelById(floor: Floor, id: string | undefined): Channel | undefined {
+  if (!id) return undefined;
+  const exact = floor.channels.find((channel) => channel.id === id);
+  if (exact) return exact;
+  const key = id.trim().toLowerCase();
+  return floor.channels.find((channel) =>
+    channel.id === key || channel.name.toLowerCase() === key || (channel.aliases ?? []).some((alias) => alias.toLowerCase() === key));
+}
+
+/** Unread incoming team messages, for one channel or all of them. */
+export function unreadCount(floor: Floor, channel?: string): number {
+  return floor.messages.filter((message) => message.dir === "in" && !message.read && (!channel || message.channel === channel)).length;
 }
 
 export function dishName(floor: Floor, id: string | undefined): string {
@@ -230,6 +252,19 @@ function counterAlerts(floor: Floor, now: number): Alert[] {
 
 function fyiAlerts(floor: Floor, now: number): Alert[] {
   const alerts: Alert[] = [];
+  for (const message of floor.messages) {
+    if (message.dir !== "in" || message.read || now - message.at > MESSAGE_FOR) continue;
+    const channel = channelById(floor, message.channel);
+    alerts.push({
+      id: `msg:${message.id}`,
+      kind: "message",
+      ...(message.table ? { table: message.table } : {}),
+      ...(message.seat !== undefined ? { seat: message.seat } : {}),
+      text: `${channel?.name ?? message.channel}: ${message.text}`,
+      at: message.at,
+      priority: 2,
+    });
+  }
   for (const message of floor.kitchen) {
     if (now - message.at > FYI_FOR) continue;
     alerts.push({
@@ -314,10 +349,12 @@ export function apply(input: Floor, action: Action, now = input.now): Applied {
   floor.now = now;
   const effects: Effect[] = [];
   let said = "";
-  const table = "table" in action ? tableById(floor, action.table) : undefined;
-  const needsTable = "table" in action && action.type !== "kitchen" && action.type !== "arrive";
-  if (needsTable && !table) {
-    return { floor: refresh(input, now), effects, said: `No table ${(action as { table: string }).table}` };
+  const tableId = "table" in action ? action.table : undefined;
+  const table = tableId !== undefined ? tableById(floor, tableId) : undefined;
+  // A message or inbox line only mentions a table; a kitchen FYI or a booking may name one that is not set yet.
+  const contextOnly = action.type === "kitchen" || action.type === "arrive" || action.type === "message" || action.type === "inbox";
+  if (tableId !== undefined && !contextOnly && !table) {
+    return { floor: refresh(input, now), effects, said: `No table ${tableId}` };
   }
 
   switch (action.type) {
@@ -461,11 +498,28 @@ export function apply(input: Floor, action: Action, now = input.now): Applied {
       break;
     }
     case "note": {
-      const t = table!;
-      const seat = seatFor(t, action.seat);
-      seat?.notes.push(action.text);
-      touch(t, now);
-      effects.push({ kind: "note", table: t.id, text: `${floor.mode === "counter" ? `S${seat?.n ?? ""}` : `T${t.label}`}: ${action.text}` });
+      const text = action.text.trim();
+      if (!text) return { floor: refresh(input, now), effects, said: "Nothing to note" };
+      const t = table;
+      const seat = t ? seatFor(t, action.seat) : undefined;
+      if (t) {
+        seat?.notes.push(text);
+        touch(t, now);
+      }
+      floor.notes.unshift({
+        id: nextId(floor, "n"),
+        at: now,
+        text,
+        ...(t ? { table: t.id } : {}),
+        ...(t && seat && (floor.mode === "counter" || action.seat !== undefined) ? { seat: seat.n } : {}),
+      });
+      floor.notes = floor.notes.slice(0, NOTES_KEPT);
+      const where = !t
+        ? "Shift"
+        : floor.mode === "counter"
+          ? `S${seat?.n ?? ""}`
+          : `T${t.label}${action.seat !== undefined && seat ? ` S${seat.n}` : ""}`;
+      effects.push({ kind: "note", ...(t ? { table: t.id } : {}), text: `${where}: ${text}` });
       said = "Noted";
       break;
     }
@@ -544,6 +598,67 @@ export function apply(input: Floor, action: Action, now = input.now): Applied {
       said = action.text;
       break;
     }
+    case "message": {
+      const channel = channelById(floor, action.channel);
+      if (!channel) return { floor: refresh(input, now), effects, said: `No team chat "${action.channel}"` };
+      const text = action.text.trim();
+      if (!text) return { floor: refresh(input, now), effects, said: "Nothing to send" };
+      const id = nextId(floor, "m");
+      const message: TeamMessage = {
+        id,
+        channel: channel.id,
+        dir: "out",
+        text,
+        at: now,
+        status: "pending",
+        ...(action.table ? { table: action.table } : {}),
+        ...(action.seat !== undefined ? { seat: action.seat } : {}),
+      };
+      floor.messages.unshift(message);
+      floor.messages = floor.messages.slice(0, MESSAGES_KEPT);
+      effects.push({ kind: "message", channel: channel.id, id, text, ...(action.table ? { table: action.table } : {}) });
+      said = `To ${channel.name}`;
+      break;
+    }
+    case "inbox": {
+      const channel = channelById(floor, action.channel);
+      if (!channel) return { floor: refresh(input, now), effects, said: `No team chat "${action.channel}"` };
+      const text = action.text.trim();
+      if (!text) return { floor: refresh(input, now), effects, said: "" };
+      floor.messages.unshift({
+        id: nextId(floor, "m"),
+        channel: channel.id,
+        dir: "in",
+        text,
+        at: now,
+        read: false,
+        ...(action.from ? { from: action.from } : {}),
+        ...(action.table ? { table: action.table } : {}),
+        ...(action.seat !== undefined ? { seat: action.seat } : {}),
+      });
+      floor.messages = floor.messages.slice(0, MESSAGES_KEPT);
+      said = `${channel.name}: ${text}`;
+      break;
+    }
+    case "message-status": {
+      const message = floor.messages.find((item) => item.id === action.id && item.dir === "out");
+      if (!message) return { floor: refresh(input, now), effects, said: "" };
+      // Delivery only moves forward: pending < failed < sent < seen (a retry may turn failed into sent).
+      const rank = { pending: 0, failed: 1, sent: 2, seen: 3 } as const;
+      if (rank[action.status] > rank[message.status ?? "pending"]) message.status = action.status;
+      const channel = channelById(floor, message.channel);
+      said = message.status === "seen" ? `${channel?.name ?? message.channel}: seen` : message.status === "failed" ? "Not sent" : "";
+      break;
+    }
+    case "read": {
+      for (const message of floor.messages) {
+        if (message.dir !== "in" || message.read) continue;
+        if (action.id && message.id !== action.id) continue;
+        if (action.channel && message.channel !== action.channel) continue;
+        message.read = true;
+      }
+      break;
+    }
   }
   return { floor: refresh(floor, now), effects, said };
 }
@@ -573,6 +688,8 @@ export function primaryAction(alert: Alert, floor: Floor): Action {
     }
     case "course-clear":
       return { type: "next-course" };
+    case "message":
+      return { type: "read", id: alert.id.replace(/^msg:/, "") };
     default:
       return { type: "ack", alert: alert.id };
   }
@@ -587,6 +704,7 @@ export function primaryVerb(alert: Alert): string {
     case "check-in": return "Visited";
     case "arriving": return "Seat them";
     case "course-clear": return "Next course";
+    case "message": return "Seen";
     default: return "Got it";
   }
 }

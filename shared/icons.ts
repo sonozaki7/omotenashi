@@ -171,6 +171,7 @@ export const ALERT_ICON: Record<AlertKind, IconId> = {
   out: "out",
   "course-clear": "next",
   kitchen: "chef",
+  message: "telegram",
 };
 
 /** A stroked SVG for HTML surfaces. `currentColor` carries the tone, so CSS decides the colour. */

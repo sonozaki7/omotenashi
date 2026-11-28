@@ -185,7 +185,8 @@ export type AlertKind =
   | "arriving"
   | "out"
   | "course-clear"
-  | "kitchen";
+  | "kitchen"
+  | "message";
 
 export interface Alert {
   id: string;
@@ -209,6 +210,53 @@ export interface Venue {
   section: string;
 }
 
+/**
+ * A team group chat the wearer can message by voice or with the ring: the back kitchen, the bar,
+ * management, housekeeping, the front desk. On the server each one is a Telegram group.
+ */
+export interface Channel {
+  /** Stable id: "kitchen", "bar", "manager", "housekeeping", "frontdesk", "concierge", "maintenance". */
+  id: string;
+  /** What the glasses show: "Kitchen". */
+  name: string;
+  /** Icon id from shared/icons.ts. */
+  icon: string;
+  /** Other spoken names that route a message here: "back", "the pass", "management". */
+  aliases?: string[];
+  /** One-tap replies the glasses offer for this channel ("On it", "5 min"). */
+  quick?: string[];
+}
+
+/** Delivery of a message the wearer sent: pending until the server posts it, seen when the team taps Seen. */
+export type MessageStatus = "pending" | "sent" | "seen" | "failed";
+
+export interface TeamMessage {
+  id: string;
+  channel: string;
+  /** out = the wearer sent it; in = someone on the team sent it. */
+  dir: "in" | "out";
+  text: string;
+  at: number;
+  /** Who wrote an incoming message ("Ken", "Front desk"). */
+  from?: string;
+  /** Outgoing only. */
+  status?: MessageStatus;
+  /** The table (or the counter) and seat it is about, when it is about one. */
+  table?: string;
+  seat?: number;
+  /** Incoming only: the wearer has seen it. */
+  read?: boolean;
+}
+
+/** Something the wearer said to remember: about a seat, a table, or the shift. */
+export interface Note {
+  id: string;
+  at: number;
+  text: string;
+  table?: string;
+  seat?: number;
+}
+
 export interface Floor {
   mode: Mode;
   venue: Venue;
@@ -226,8 +274,14 @@ export interface Floor {
   alerts: Alert[];
   /** Alert ids someone already dealt with. */
   acked: string[];
-  /** Kitchen messages that came back over Telegram (newest first, short). */
+  /** Short kitchen FYIs (86s, timings), newest first. Shown for a few minutes. */
   kitchen: { at: number; text: string }[];
+  /** The team group chats this venue uses. */
+  channels: Channel[];
+  /** Team messages in and out, newest first (capped). */
+  messages: TeamMessage[];
+  /** Notes taken this shift, newest first (capped). Seat notes also live on the seat. */
+  notes: Note[];
   /** Monotonic id counter, so ids are stable in tests. */
   seq: number;
 }
@@ -245,21 +299,33 @@ export type Action =
   | { type: "clear"; table: string }
   | { type: "restrict"; table: string; seat?: number; allergen: AllergenId; severity: Severity }
   | { type: "tag"; table: string; seat?: number; tag: GuestTag }
-  | { type: "note"; table: string; seat?: number; text: string }
+  /** No table: a shift note. With a table (and seat): also kept on that guest. */
+  | { type: "note"; table?: string; seat?: number; text: string }
   | { type: "swap"; table: string; seat?: number; from: string; to: string }
   | { type: "out"; dish: string }
   | { type: "ack"; alert: string }
   | { type: "seat-done"; seat: number }
   | { type: "next-course" }
   | { type: "kitchen"; text: string; table?: string }
-  | { type: "arrive"; reservation: string; table?: string };
+  | { type: "arrive"; reservation: string; table?: string }
+  /** The wearer sends a team message. The server posts it to the channel's group and reports back. */
+  | { type: "message"; channel: string; text: string; table?: string; seat?: number }
+  /** A team member wrote to the wearer (a Telegram group message or reply). */
+  | { type: "inbox"; channel: string; text: string; from?: string; table?: string; seat?: number }
+  /** Delivery of an outgoing message changed (posted, or someone tapped Seen). */
+  | { type: "message-status"; id: string; status: MessageStatus }
+  /** The wearer has seen one incoming message, one channel, or (neither given) everything. */
+  | { type: "read"; id?: string; channel?: string };
 
-/** What the server should tell the kitchen (Telegram) after an action. */
+/** What the server should tell the team (Telegram) after an action. */
 export interface Effect {
-  kind: "ticket" | "fire" | "allergy" | "out" | "swap" | "course" | "note";
+  kind: "ticket" | "fire" | "allergy" | "out" | "swap" | "course" | "note" | "message";
   text: string;
   table?: string;
   severe?: boolean;
+  /** kind "message": the channel to post to and the message id to report delivery against. */
+  channel?: string;
+  id?: string;
 }
 
 /** Health of the connection between the glasses and the restaurant. */

@@ -2,7 +2,7 @@
 // counter. All names and dishes are fictional. `script` is what happens next, so the sample feels alive
 // without a kitchen: food comes up, a guest waves, a booking walks in.
 
-import type { Action, Course, Dish, Floor, Mode, Reservation, Seat, Table } from "./contract.js";
+import type { Action, Channel, Course, Dish, Floor, Mode, Reservation, Seat, Table } from "./contract.js";
 
 const MIN = 60_000;
 
@@ -102,6 +102,22 @@ function dinerReservations(now: number): Reservation[] {
   ];
 }
 
+/** The diner's team chats (Telegram groups on the server). */
+export const DINER_CHANNELS: Channel[] = [
+  { id: "kitchen", name: "Kitchen", icon: "chef", aliases: ["back", "the back", "the pass", "pass", "line", "cooks", "cook", "grill"], quick: ["On it", "2 min", "Thanks"] },
+  { id: "bar", name: "Bar", icon: "cup", aliases: ["bartender", "drinks"], quick: ["On it", "Thanks"] },
+  { id: "manager", name: "Manager", icon: "vip", aliases: ["management", "the manager", "floor manager", "gm"], quick: ["On my way", "Yes", "No"] },
+  { id: "host", name: "Host", icon: "door", aliases: ["host stand", "hostess", "front", "front door"], quick: ["Seat them", "5 min", "Thanks"] },
+];
+
+/** The omakase counter's team chats. */
+export const COUNTER_CHANNELS: Channel[] = [
+  { id: "kitchen", name: "Back kitchen", icon: "chef", aliases: ["kitchen", "back", "the back", "prep"], quick: ["On it", "2 min", "Thanks"] },
+  { id: "front", name: "Front of house", icon: "door", aliases: ["front", "hall", "host", "floor", "service"], quick: ["On it", "Thanks"] },
+  { id: "manager", name: "Manager", icon: "vip", aliases: ["management", "the manager", "okami", "owner"], quick: ["Yes", "No", "Later"] },
+  { id: "sake", name: "Sake", icon: "cup", aliases: ["sommelier", "drinks", "bar"], quick: ["On it", "Thanks"] },
+];
+
 export function dinerFloor(now: number): Floor {
   return {
     mode: "floor",
@@ -115,6 +131,9 @@ export function dinerFloor(now: number): Floor {
     alerts: [],
     acked: [],
     kitchen: [],
+    channels: DINER_CHANNELS,
+    messages: [],
+    notes: [],
     seq: 100,
   };
 }
@@ -186,6 +205,9 @@ export function counterFloor(now: number): Floor {
     alerts: [],
     acked: [],
     kitchen: [],
+    channels: COUNTER_CHANNELS,
+    messages: [],
+    notes: [],
     seq: 100,
   };
 }
