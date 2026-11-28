@@ -1,18 +1,35 @@
-# Demo video script (≤ 2:30, dense, captions burned in)
+# Demo film
 
-Shot list uses the website simulator and the official Even simulator; the Telegram group is a phone screen recording.
+| | |
+|---|---|
+| **Full demo** (2:01) | [docs/media/omotenashi-demo.mp4](media/omotenashi-demo.mp4), online at https://omotenashi.qolso.com/media/omotenashi-demo.mp4 |
+| **Teaser** (0:36) | [docs/media/omotenashi-teaser.mp4](media/omotenashi-teaser.mp4): the title, the shellfish clash, the kitchen message and the close |
+| **Poster and subtitles** | [poster](media/omotenashi-demo-poster.jpg) · [SRT](media/omotenashi-demo.srt) |
+| **Re-render** | `npm run video` (one command; see [video/README.md](../video/README.md)) |
 
-| Time | Picture | Words (voice-over) |
-|---|---|---|
-| 0:00 | Black. A diner at 7:40 pm, sound of a rush. | "A server holds a hundred promises at once. The one that hurts to drop is an allergy." |
-| 0:08 | Glasses: diner floor. Tiles, the list. | "Omotenashi puts the floor on Even G2. Eight tables, one list of what needs you, oldest first." |
-| 0:20 | Ticket arrives: allergy interrupt full screen. | "A clam chowder ticket for table four, seat two. Dana has a severe shellfish allergy. Before the kitchen fires it, the whole display says so, with the menu's own safe swap." |
-| 0:35 | Say "yes". Cut to Telegram: bold swap message, Seen button tapped. | "One word. The swap goes to the kitchen's Telegram group, and the pass confirms with a tap." |
-| 0:48 | Telegram: pass taps "Up T2". Glasses: food up at T2. "yes" → served. | "Food up comes back the same way." |
-| 0:58 | Guest asks about dairy; answer card with allergen grid. | "A guest asks if the chowder has dairy. The answer is on your glasses before you could open the menu." |
-| 1:10 | Switch: omakase counter. Chef's hands in rice. | "At an omakase counter, the chef's hands are busy, so the ring stays in a pocket." |
-| 1:20 | Scallop interrupt for seat 3 → "yes". | "Next course is scallop. Seat three can't have shellfish: swap to kanpachi. Yes." |
-| 1:32 | "Seat six done." Then chef: "Next, Hokkaido scallop with sudachi." Course advances. | "The chef already tells guests what's coming. That sentence is the command." |
-| 1:45 | Guest: "I'm allergic to sesame, actually." Suggestion → "yes". | "It listens to the room, too. A guest's allergy waits for the chef's yes. Small talk is dropped and never stored." |
-| 2:00 | Icon legend, then the website and QR. | "Icons for the chrome, words for the content. Notion holds the menu, Google Calendar the bookings, Telegram the kitchen." |
-| 2:15 | Logo: noren. | "Omotenashi. Every guest, every table, every allergy. Heads up." |
+## What the film is
+
+Every frame of the glasses is drawn by the real app code: the same state machine, screen builder and painter that run on G2 and in the website simulator. A stage page drives it on a fixed clock with ring gestures and with scripted transcripts that go through the app's own voice handler. The team-chat card beside the glasses shows exactly what the floor stored (the outgoing text, its delivery, the replies). The data is the Practice service, and the film says so on screen. It does not show a live microphone or a live Telegram group; replies and receipts are scripted.
+
+Narration is AI-generated on this Mac with Kokoro-82M (voice `af_heart`, Apache-2.0), as in Pinpoint's film. There is no music.
+
+## Scenes
+
+| Time | Chapter | Scene | What happens on the glasses |
+|---|---|---|---|
+| 0:00 | Title | Hospitality, heads-up, on Even G2 | Title card. |
+| 0:06 | The counter | Read the counter at a glance | Eight seats, course 3 of 14, who is still eating, Now and Next. |
+| 0:15 | The counter | Introduce the next bite | The course card: golden-eye snapper from Chiba, the prep, the line to say. |
+| 0:25 | The counter | Remember the small things | A swipe to seat 2: left-handed (angle the nigiri), less rice, an anniversary, seven visits, favorite anago. |
+| 0:35 | The counter | Catch the shellfish clash | Hotate is next and seat 3 has a severe shellfish allergy: the full-screen interrupt with the menu's swap, kanpachi. One tap records it. |
+| 0:47 | The counter | Leave a note by voice | "note seat 3 prefers less rice": the three-second confirm, then the note on the seat. |
+| 0:57 | The counter | Talk to the back kitchen | "tell the back two more uni for seat 5": pending, sent, Seen, then Ken's reply in Messages. |
+| 1:09 | Training | Learn before a live shift | Coach: the omakase steps of service ("Serve nigiri", what to say, why), then the glossary (aburi). |
+| 1:21 | The floor | Keep table service on track | Rosie's Diner: a clam chowder ticket clashes with Dana's shellfish allergy at table 4; the swap to tomato soup; the table card with the next step of service. |
+| 1:34 | The team | Reach housekeeping | A hotel's team chats: "message housekeeping room 412 needs towels", Seen, and the reply. |
+| 1:45 | The team | Hand over the shift | Back at the counter, one tap sends the manager the handover: course, who is still eating, the swaps, the seat 3 note, the open reply. |
+| 1:55 | Close | Every guest, every course, every allergy. Heads up. | omotenashi.qolso.com, Install on G2. |
+
+## Changing it
+
+Scenes are data in [video/src/scenes.ts](../video/src/scenes.ts): the narration, the on-screen caption, a minimum length, and timed beats (ring gestures, a spoken sentence, a floor event such as an incoming team message, a delivery receipt). A scene lasts as long as its narration plus padding, or its minimum. The teaser reuses whole scenes. After an app change, `npm run video` re-renders the demo, the teaser, the poster and the subtitles, and fails if a scripted moment (a swap, a delivery, a reply) did not happen.

@@ -1,6 +1,6 @@
 # DoraHacks BUIDL form: paste-ready (second submission)
 
-The team's first submission is Pinpoint. Rules allow up to two projects per team.
+The team's first submission is Pinpoint. The rules allow up to two projects per team. Deadline: **Nov 29 23:59 Dubai = Nov 30 04:59 JST**.
 
 ## Project name
 
@@ -8,56 +8,61 @@ Omotenashi
 
 ## Tagline
 
-Every guest, every table, every allergy. Heads up.
+Every guest, every course, every allergy. Heads up.
 
-(Alternative: *Hospitality, hands-free, on Even G2.*)
+(Alternative: *Hospitality, heads-up, on Even G2.*)
 
 ## Short description (under 300 words)
 
-Front-of-house work is a hundred small promises held at once: seat 2 can't have shellfish, table 6 asked for the check, the Parks arrive in ten minutes with a tree-nut allergy, seat 6 is still on the last course. The tools are a POS across the room and a handheld you must look down at, and the costly miss is the allergy lost between the floor and the kitchen.
+Great service runs on details nobody writes down: seat 2 is left-handed, seat 3 can't have shellfish, the regular in seat 1 loved the nodoguro last time. They live in the head of the most experienced person in the room, and new staff learn them during live service, where mistakes reach guests.
 
-Omotenashi (Japanese for wholehearted hospitality) puts the floor on Even G2. A diner server sees eight table tiles and one list of what needs them, oldest first. An omakase chef sees eight seats: who is still eating, who can't have what, the course now and the swaps for the next one. When a ticket clashes with a seat's severe allergy, the whole display becomes one warning with the menu's safe swap; saying "yes" swaps it and posts it, bold, to the kitchen's Telegram group, where the pass answers with buttons.
+Omotenashi (Japanese for wholehearted hospitality) puts those details on Even G2. An omakase chef sees eight seats and, with the R1 ring, opens a course card (origin, season, prep, how to serve, the line to say to guests, the swaps for each seat) or a guest card (less rice, light wasabi, left-handed, anniversary, allergies). A course that clashes with a severe allergy takes the whole display, with the menu's own safe swap. A diner server gets table tiles, the steps of service and dish cards.
 
-It is hands-free. The mic stays open; staff phrases ("seat 3 done", "table 4 wants the check", "86 uni"), spoken controls ("yes", "cancel", "undo"), menu questions and the chef's own course call-outs act; what guests say about allergies becomes a suggestion that waits for a "yes"; everything else is dropped and never stored. The R1 ring still works for everything.
+It doubles as training. Practice runs a whole scripted service on the glasses or in the browser, and Coach adds what to do next, what to say and why, plus a glossary and phrases.
 
-The menu and allergen matrix live in Notion, bookings in Google Calendar, and Claude places the odd sentence the rules can't, checked against the real floor. The display is icon-first: ten allergen pictograms, table states, guest tags, gestures; severe allergens are filled tiles.
+Voice does two things only: notes ("note seat 3 prefers less rice") and messages to the team ("tell the back two more uni for seat 5"; "housekeeping, room 412 needs towels"). Every team is a Telegram group, and Seen receipts and replies come back to the glasses. At the end of the night, one tap sends the manager a handover that Claude may shorten but never add to. Everything else the mic hears is ignored and never stored.
 
-It runs out of the box on a sample service, and a team shares one floor with a room code. Built and tested in Even's official simulator. Open source (MIT).
+The menu and allergen matrix can live in Notion, and bookings in Google Calendar. Built and tested in Even's official simulator. Open source (MIT).
 
 ## Tracks
 
-- **Main:** Messaging & News (Telegram is the kitchen channel: bot, group, inline buttons, webhook)
-- **Second:** AI Assistants & Work (Notion menu matrix, Google Calendar bookings, Claude)
+- **Main:** Messaging & News (every team is a Telegram group: bot, inline buttons, receipts, replies, webhook or polling)
+- **Second:** AI Assistants & Work (Claude shift handover, Notion menu matrix, Google Calendar bookings)
 - **Special prize:** Best Telegram integration
 
 ## Links
 
-- Repository: https://github.com/sonozaki7/omotenashi (TODO: create, see checklist)
-- Website and simulator: https://omotenashi.qolso.com (TODO: DNS + Pages)
-- App package: `apps/glasses/omotenashi.ehpk` (attach to a GitHub release)
-- Demo video: TODO (script in [DEMO.md](DEMO.md))
+| | |
+|---|---|
+| Repository | https://github.com/sonozaki7/omotenashi |
+| Website and simulator | https://omotenashi.qolso.com |
+| Demo video | https://omotenashi.qolso.com/media/omotenashi-demo.mp4 (also attached to the release) |
+| App package | `omotenashi.ehpk` on the [latest release](https://github.com/sonozaki7/omotenashi/releases/latest) |
+| Glasses app QR | https://omotenashi.qolso.com/#g2 (opens https://omotenashi.qolso.com/app/) |
+| Cloud API (health) | https://omotenashi-api.qolso.com/api/health |
 
 ## How to test (judges)
 
-1. Open https://omotenashi.qolso.com. The simulator on the page is the real glasses app on a sample Friday rush. Within 20 seconds a clam chowder ticket hits table 4, seat 2 (severe shellfish): the allergy screen. Tap "yes".
-2. Switch to **Omakase**. The scallop course is next and seat 3 can't have shellfish: say or tap "yes" to swap. Then "seat 6 done" and "Next we have Hokkaido scallop with sudachi".
-3. Click **Use my mic** (Chrome or Safari) and talk; small talk is shown as ignored.
-4. On G2: scan the QR at https://omotenashi.qolso.com/#g2 in the Even app (Even Hub → developer → Scan QR).
+1. Open https://omotenashi.qolso.com. The simulator at the top is the real glasses app on a Practice service at an omakase counter (Sushi Kaito).
+2. The first screen is the safety check: the next course, Hokkaido scallop, clashes with seat 3's severe shellfish allergy, and the menu suggests kanpachi. Press **Tap** to record the swap.
+3. Press **Tap** again to open the course card (origin, prep, how to serve, the line to say). Use the arrows to browse all 14 courses and **Back** to return; open a guest from the list for their card. With the display focused, ↑/↓, Enter and Esc work too.
+4. Under "Try a note or team message", pick **note seat 3 prefers less rice**, then **tell the back two more uni for seat 5**. Each shows for three seconds (**Cancel** stops it); then open Messages to see sent, seen and the kitchen's reply. In Chrome or Safari, **Use my mic** lets you say them.
+5. Press **Coach** for serving tips and open the Coach cards (steps of service, glossary, phrases). Switch to **Diner** for the floor.
+6. Watch the two-minute film in the Demo section. On G2: scan the QR at https://omotenashi.qolso.com/#g2 in the Even app (Even Hub, developer, Scan QR).
 
 ## Feature requests (optional, up to 5)
 
 1. A documented always-on mic mode with a low-power voice-activity detector on the glasses, so only speech crosses Bluetooth.
-2. On-device keyword spotting (a wake word) exposed to Even Hub apps.
-3. Speaker identity (wearer vs others) as a flag on audio frames.
-4. A partial image update (dirty rectangle) for image containers, so a tile change doesn't resend 288×144 pixels.
+2. Kana and kanji in the G2 system font, so Japanese menus and guest names can be shown as written.
+3. Speaker identity (wearer or someone else) as a flag on audio frames.
+4. A partial image update (dirty rectangle) for image containers, so one changed tile does not resend 288×144 pixels.
 5. A haptic or LED cue on the R1 ring that an app can trigger for interrupts (a severe allergy).
 
 ## Before submitting (owner checklist)
 
-- [ ] Create the public GitHub repo and push (`git remote add origin … && git push -u origin main`).
-- [ ] Settings → Pages → Source: GitHub Actions. Custom domain `omotenashi.qolso.com`.
-- [ ] Cloudflare, zone qolso.com: CNAME `omotenashi` → `sonozaki7.github.io`, **DNS only** (grey cloud). The wildcard record currently answers with a 521.
-- [ ] Optional cloud: A record `omotenashi-api` (proxied) → server, then [deploy/README.md](../deploy/README.md).
-- [ ] Telegram: create a bot with @BotFather, add it to a kitchen test group, put the token and chat id in the server secrets, set the webhook.
-- [ ] Notion: duplicate the menu as a database with the properties in `apps/server/src/connectors/notion.ts`.
-- [ ] Record the video ([DEMO.md](DEMO.md)), release `omotenashi.ehpk`, fill the TODO links above.
+- [ ] Cloudflare, zone qolso.com: CNAME `omotenashi` → `sonozaki7.github.io`, **DNS only** (grey cloud). Then GitHub, Settings, Pages: tick **Enforce HTTPS** once the certificate is issued.
+- [ ] Cloudflare: A record `omotenashi-api` → the server, **proxied**; then [deploy/README.md](../deploy/README.md).
+- [ ] Telegram: a bot from @BotFather, one group per team with the bot in it, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHANNELS` in the server secrets ([deploy/README.md](../deploy/README.md)).
+- [ ] Even developer portal (optional): upload `omotenashi.ehpk` as a beta build so it survives a locked phone.
+- [ ] Open every link above in a private window; the video plays without a login.
+- [ ] Fill the DoraHacks form from this page and press **Submit** (not just Save).
