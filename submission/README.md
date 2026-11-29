@@ -30,7 +30,7 @@ shasum -a 256 -c submission/SHA256SUMS.txt
 
 ## What is real, and what remains simulated
 
-The public API and private-code connected app were verified with 17 actual Notion menu records and real Telegram send/Seen/reply round trips in the dedicated Kitchen, Bar and Floor lead groups. The live clip begins after delivery, is cropped for privacy and shortens idle time. It was recorded before the bot's red avatar was applied; the current bot uses the red icon linked above. Public Practice is fictional training. The current main film combines real browser Practice captures with a labelled crop from the earlier real owner-demo reply. No physical G2/R1, real microphone, restaurant-staff trial, TableCheck/POS connection or allergy-safety guarantee is claimed for this release.
+The public API and private-code connected app were verified with 17 actual Notion menu records and real Telegram send/Seen/reply round trips in the dedicated Kitchen, Bar and Floor lead groups. The live clip begins after delivery, is cropped for privacy and shortens idle time. It was recorded before the bot's red avatar was applied; the current bot uses the red icon linked above. Public Practice is fictional training. The current main film shows actual account setup, Claude execution, saved cloud content and official G2 simulator output, plus browser Practice and a labelled crop from the earlier real owner-demo reply. No physical G2/R1, real microphone, restaurant-staff trial, TableCheck/POS connection or allergy-safety guarantee is claimed for this release.
 
 ## Bot branding
 
@@ -52,9 +52,9 @@ It adds Free account content/reader and the optional local Codex / Claude curric
 
 ## 0.4.1 cinematic / easier entry
 
-[Current installable package](omotenashi-0.4.1.ehpk) opens Practice without account setup. An optional Free-account disclosure opens only on request or a remembered sign-in. [Install instructions](../apps/site/install.html) separate the Even Hub developer QR from a browser try-out. [Test checkout](../apps/site/checkout.html) opens a direct Stripe test Payment Link without creating an Omotenashi account. A complete $2.99 test-card payment was verified; its disposable subscription was canceled and test customer deleted. No live venue activation or real charges.
+[0.4.1 package](omotenashi-0.4.1.ehpk) opens Practice without account setup. An optional Free-account disclosure opens only on request or a remembered sign-in. [Install instructions](../apps/site/install.html) separate the Even Hub developer QR from a browser try-out. [Test checkout](../apps/site/checkout.html) opens a direct Stripe test Payment Link without creating an Omotenashi account. A complete $2.99 test-card payment was verified; its disposable subscription was canceled and test customer deleted. No live venue activation or real charges.
 
-The current [39-second silent main film](../docs/media/omotenashi-demo.mp4), [source](../video/cinematic/), [provenance](../video/cinematic/provenance.json) and [QA](../video/cinematic/QA.md) replace the old green/narrated film at the same public URL. The old 0.3.0 package and release remain historical, not current app installation instructions. `SHA256SUMS.txt` checks the current repository media; `SHA256SUMS-0.4.1.txt` checks the new package.
+The historical [39-second silent film, now the teaser](../docs/media/omotenashi-teaser.mp4), [source](../video/cinematic/), [provenance](../video/cinematic/provenance.json) and [QA](../video/cinematic/QA.md) replaced the old green film for 0.4.1; 0.4.2 now serves the narrated judge demo at the main film URL. The old 0.3.0 package and release remain historical, not current app installation instructions. `SHA256SUMS.txt` checks the current repository media; `SHA256SUMS-0.4.1.txt` checks the new package.
 
 ## 0.4.2 current judge film
 

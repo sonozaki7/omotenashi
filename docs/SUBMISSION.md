@@ -1,6 +1,6 @@
 # DoraHacks submission: owner handoff
 
-The owner will perform the final review and press **Submit**. This document does not claim a submission has been made. The connected-service release is **0.3.0**; check the latest release and public links before submission. Review the published release and links before submission.
+The owner will perform the final review and press **Submit**. This document does not claim a submission has been made. The current client, website and judge-film release is **0.4.2**; the connected API runtime remains **0.4.0**. Check the public links before submission.
 
 ## Project name
 
@@ -12,19 +12,19 @@ A little guidance for a new waiter, with the team still in charge.
 
 ## Short description (under 300 words)
 
-At fictional Harbor Table, a Yokohama bistro, Aya is starting her first shift. Mei leads the floor, Ken is in the kitchen, and Jun is at the bar. Omotenashi helps Aya learn service on Even G2 while keeping her attention on guests and her team.
+At fictional Harbor Table, Aya is preparing for her first shift. Omotenashi puts waiter training, seat-specific guest notes and kitchen follow-up on Even G2, while keeping staff in charge.
 
-Aya finds Dana at table 4, seat 2. When Dana asks for dressing on the side, Aya previews and saves that explicit preference. She can ask the kitchen a separate dietary question, follow the team's acknowledgement and reply, and carry an unanswered question into handover. Seen means acknowledged, not completed. Staff explicitly mark a request complete.
+The 2:54 narrated demo follows actual account creation, menu-source export, a real local Claude Code run, curriculum import and review, cloud save and reload. The same account then opens the saved lesson in the official Even G2 simulator, showing actual SDK text and page gestures. The helper also supports Codex through the user's own signed-in local CLI; it is an export/run/import connection, not hosted one-click OAuth.
 
-Aya can review a local draft order before explicitly sending a kitchen request. Coach offers service guidance; an experienced colleague still makes the judgment. Practice includes a booked party, a regular with a recorded preference, a walk-in with unknown details, and a busy service.
+Aya then uses browser Practice to learn service and save a guest's explicit request for dressing on the side. A separately labelled earlier real Telegram recording shows the owner acting as kitchen, acknowledging and replying to a delivered request. Seen means acknowledged, not resolved; dietary questions still need staff confirmation.
 
-All guests and records are fictional. The TableCheck booking is a normalized sample, not a live connection. Public Practice and the film use bundled menu/guide records and simulated Telegram replies. Separately, an owner-only service has verified actual Notion menu import and real Telegram sends, replies and Seen acknowledgements in three groups. A public app test sent a kitchen request and displayed a real Seen acknowledgement and owner reply. The connected app requires a private room code; the bot is not open anonymously. There is no real POS integration. A guest's dietary note is not clearance, and the app does not guarantee allergy safety or choose a safe substitute.
+Harbor Table, Sushi Kaito, guests and training records are fictional. Account setup, cloud saving, Claude execution and official simulator output are actual. Practice team replies and normalized TableCheck bookings are simulated; there is no live TableCheck or POS connection. The owner-only connected demo separately verified Notion menu import and real Telegram sends, replies and Seen in three groups. Its room code remains private.
 
-The browser demo needs no account or cloud connection. The current 2:54 narrated film uses actual browser Practice captures plus a labelled earlier real owner-demo Telegram reply; it is not live-microphone or physical hardware footage. Physical G2 testing has not been performed.
+The browser Practice needs no account. Free accounts save personal training content. Stripe checkout is test-only. This is not a physical G2/R1, live-microphone or operating-restaurant trial, and it makes no allergy-safety guarantee.
 
 ## Tracks
 
-**0.4.0 AI-work addition:** see [quick setup and actual provider evidence](AI-WORK-SETUP.md). Real Notion menu reading plus the real Claude curriculum helper provide a concrete AI Assistants & Work workflow. Codex is also supported locally, but should not be presented as the sole eligibility basis. The owner chooses the final track; the 0.3.0 release retains its historical film and package; the current narrated main film is not footage of the AI setup workflow.
+**0.4.0 AI-work addition:** see [quick setup and actual provider evidence](AI-WORK-SETUP.md). Real Notion menu reading plus the real Claude curriculum helper provide a concrete AI Assistants & Work workflow. Codex is also supported locally, but should not be presented as the sole eligibility basis. The owner chooses the final track; the 0.3.0 release retains its historical film and package; the current narrated main film shows the actual account, Claude export/run/import and official simulator workflow.
 
 - **Main:** Messaging & News — team requests, acknowledgements and follow-up; Practice is simulated, with a separately verified real Telegram round trip.
 - **Second:** AI Assistants & Work — service learning and handover; real Notion menu import is verified; Calendar is fixture-tested only.
@@ -56,9 +56,9 @@ The public app sent a kitchen request and displayed the real Telegram Seen ackno
 ## Owner's final check
 
 - Open the website, watch the 2:54 film, and try a note.
-- Download `omotenashi.ehpk` from release **v0.3.0**. Even portal beta upload is optional and is not claimed here.
-- Keep the fictional-data, Practice-versus-connected-service and hardware limitations in the entry. Only the labelled historical owner-demo scene is real Telegram footage; the remaining Practice is fictional. Do not publish the private team code.
-- Keep the connected demo private; do not publish its room code. Do not claim production persistence or billing.
+- Download `omotenashi.ehpk` from release **v0.4.2**. Even portal beta upload is optional and is not claimed here.
+- Keep the fictional-data, Practice-versus-connected-service and hardware limitations in the entry. Only the labelled historical owner-demo scene is real Telegram footage. The account, Claude execution and official simulator scenes are actual; restaurant content and Practice remain fictional. Do not publish the private team code.
+- Keep the connected demo private; do not publish its room code. Do not claim full production readiness or live billing; account save/reload and simulator behavior have the bounded evidence described above.
 - Review the DoraHacks entry and press **Submit** yourself. No submission has been made by the agent.
 
 ## Optional API requests
