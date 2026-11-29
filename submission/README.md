@@ -6,7 +6,8 @@ The app source, website, backend, deployment instructions and demo evidence are 
 
 | Item | Repository file |
 |---|---|
-| Installable Even Hub package, version 0.3.0 | [omotenashi.ehpk](omotenashi.ehpk) |
+| Current installable Even Hub package, version 0.4.1 | [omotenashi-0.4.1.ehpk](omotenashi-0.4.1.ehpk) |
+| Historical 0.3.0 package | [omotenashi.ehpk](omotenashi.ehpk) |
 | Red project icon used for the persistent Telegram bot avatar | [omotenashi-telegram.png](../brand/omotenashi-telegram.png) |
 | Original red vector artwork | [favicon.svg](../apps/site/favicon.svg) |
 | Current 39-second cinematic film | [omotenashi-demo.mp4](../docs/media/omotenashi-demo.mp4) |
@@ -19,7 +20,7 @@ The app source, website, backend, deployment instructions and demo evidence are 
 | Deployment and connector setup | [deployment instructions](../deploy/README.md) |
 | Application source | [glasses](../apps/glasses/) · [website](../apps/web/) · [server](../apps/server/) · [shared logic and fictional data](../shared/) |
 
-The package is byte-for-byte identical to the publicly downloaded **v0.3.0** release asset. It represents the tested release whose source is commit `ac3a3b80181370a694044a049bf9f4b2ee25458b`. Later production work on main does not change the provenance of this package; rebuild and replace it for the next release.
+The historical `omotenashi.ehpk` package is byte-for-byte identical to the publicly downloaded **v0.3.0** release asset. It represents the tested release whose source is commit `ac3a3b80181370a694044a049bf9f4b2ee25458b`. Later production work on main does not change the provenance of this package; rebuild and replace it for the next release.
 
 From the repository root, verify the package, icon and media:
 
