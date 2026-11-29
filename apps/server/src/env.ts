@@ -28,6 +28,8 @@ export interface Env {
   anthropicKey?: string;
   /** The room the connectors feed (a team shares it by typing this code on their glasses). */
   room?: string;
+  /** Explicit fixture used for the dedicated live demo; bookings remain fictional. */
+  roomScenario: "legacy" | "harbor-table";
 }
 
 function optional(value: string | undefined): string | undefined {
@@ -53,6 +55,8 @@ function telegramChannels(source: NodeJS.ProcessEnv): ReadonlyMap<string, string
 }
 
 export function readEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const scenario = optional(source.OMOTENASHI_SCENARIO) ?? "legacy";
+  if (scenario !== "legacy" && scenario !== "harbor-table") throw new Error("Invalid OMOTENASHI_SCENARIO");
   return {
     host: source.OMOTENASHI_HOST ?? "127.0.0.1",
     port: Number(source.OMOTENASHI_PORT ?? 8790),
@@ -73,5 +77,6 @@ export function readEnv(source: NodeJS.ProcessEnv = process.env): Env {
     googleClientSecret: optional(source.GOOGLE_CLIENT_SECRET),
     anthropicKey: optional(source.ANTHROPIC_API_KEY),
     room: optional(source.OMOTENASHI_ROOM)?.toUpperCase(),
+    roomScenario: scenario,
   };
 }

@@ -6,14 +6,15 @@
 //   Allergens  multi-select Peanut, Tree nut, Shellfish, Fish, Dairy, Egg, Gluten, Soy, Sesame, Alcohol
 //   Section    select      Drinks, Starters, Mains, Sides, Dessert, Course
 //   Station    select      Grill, Fry, Cold, Bar, Pastry, Sushi
-//   Swaps      text        "shellfish: tomato-soup, dairy: tomato-soup" (dish ids of safe substitutes)
+//   Swaps      text        "shellfish: tomato-soup, dairy: tomato-soup" (alternatives for kitchen review, not clearance)
+//   Description, Pairing, Tip  text  venue-maintained menu and training notes
 //   Say        text        what the chef says when serving (omakase)
 //   Order      number      course order (omakase)
 //   86         checkbox    out for the night
 // The page id's last 8 characters become the dish id unless the row has an "Id" text property.
 
 import { ALLERGENS, type AllergenId, type Course, type Dish } from "../../../../shared/contract.js";
-import { findAllergen, normalize } from "../../../../shared/intents.js";
+import { normalize } from "../../../../shared/intents.js";
 import type { Fetch } from "./telegram.js";
 
 type Prop = { type: string; title?: { plain_text: string }[]; rich_text?: { plain_text: string }[]; multi_select?: { name: string }[]; select?: { name: string } | null; number?: number | null; checkbox?: boolean };
@@ -30,8 +31,11 @@ function text(value: Prop | undefined): string {
 }
 
 function allergenOf(name: string): AllergenId | undefined {
-  const id = name.toLowerCase().replace(/\s+/g, "") as AllergenId;
-  return ALLERGENS.includes(id) ? id : findAllergen(normalize(name));
+  const id = name.trim().toLowerCase().replace(/\s+/g, "") as AllergenId;
+  if (ALLERGENS.includes(id)) return id;
+  // A database tag is one category, not a sentence. Never turn "milk and egg" into dairy alone.
+  const aliases: Record<string, AllergenId> = { milk: "dairy", lactose: "dairy", wheat: "gluten", soya: "soy", eggs: "egg", peanuts: "peanut", "tree-nut": "treenut" };
+  return Object.hasOwn(aliases, id) ? aliases[id] : undefined;
 }
 
 const SECTIONS = ["drinks", "starters", "mains", "sides", "dessert", "course"] as const;
@@ -41,13 +45,18 @@ export function pageToDish(page: Page): { dish: Dish; order?: number } | null {
   const name = text(prop(page, "Name"));
   if (!name) return null;
   const id = text(prop(page, "Id")) || normalize(text(prop(page, "Short")) || name).replace(/\s+/g, "-").slice(0, 32) || page.id.slice(-8);
-  const allergens = (prop(page, "Allergens")?.multi_select ?? []).map((item) => allergenOf(item.name)).filter((item): item is AllergenId => Boolean(item));
+  const allergens = (prop(page, "Allergens")?.multi_select ?? []).map((item) => {
+    const allergen = allergenOf(item.name);
+    if (!allergen) throw new Error("Notion menu rejected: use one supported allergen category per tag");
+    return allergen;
+  });
   const sectionName = prop(page, "Section")?.select?.name?.toLowerCase();
   const stationName = prop(page, "Station")?.select?.name?.toLowerCase();
   const subs: Dish["subs"] = {};
   for (const pair of text(prop(page, "Swaps")).split(",")) {
     const [left, right] = pair.split(":").map((part) => part?.trim());
     const allergen = left ? allergenOf(left) : undefined;
+    if (left && !allergen) throw new Error("Notion menu rejected: unsupported alternative allergen category");
     if (allergen && right) subs[allergen] = right;
   }
   const dish: Dish = {
@@ -59,6 +68,9 @@ export function pageToDish(page: Page): { dish: Dish; order?: number } | null {
     station: (STATIONS as readonly string[]).includes(stationName ?? "") ? stationName as Dish["station"] : "cold",
     ...(Object.keys(subs).length ? { subs } : {}),
     ...(text(prop(page, "Say")) ? { say: text(prop(page, "Say")) } : {}),
+    ...(text(prop(page, "Description")) ? { description: text(prop(page, "Description")) } : {}),
+    ...(text(prop(page, "Pairing")) ? { pairing: text(prop(page, "Pairing")) } : {}),
+    ...(text(prop(page, "Tip")) ? { tip: text(prop(page, "Tip")) } : {}),
     ...(prop(page, "86")?.checkbox ? { out: true } : {}),
   };
   const order = prop(page, "Order")?.number;

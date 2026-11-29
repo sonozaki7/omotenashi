@@ -9,7 +9,7 @@ import { createWhisper } from "./voice/whisper.js";
 
 const env = readEnv();
 // "notes" is where note effects are posted, not a team chat the glasses message.
-const rooms = new Rooms(Date.now, [...env.telegramChannels.keys()].filter((id) => id !== "notes"));
+const rooms = new Rooms(Date.now, [...env.telegramChannels.keys()].filter((id) => id !== "notes"), env.roomScenario);
 const telegram = new Telegram(env.telegramToken, env.telegramChannels);
 const claude = new ClaudeHandover(env.anthropicKey);
 const room = env.room;
@@ -23,7 +23,7 @@ const server = createApp({
   ...(env.telegramSecret ? { telegramSecret: env.telegramSecret } : {}),
   telegramPoll: env.telegramPoll,
   trustProxy: env.trustProxy,
-  version: "0.2.0",
+  version: "0.3.0",
 });
 
 async function syncConnectors() {
@@ -55,7 +55,7 @@ async function syncConnectors() {
 }
 
 server.listen(env.port, env.host, () => {
-  console.info(`[omotenashi] http://${env.host}:${env.port} room=${room ?? "-"} telegram=${room && telegram.live ? "live" : "dry-run"} claude=${claude.enabled ? "on" : "off"}`);
+  console.info(`[omotenashi] http://${env.host}:${env.port} team=${room ? "configured" : "off"} telegram=${room && telegram.live ? "live" : "dry-run"} claude=${claude.enabled ? "on" : "off"}`);
   void syncConnectors();
   setInterval(() => void syncConnectors(), 5 * 60_000).unref();
 });

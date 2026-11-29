@@ -2,7 +2,7 @@
   "package_id": "com.sonozaki7.omotenashi",
   "edition": "202601",
   "name": "Omotenashi",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "min_sdk_version": "0.0.16",
   "entrypoint": "index.html",
   "permissions": [
@@ -19,5 +19,7 @@
       "desc": "Hold the ring to take a note or message the team. Optional hands-free mode listens for those same phrases. Audio is transcribed, then discarded."
     }
   ],
-  "supported_languages": ["en"]
+  "supported_languages": [
+    "en"
+  ]
 }

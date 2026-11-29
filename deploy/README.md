@@ -13,15 +13,14 @@ Same shape as Pinpoint Cloud, on its own port, folder, container and certificate
 
 The image bakes whisper.cpp `v1.9.6` and `ggml-base.en.bin` (pinned, sha256 checked), runs Node 22 as uid 10001 on a read-only root filesystem.
 
-## Current preparation status (2026-11-28)
+## Current connector status (2026-11-30)
 
-The later **0.2.0** waiter demo updates the static website and package only. The historical cloud checks below apply to the older **0.1.1** container, not to a deployed 0.2.0 server. The cloud was not redeployed as part of the waiter-demo release.
-
-- The isolated service is deployed on the existing host, version 0.1.1, with a healthy container. Source hashes were checked against the tested local files. Pinpoint's container was not restarted.
-- Server-loopback checks passed for cross-origin headers (including `Origin: null`), saving/reading a note and building a rule-based handover. A nine-second clip of the demo's synthetic narration was transcribed successfully by the installed Whisper model. This is not a live microphone or G2 test.
-- The public API's HTTPS setup was blocked by the preparation environment. The public URL is **not ready**, even though the container is healthy. Finish the first-time HTTPS step below, then require public health and workflow checks.
-- No Omotenashi bot token or team groups were available, so Telegram is `dry-run`, Claude is off, and there is no verified real delivery/Seen/reply round trip. Do not reuse Pinpoint's bot, which has its own receiver.
-- The public website, demo film and G2 Practice mode are independent of this service.
+- The isolated service now runs the Harbor Table scenario (`OMOTENASHI_SCENARIO=harbor-table`) using fictional guests. Shared team rooms do not run scripted messages, replies or receipts.
+- A dedicated Telegram bot and three groups are configured: Kitchen, Floor lead (`manager`) and Bar. Privacy remains enabled: staff reply to the bot or use its acknowledgement buttons. An actual kitchen send, owner reply and Seen acknowledgement have been read back through the service. This is a demo with the owner playing a team member, not restaurant staff testing.
+- The dedicated personal Notion workspace area contains 17 actual menu records. Menu descriptions, pairings and tips import successfully. The runtime connection has read-only content access, no user/comment/agent access, and no access to Pinpoint pages. The larger Coach guide stays bundled. Unsupported or combined allergen tags reject the import rather than silently disappearing; use a separate supported tag per category.
+- Secrets and the private room code are only in the protected runtime environment, not the repository. Do not print them or put the room code in a URL, public page, film or release asset.
+- The container is healthy internally, but **the public API still returns 404** because its dedicated nginx HTTPS site has not been enabled. The deploy command correctly fails its public check. Do not count loopback health as successful public delivery. The first-time HTTPS action is documented below; it has not succeeded in this environment.
+- Pinpoint was not restarted. The public Practice website and existing film remain simulated and independent of the connected service. See [evidence and access](../docs/LIVE-DEMO.md).
 
 ## First time
 

@@ -11,7 +11,7 @@ Harbor Table is a fictional eight-table neighbourhood bistro in Yokohama. Aya is
 | Telegram team rooms | Simulated kitchen, bar and management messages, receipts and replies. | The film does not connect to a real group. Seen is not an answer or dietary clearance. |
 | Guest / waiter | A note explicitly captured during practice and previewed before saving. | Do not infer a preference from a blank record. |
 
-Real integrations would require production data mapping and merchant authorization. No live TableCheck or Notion connector is demonstrated or implemented for this scenario. The filmed order's explicit send produces an internal effect, not a real POS ticket.
+Real integrations would require production data mapping and merchant authorization. There is no live TableCheck connector. The film and public Practice do not use the separate real Notion/Telegram service described in [live connector evidence](LIVE-DEMO.md). The filmed order's explicit send produces an internal effect, not a real POS ticket.
 
 ## The film's guest
 

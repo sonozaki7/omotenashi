@@ -5,7 +5,7 @@
 import type { Action, Effect, Floor, MessageStatus, Mode, TeamMessage } from "../../../shared/contract.js";
 import { apply, refresh } from "../../../shared/engine.js";
 import { handoverText } from "../../../shared/handover.js";
-import { sampleFloor, sampleScript, withChannels } from "../../../shared/sample.js";
+import { sampleFloor, sampleScript, waiterFloor, withChannels } from "../../../shared/sample.js";
 
 interface Slot {
   floor: Floor;
@@ -33,7 +33,8 @@ export class Rooms {
    * @param teamChannels the team chats the venue configured (the Telegram groups). Team rooms get
    *   them on top of the practice venue's own, so a hotel's "housekeeping" group is a real channel.
    */
-  constructor(private readonly clock: () => number = Date.now, private readonly teamChannels: readonly string[] = []) {}
+  constructor(private readonly clock: () => number = Date.now, private readonly teamChannels: readonly string[] = [],
+    private readonly scenario: "legacy" | "harbor-table" = "legacy") {}
 
   get size(): number {
     return this.rooms.size;
@@ -63,7 +64,14 @@ export class Rooms {
     let slot = room.floors[mode];
     const now = this.clock();
     if (!slot) {
-      const base = sampleFloor(mode, now);
+      const base = room.shared && mode === "floor" && this.scenario === "harbor-table"
+        ? waiterFloor(now) : sampleFloor(mode, now);
+      if (room.shared && mode === "floor" && this.scenario === "harbor-table") {
+        // Only offer teams with a real destination. The practice-only Host alias is not another group.
+        base.channels = base.channels.filter((channel) => this.teamChannels.includes(channel.id));
+        const lead = base.channels.find((channel) => channel.id === "manager");
+        if (lead) lead.name = "Floor lead / Mei";
+      }
       const floor = room.shared ? withChannels(base, this.teamChannels) : base;
       slot = { floor: refresh(floor, now), startedAt: now, fired: 0, version: 1, handovers: new Set() };
       room.floors[mode] = slot;

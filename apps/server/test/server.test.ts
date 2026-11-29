@@ -442,3 +442,45 @@ test("http: Seen stays open in handover until an explicit staff completion", asy
   assert.equal((await app.floor()).messages.find(item => item.id === message.id)?.resolved, true);
   assert.doesNotMatch(app.rooms.draftHandover("ROSIES", "floor", true), /follow-up still open: Please check dairy/);
 });
+
+
+test("live demo: Harbor Table team rooms keep fictional guest context without scripted receipts or replies", () => {
+  let now=T0;
+  const rooms=new Rooms(()=>now,["kitchen","manager"],"harbor-table");
+  const start=rooms.floor("HARBOR-PRIVATE","floor",true);
+  assert.equal(start.floor.venue.name,"Harbor Table");
+  assert.equal(start.floor.tables.find(table=>table.id==="4")?.seats[1]?.name,"Dana Rivera");
+  assert.deepEqual(start.floor.channels.map(channel=>channel.id),["kitchen","manager"],"unconfigured demo teams must not be offered as live destinations");
+  assert.equal(start.floor.channels.find(channel=>channel.id==="manager")?.name,"Floor lead / Mei");
+  rooms.act("HARBOR-PRIVATE","floor",{type:"message",channel:"kitchen",text:"Please check the soup"},true);
+  now+=120_000;
+  const after=rooms.floor("HARBOR-PRIVATE","floor",true).floor;
+  assert.equal(after.messages.length,1,"only real provider/webhook events can acknowledge or reply");
+  assert.equal(after.messages[0]?.status,"pending");
+  assert.equal(rooms.floor("DEVICE-PRIVATE","floor",false).floor.venue.name,"Rosie's Diner","private legacy samples remain compatible");
+  assert.equal(readEnv({OMOTENASHI_SCENARIO:"harbor-table"}).roomScenario,"harbor-table");
+  assert.throws(()=>readEnv({OMOTENASHI_SCENARIO:"typo"}),/SCENARIO/);
+});
+
+test("Notion: venue-maintained descriptions and training tips reach the glasses dish card", () => {
+  const rich=(text:string)=>({type:"rich_text",rich_text:[{plain_text:text}]});
+  const row=pageToDish({id:"demo-salmon",properties:{
+    Name:{type:"title",title:[{plain_text:"Grilled salmon plate"}]},
+    Id:rich("salmon"),Description:rich("Lemon and seasonal vegetables"),
+    Pairing:rich("Fresh lemonade"),Tip:rich("Check garnish and grill setup"),
+  }});
+  assert.equal(row?.dish.id,"salmon");
+  assert.equal(row?.dish.description,"Lemon and seasonal vegetables");
+  assert.equal(row?.dish.pairing,"Fresh lemonade");
+  assert.equal(row?.dish.tip,"Check garnish and grill setup");
+});
+
+test("Notion: unknown and combined dietary tags reject the import instead of disappearing", () => {
+  const row = (labels: string[]) => ({ id: "menu-row", properties: {
+    Name: { type: "title", title: [{ plain_text: "Soup" }] },
+    Allergens: { type: "multi_select", multi_select: labels.map(name => ({ name })) },
+  } });
+  assert.throws(() => pageToDish(row(["celery"])), /menu rejected/);
+  assert.throws(() => pageToDish(row(["milk and egg"])), /menu rejected/);
+  assert.deepEqual(pageToDish(row(["Milk", "Egg"]))?.dish.allergens, ["dairy", "egg"]);
+});

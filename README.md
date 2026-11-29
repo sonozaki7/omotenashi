@@ -22,15 +22,15 @@ Aya can also prepare an order locally, review the draft, and explicitly send a k
 ## Where the information comes from
 
 - The booking is a **normalized fictional TableCheck snapshot**, not raw API data or a live connector. Real TableCheck API access is neither implemented nor approved; production access would require merchant authorization and a data processing agreement.
-- The menu and service guide are fictional examples of venue-owned Notion records. Existing Notion and Google Calendar adapters have been tested with fixtures only, not verified as live venue integrations.
+- Practice uses a bundled fictional menu and service guide. A separate owner-connected service now reads **17 actual Notion menu records** from a dedicated Harbor Table area, including descriptions, pairings and training tips. The wider Coach service guide is still bundled; Google Calendar remains fixture-tested only.
 - Shift notes come from the guest's explicit words entered by the waiter. Source notes and unknown fields remain distinct; the demo does not invent guest history.
-- Telegram replies and receipts in Practice are simulated. A dedicated Telegram token has not been supplied, and the public cloud HTTPS route remains unfinished. Practice works without either. See [cloud setup](deploy/README.md).
+- Telegram replies and receipts in **Practice and the film** remain simulated. The separate **@omotenashi_harbor_demo_bot** and dedicated Kitchen, Floor lead and Bar groups are real. An actual kitchen send → owner reply → Seen round trip was verified through the isolated service. This does **not** prove public browser access: the public API still returns 404 until its dedicated HTTPS site is enabled. See [live connector evidence and access](docs/LIVE-DEMO.md).
 
 A reported restriction or guest note is not verified dietary clearance. The app does not guarantee allergy safety or automatically select a safe substitute. The kitchen and venue must follow their own checks.
 
 ## Evidence and limitations
 
-The film uses real app code with a fixed clock and scripted speech and receipts; it is not footage of a live microphone, Telegram connection or physical hardware. No physical G2 testing has been performed. The earlier counter experience remains a secondary compatibility mode, not evidence for the waiter scenario. This workflow is packaged as **0.2.0**. It is a self-contained Practice demo, not a production restaurant deployment.
+The film uses real app code with a fixed clock and scripted speech and receipts; it is not footage of a live microphone, Telegram connection or physical hardware. No physical G2 testing has been performed. The earlier counter experience remains a secondary compatibility mode, not evidence for the waiter scenario. The published Practice package is **0.2.0**. The compatible connected-service update is **0.3.0** source; its release is held until the public checks pass. It is a self-contained Practice demo, not a production restaurant deployment.
 
 ## Current display examples
 

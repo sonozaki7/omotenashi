@@ -1,9 +1,11 @@
 {
   "name": "omotenashi-workspace",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Omotenashi: waiter training and team coordination on Even G2.",
-  "engines": { "node": ">=22.13.0" },
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "setup": "npm ci --prefix apps/glasses && npm ci --prefix apps/server && npm ci --prefix apps/web",
     "check": "npm --prefix apps/glasses test && npm --prefix apps/server test && npm --prefix apps/server run typecheck && npm --prefix apps/web run build",

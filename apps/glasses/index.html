@@ -68,10 +68,10 @@
           <label for="api-input">Omotenashi Cloud</label>
           <input id="api-input" type="url" placeholder="https://omotenashi-api.qolso.com" />
           <label for="room-input">Room code (shared by your team)</label>
-          <input id="room-input" type="text" placeholder="YOUR-TEAM" autocapitalize="characters" />
+          <input id="room-input" type="password" placeholder="YOUR-TEAM" autocomplete="off" autocapitalize="characters" aria-describedby="connection-warning" />
           <button type="submit">Save and reconnect</button>
         </form>
-        <p class="hint">Without a room code you get a private Practice floor. Raw audio is used for transcription, then discarded; saved notes and messages remain.</p>
+        <p class="hint" id="connection-warning">Without a room code you get a private Practice floor. A configured team room can send real Telegram messages: use fictional demo details only. Keep its code private. Notes and messages are held in server memory and reset on restart. Raw audio is transcribed, then discarded.</p>
       </details>
     </main>
     <script type="module" src="/src/main.ts"></script>
