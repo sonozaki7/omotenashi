@@ -41,5 +41,35 @@
     "home": 14,
     "staticPages": 35
   },
-  "clientResponsiveLayoutFix": "Account header and form grid adapt to actual available width."
+  "clientResponsiveLayoutFix": "Account header and form grid adapt to actual available width.",
+  "publicVerification": {
+    "verifiedAt": "2026-11-29T19:49:43.569970+00:00",
+    "filmUrl": "https://omotenashi.qolso.com/media/omotenashi-demo.mp4?v=0.4.2",
+    "downloadMatchesLocalMaster": true,
+    "filmSha256": "911ac276f9ac7a3171496a9146b594be01686ce49d7622a2607dff9309989536",
+    "durationSeconds": 174,
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "codecs": [
+      "h264",
+      "aac"
+    ],
+    "publicBrowserPlaybackAndSeekPassed": true,
+    "publicBrowserSeekSeconds": 104,
+    "releasedPackageMatchesRepository": true,
+    "packageSha256": "9d5d82d3ff0d34817e1ac514543945db301e45e96aed562ea15f106dc5a14b06",
+    "applicationCi": "https://github.com/sonozaki7/omotenashi/actions/runs/46302472027",
+    "websiteCiAndPages": "https://github.com/sonozaki7/omotenashi/actions/runs/46302718402",
+    "websiteCiCommit": "10246c365021c2898dc7ed2e33339c1f66c566c1",
+    "publicHomeLayoutsPassed": 14,
+    "publicStaticPageLayoutsPassed": 35,
+    "installShortAddressPassed": true,
+    "installPackageVersion": "0.4.2",
+    "testCheckoutLinkAndReturnCopyPassed": true,
+    "newPaymentAttempted": false,
+    "backendRestarted": false,
+    "initialPublishFailure": "Artifact listing was briefly empty immediately after successful upload; bounded metadata-readiness check added and publication then passed."
+  }
 }
