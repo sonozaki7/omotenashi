@@ -1,0 +1,40 @@
+# Omotenashi submission assets
+
+The app source, website, backend, deployment instructions and demo evidence are in this repository. This directory also includes the actual installable package, not only a link to a GitHub Release. The owner performs the final review and submits to DoraHacks.
+
+## Deliverables in the repository
+
+| Item | Repository file |
+|---|---|
+| Installable Even Hub package, version 0.3.0 | [omotenashi.ehpk](omotenashi.ehpk) |
+| Red project icon used for the persistent Telegram bot avatar | [omotenashi-telegram.png](../brand/omotenashi-telegram.png) |
+| Original red vector artwork | [favicon.svg](../apps/site/favicon.svg) |
+| Main 2:32 Practice film | [omotenashi-demo.mp4](../docs/media/omotenashi-demo.mp4) |
+| Practice teaser | [omotenashi-teaser.mp4](../docs/media/omotenashi-teaser.mp4) |
+| Main-film subtitles | [omotenashi-demo.srt](../docs/media/omotenashi-demo.srt) |
+| Separate actual Telegram acknowledgement/reply recording | [omotenashi-live-telegram.mp4](../docs/media/omotenashi-live-telegram.mp4) |
+| Live-recording descriptions | [omotenashi-live-telegram.vtt](../docs/media/omotenashi-live-telegram.vtt) |
+| Paste-ready entry and judge instructions | [SUBMISSION.md](../docs/SUBMISSION.md) |
+| Live verification, access and limitations | [LIVE-DEMO.md](../docs/LIVE-DEMO.md) |
+| Deployment and connector setup | [deployment instructions](../deploy/README.md) |
+| Application source | [glasses](../apps/glasses/) · [website](../apps/web/) · [server](../apps/server/) · [shared logic and fictional data](../shared/) |
+
+The package is byte-for-byte identical to the publicly downloaded **v0.3.0** release asset. It represents the tested release whose source is commit `ac3a3b80181370a694044a049bf9f4b2ee25458b`. Later production work on main does not change the provenance of this package; rebuild and replace it for the next release.
+
+From the repository root, verify the package, icon and media:
+
+```sh
+shasum -a 256 -c submission/SHA256SUMS.txt
+```
+
+## What is real, and what remains simulated
+
+The public API and private-code connected app were verified with 17 actual Notion menu records and real Telegram send/Seen/reply round trips in the dedicated Kitchen, Bar and Floor lead groups. The live clip begins after delivery, is cropped for privacy and shortens idle time. It was recorded before the bot's red avatar was applied; the current bot uses the red icon linked above. The main film and public Practice remain scripted fictional training. No physical G2/R1, real microphone, restaurant-staff trial, TableCheck/POS connection or allergy-safety guarantee is claimed for this release.
+
+## Bot branding
+
+The red PNG is rendered from the repository's existing favicon, with a light background and padding for Telegram's circular avatar crop. It is the persistent profile photo of **@omotenashi_harbor_demo_bot**, set through official BotFather `/setuserpic` and independently read back through Telegram's API. App deployments do not change this Telegram profile setting. Reuse this file if the avatar needs to be restored; do not substitute a personal avatar or another project's icon.
+
+## Credentials are intentionally not committed
+
+The Telegram token, Notion token and private room code are runtime credentials, not submission assets. They stay in the protected service environment. Configuration examples and setup instructions are included, but publishing live credentials would expose the owner's accounts and let others post to private groups. All restaurant and guest data in the repository are fictional.
