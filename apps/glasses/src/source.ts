@@ -35,6 +35,12 @@ export interface FloorSource {
   restart(): Promise<Floor>;
 }
 
+/** Authenticated customer team access. Room codes remain a separate, demo-only path. */
+export interface CustomerTeamSession {
+  token: string;
+  workspaceId: string;
+}
+
 /** Phrases the sample "hears" when there is no speech-to-text: they walk through the demo story. */
 const SAMPLE_PHRASES: Record<Mode, string[]> = {
   floor: [
@@ -210,6 +216,7 @@ export class CloudSource implements FloorSource {
   private writing = 0;
   private polling = false;
   private revision = 0;
+  get isCustomerTeam(): boolean { return Boolean(this.customer); }
 
   private enqueue<T>(write: () => Promise<T>): Promise<T> {
     this.writing++;
@@ -221,23 +228,41 @@ export class CloudSource implements FloorSource {
     return result;
   }
 
-  constructor(private readonly base: string, private readonly device: string, private mode: Mode, initial: Floor, private readonly room?: string) {
+  constructor(
+    private readonly base: string,
+    private readonly device: string,
+    private mode: Mode,
+    initial: Floor,
+    private readonly room?: string,
+    private readonly customer?: CustomerTeamSession,
+  ) {
     this.current = initial;
   }
 
-  static async connect(base: string, device: string, mode: Mode, room?: string): Promise<CloudSource> {
-    const source = new CloudSource(base, device, mode, refresh(sampleFloor(mode, Date.now())), room);
+  static async connect(base: string, device: string, mode: Mode, room?: string, customer?: CustomerTeamSession): Promise<CloudSource> {
+    const source = new CloudSource(base, device, mode, refresh(sampleFloor(mode, Date.now())), room, customer);
     await source.pull();
     return source;
   }
 
   private headers(extra: Record<string, string> = {}): Record<string, string> {
-    return { "x-omotenashi-device": this.device, ...(this.room ? { "x-omotenashi-room": this.room } : {}), ...extra };
+    return {
+      "x-omotenashi-device": this.device,
+      ...(this.room ? { "x-omotenashi-room": this.room } : {}),
+      ...(this.customer ? { Authorization: `Bearer ${this.customer.token}`, "x-product-workspace": this.customer.workspaceId } : {}),
+      ...extra,
+    };
+  }
+
+  private floorUrl(): string {
+    const query = new URLSearchParams({ mode: this.mode });
+    if (this.customer) query.set("workspace", this.customer.workspaceId);
+    return `${this.base}/api/floor?${query}`;
   }
 
   private async pull(): Promise<boolean> {
     const revision = this.revision;
-    const response = await fetch(`${this.base}/api/floor?mode=${this.mode}`, { headers: this.headers(), signal: AbortSignal.timeout(6000) });
+    const response = await fetch(this.floorUrl(), { headers: this.headers(), signal: AbortSignal.timeout(6000) });
     if (!response.ok) throw new Error(`floor ${response.status}`);
     const body = await response.json() as { floor: Floor; version: string; connection?: { telegram: string } };
     if (revision !== this.revision) return false;
@@ -273,10 +298,15 @@ export class CloudSource implements FloorSource {
 
   act(action: Action, _optimistic: Floor): Promise<void> {
     return this.enqueue(async () => {
+      // One key is created for this logical action. If the request times out after the server
+      // accepted it, pull is safe; reposting with a new key would duplicate a customer message.
+      const requestKey = `action-${crypto.randomUUID()}`;
       try {
-        const response = await fetch(`${this.base}/api/action?mode=${this.mode}`, {
+        const query = new URLSearchParams({ mode: this.mode });
+        if (this.customer) query.set("workspace", this.customer.workspaceId);
+        const response = await fetch(`${this.base}/api/action?${query}`, {
           method: "POST",
-          headers: this.headers({ "content-type": "application/json" }),
+          headers: this.headers({ "content-type": "application/json", "x-idempotency-key": requestKey, ...(this.version ? { "if-match": this.version } : {}) }),
           body: JSON.stringify({ action }),
           signal: AbortSignal.timeout(6000),
         });
@@ -296,6 +326,7 @@ export class CloudSource implements FloorSource {
 
   async voice(pcm: Uint8Array, context: { table?: string; seat?: number; channel?: string }, purpose: "ptt" | "room" = "ptt"): Promise<Heard> {
     const query = new URLSearchParams({ mode: this.mode, purpose });
+    if (this.customer) query.set("workspace", this.customer.workspaceId);
     if (context.table) query.set("table", context.table);
     if (context.seat) query.set("seat", String(context.seat));
     if (context.channel) query.set("channel", context.channel);
@@ -311,9 +342,12 @@ export class CloudSource implements FloorSource {
 
   handover(): Promise<Handover> {
     return this.enqueue(async () => {
-      const response = await fetch(`${this.base}/api/handover?mode=${this.mode}`, {
+      const requestKey = `handover-${crypto.randomUUID()}`;
+      const query = new URLSearchParams({ mode: this.mode });
+      if (this.customer) query.set("workspace", this.customer.workspaceId);
+      const response = await fetch(`${this.base}/api/handover?${query}`, {
         method: "POST",
-        headers: this.headers({ "content-type": "application/json" }),
+        headers: this.headers({ "content-type": "application/json", "x-idempotency-key": requestKey, ...(this.version ? { "if-match": this.version } : {}) }),
         body: "{}",
         signal: AbortSignal.timeout(30_000),
       });
@@ -345,8 +379,11 @@ export class CloudSource implements FloorSource {
 
   restart(): Promise<Floor> {
     return this.enqueue(async () => {
-      const response = await fetch(`${this.base}/api/reset?mode=${this.mode}`, {
-        method: "POST", headers: this.headers(), signal: AbortSignal.timeout(6000),
+      const requestKey = `reset-${crypto.randomUUID()}`;
+      const query = new URLSearchParams({ mode: this.mode });
+      if (this.customer) query.set("workspace", this.customer.workspaceId);
+      const response = await fetch(`${this.base}/api/reset?${query}`, {
+        method: "POST", headers: this.headers({ "x-idempotency-key": requestKey, ...(this.version ? { "if-match": this.version } : {}) }), signal: AbortSignal.timeout(6000),
       });
       if (!response.ok) throw new Error(`reset ${response.status}`);
       this.version = "";

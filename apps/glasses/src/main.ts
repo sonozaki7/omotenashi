@@ -21,6 +21,8 @@ import {
 import { paintHud, rasterizeImage } from "./paint";
 import { CloudSource, SampleSource, deviceId, type FloorSource } from "./source";
 import { PcmRecorder, SilenceGate } from "./voice";
+import { CUSTOMER_SESSION_KEY, mountCustomerPanel, trustedCustomerApiBase, type CustomerSession } from "./customer-panel";
+import { createPersonalReader, readerHud } from "./personal-reader";
 
 const params = new URLSearchParams(location.search);
 const DEVICE_BUILD = import.meta.env.MODE === "evenhub";
@@ -39,6 +41,7 @@ function save(key: string, value: string | null) {
 
 let mode: Mode = (params.get("mode") ?? saved("omotenashi.mode")) === "counter" ? "counter" : "floor";
 const apiBase = (params.get("api") ?? saved("omotenashi.api") ?? DEFAULT_API).replace(/\/$/, "");
+const customerApiBase = trustedCustomerApiBase("omotenashi", apiBase, location.href);
 const room = params.get("room") ?? saved("omotenashi.room") ?? undefined;
 const iconsPref = saved("omotenashi.icons") !== "off";
 const handsFreePref = saved("omotenashi.handsfree") === "on";
@@ -54,6 +57,25 @@ const silence = new SilenceGate();
 const roomRecorder = new PcmRecorder();
 const roomGate = new SilenceGate(undefined, 900, 350, 8_000);
 let hardware: Awaited<ReturnType<typeof connectEven>> | undefined;
+let customerSession: CustomerSession | undefined;
+let normalRenderingPaused = false;
+let sourceGeneration = 0;
+
+const personalReader = createPersonalReader((hud) => {
+  void hardware?.render(hud);
+});
+const readerAdapter = {
+  open(pages: string[], title: string, controls: { next(): void; previous(): void; close(): void }) {
+    normalRenderingPaused = true;
+    personalReader.open(pages, title, controls);
+  },
+  setPage(index: number) { personalReader.setPage?.(index); },
+  close() {
+    personalReader.close();
+    normalRenderingPaused = false;
+    render();
+  },
+};
 
 const el = {
   canvas: document.querySelector<HTMLCanvasElement>("#hud")!,
@@ -69,6 +91,7 @@ const el = {
   queue: document.querySelector<HTMLOListElement>("#queue")!,
   listen: document.querySelector<HTMLButtonElement>("#listen")!,
   ear: document.querySelector<HTMLElement>("#ear")!,
+  customerPanel: document.querySelector<HTMLElement>("#customer-panel")!,
 };
 
 const ctx = el.canvas.getContext("2d");
@@ -83,7 +106,7 @@ function render() {
     if (ctx) paintHud(ctx, hud);
     painted = signature;
   }
-  void hardware?.render(hud);
+  if (!normalRenderingPaused) void hardware?.render(hud);
   el.canvas.setAttribute("aria-label", hud.text.filter((box) => !box.capture && box.content).map((box) => box.content).join(" · "));
   el.link.dataset.state = state.ui.link;
   el.link.textContent = state.ui.link === "live" ? "Telegram configured" : state.ui.link === "cloud" ? "Cloud · No Telegram" : state.ui.link === "offline" ? "Offline: Practice" : "Practice";
@@ -307,6 +330,12 @@ function onRoomAudio(pcm: Uint8Array) {
 }
 
 function onInput(input: Input) {
+  if (personalReader.active) {
+    if (input.kind === "up" || input.kind === "down" || input.kind === "tap" || input.kind === "double") {
+      personalReader.handle(input.kind);
+      return;
+    }
+  }
   if (input.kind === "audio") {
     if (micOpen) {
       recorder.push(input.pcm);
@@ -384,6 +413,7 @@ el.apiForm.addEventListener("submit", (event) => {
 let spaceDown = false;
 window.addEventListener("keydown", (event) => {
   if (event.target instanceof HTMLInputElement) return;
+  if (personalReader.active) return;
   const map: Record<string, Input> = {
     ArrowUp: { kind: "up" }, ArrowDown: { kind: "down" }, Enter: { kind: "tap" }, Escape: { kind: "double" }, Backspace: { kind: "double" },
   };
@@ -434,8 +464,62 @@ setInterval(() => {
   if (result.commands.length) void run(result.commands).then(render);
 }, 500);
 
+let sourceStarted = false;
+
+/** Connect a paid customer venue without using the owner-only room-code/demo path. */
+async function setCustomerTeam(session: CustomerSession | undefined) {
+  const same = customerSession?.token === session?.token
+    && customerSession?.workspaceId === session?.workspaceId
+    && customerSession?.teamEnabled === session?.teamEnabled;
+  customerSession = session;
+  if (same) return;
+  const generation = ++sourceGeneration;
+  if (!session?.teamEnabled || !session.workspaceId || !apiBase) {
+    if (source instanceof CloudSource && (source.isCustomerTeam || session)) {
+      source.stop();
+      source = new SampleSource(mode, Date.now, "first-shift");
+      state = maybeInterrupt({ floor: source.floor(), ui: initialUi(mode, source.link, state.ui.icons, state.ui.handsFree, state.ui.coach) });
+      if (sourceStarted) source.start(setFloor);
+      render();
+    }
+    return;
+  }
+  try {
+    const next = await CloudSource.connect(customerApiBase, deviceId(storage), mode, undefined, { token: session.token, workspaceId: session.workspaceId });
+    if (generation !== sourceGeneration) {
+      next.stop();
+      return;
+    }
+    source.stop();
+    source = next;
+    state = maybeInterrupt({ floor: source.floor(), ui: initialUi(mode, source.link, state.ui.icons, state.ui.handsFree, state.ui.coach) });
+    if (sourceStarted) source.start(setFloor);
+    render();
+  } catch {
+    if (generation === sourceGeneration) notify("Paid venue team is not connected. Practice remains available.");
+  }
+}
+
+mountCustomerPanel({
+  container: el.customerPanel,
+  apiBase: customerApiBase,
+  product: "omotenashi",
+  readerAdapter,
+  onReadContent: () => ({
+    pause: () => { normalRenderingPaused = true; },
+    resume: () => { normalRenderingPaused = false; render(); },
+  }),
+  onSessionChange: (session) => { void setCustomerTeam(session); },
+  onDictationStart: () => {
+    phoneListening = false;
+    recognition?.stop();
+    render();
+  },
+});
+
 async function boot() {
-  if (apiBase && room) {
+  // A signed-in customer never falls through to the owner/demo room-code path.
+  if (apiBase && room && !saved(CUSTOMER_SESSION_KEY)) {
     try {
       source = await CloudSource.connect(apiBase, deviceId(storage), mode, room);
       state = maybeInterrupt({ floor: source.floor(), ui: initialUi(mode, source.link, state.ui.icons, state.ui.handsFree, coachPref === "on") });
@@ -444,6 +528,7 @@ async function boot() {
       state = { ...state, ui: { ...state.ui, link: DEVICE_BUILD ? "sample" : "offline" } };
     }
   }
+  sourceStarted = true;
   source.start(setFloor);
   state = maybeInterrupt(state);
   render();
@@ -452,6 +537,7 @@ async function boot() {
 void connectEven(() => hudFor(state, Date.now()), onInput, (message) => { el.host.textContent = message; }, { rasterize: rasterizeImage, wordsHud: () => hudFor({ ...state, ui: { ...state.ui, icons: false } }, Date.now()) })
   .then((connected) => {
     hardware = connected;
+    if (personalReader.active && personalReader.session) void hardware.render(readerHud(personalReader.session));
     if (state.ui.handsFree) void setRoomMic(true);
     render();
   })

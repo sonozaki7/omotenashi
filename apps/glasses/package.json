@@ -1,6 +1,6 @@
 {
   "name": "omotenashi-glasses",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,7 +16,8 @@
     "shots": "node scripts/shots.mjs",
     "simulator": "node node_modules/@evenrealities/evenhub-simulator/bin/index.js",
     "dev:device": "vite --mode evenhub",
-    "build:device": "tsc --noEmit && vite build --mode evenhub --outDir dist-even"
+    "build:device": "tsc --noEmit && vite build --mode evenhub --outDir dist-even",
+    "test:customer": "tsx scripts/check-customer-flow.mts"
   },
   "dependencies": {
     "@evenrealities/even_hub_sdk": "0.0.16"

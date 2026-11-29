@@ -24,7 +24,7 @@ try {
       await page.waitForFunction(expected => document.querySelector("#link")?.textContent === expected, label);
       await page.locator("details.connect").evaluate(node => { node.open = true; });
       assert.equal(await page.locator("#room-input").getAttribute("type"), "password", "shared access codes stay masked");
-      assert.match(await page.locator("#connection-warning").textContent(), /real Telegram messages.*reset on restart/);
+      assert.match(await page.locator("#connection-warning").textContent(), /real Telegram messages.*stored on the server/);
       const failures = await page.evaluate(() => {
         const failures = [];
         if (document.documentElement.scrollWidth > innerWidth) failures.push("page overflow");

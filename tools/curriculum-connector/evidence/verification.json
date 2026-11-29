@@ -1,0 +1,43 @@
+{
+  "verifiedAt": "2026-11-29T17:15:30.041Z",
+  "fixture": "../fixtures/harbor-menu.txt",
+  "fixtureSha256": "ffe3b8a78e0cbfe7b699a5409a9c5b25cb8cbd016cda9135ab9a346864a30938",
+  "fictionalDataOnly": true,
+  "results": [
+    {
+      "provider": "codex",
+      "cliVersion": "0.169.0",
+      "actualCliCall": true,
+      "route": "existing signed-in subscription CLI",
+      "model": "CLI default (no model override or fallback)",
+      "result": "passed",
+      "lessonCount": 5,
+      "durationMs": 31019,
+      "sourceUnchanged": true,
+      "allExcerptsExact": true,
+      "outputPermissions": "600",
+      "artifact": "codex-curriculum.json"
+    },
+    {
+      "provider": "claude",
+      "cliVersion": "2.1.332",
+      "actualCliCall": true,
+      "route": "existing signed-in subscription CLI",
+      "model": "CLI default (no model override or fallback)",
+      "result": "passed",
+      "lessonCount": 5,
+      "durationMs": 7561,
+      "sourceUnchanged": true,
+      "allExcerptsExact": true,
+      "outputPermissions": "600",
+      "artifact": "claude-curriculum.json"
+    }
+  ],
+  "notes": [
+    "Real installed provider CLI calls, not provider stubs.",
+    "Claude initially rejected empty MCP object; repaired to mcpServers empty record, then actual call passed.",
+    "No API keys added; current subscription auth verified using normal CLI status commands.",
+    "Usage counts against existing provider plans; billing/account statements were not checked.",
+    "Local connector verification only; no deployment or physical G2 device claim."
+  ]
+}

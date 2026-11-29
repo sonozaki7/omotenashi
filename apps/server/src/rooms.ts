@@ -1,152 +1,203 @@
-// One floor per room. A room is either a team's shared code (every server's glasses, the host stand and
-// the venue's Telegram groups see one floor) or a single device's private sample. Memory only: a restart
-// returns everyone to a fresh sample, and nothing a guest said is ever written down.
+// Room state is durable in production and remains constructor-compatible with the
+// original in-memory Rooms class used by the glasses server and its tests.
 
 import type { Action, Effect, Floor, MessageStatus, Mode, TeamMessage } from "../../../shared/contract.js";
+import { DatabaseSync } from "node:sqlite";
+import { chmodSync } from "node:fs";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { apply, refresh } from "../../../shared/engine.js";
 import { handoverText } from "../../../shared/handover.js";
 import { sampleFloor, sampleScript, waiterFloor, withChannels } from "../../../shared/sample.js";
+import { validateAction } from "./action-validator.js";
+import {
+  DurableRooms,
+  type RoomRequestOptions,
+  type RoomAdapter,
+  type SampleStep,
+} from "./durable-rooms.js";
 
-interface Slot {
-  floor: Floor;
-  startedAt: number;
-  fired: number;
-  version: number;
-  handovers: Set<string>;
-}
-
-export interface Room {
-  key: string;
-  floors: Partial<Record<Mode, Slot>>;
-  touchedAt: number;
-  /** Shared rooms do not run the sample script: real events drive them. */
-  shared: boolean;
-}
+export { InvalidRoomActionError, RequestConflictError, RoomVersionConflictError } from "./durable-rooms.js";
+export type { ActorMetadata, RoomRequestOptions } from "./durable-rooms.js";
 
 export const MAX_ROOMS = 5_000;
 export const IDLE_MS = 2 * 24 * 60 * 60_000;
 
+type RoomAction = Action;
+type RoomEffect = Effect;
+
+const adapter: RoomAdapter<Floor, RoomAction, RoomEffect, TeamMessage> = {
+  createFloor(mode, now, options) {
+    if (options.shared && options.key === "HARBOR-DEMO" && mode === "floor") {
+      const floor = withChannels(waiterFloor(now), ["kitchen", "manager"]);
+      return { ...floor, channels: floor.channels.filter((channel) => ["kitchen", "manager"].includes(channel.id)) };
+    }
+    return sampleFloor(mode, now);
+  },
+  refresh,
+  apply,
+  handover: (floor, excluded) => handoverText({ ...floor, messages: floor.messages.filter((message) => !excluded.has(message.id)) }),
+  sampleScript: (mode): readonly SampleStep<RoomAction>[] => sampleScript(mode),
+  messageIds: (floor) => floor.messages.map((message) => message.id),
+  sameMessage: (floor, original) => floor.messages.some((message) => message.id === original.id && message.dir === "out"
+    && message.at === original.at && message.channel === original.channel && message.text === original.text),
+  messageAction: (channel, text): RoomAction => ({ type: "message", channel, text }),
+  messageStatusAction: (id, status): RoomAction => ({ type: "message-status", id, status }),
+  validateAction: (value, options) => {
+    // The public validator counts UTF-16 code units. The API limit is expressed
+    // in user-visible characters, matching cleanText and the existing clients.
+    const candidate = value && typeof value === "object" && !Array.isArray(value) &&
+      ((value as { type?: unknown }).type === "message" || (value as { type?: unknown }).type === "note") &&
+      typeof (value as { text?: unknown }).text === "string" && Boolean((value as { text: string }).text) && Array.from((value as { text: string }).text).length <= 280
+      ? { ...(value as Record<string, unknown>), text: "x" }
+      : value;
+    const checked = validateAction<Action>(candidate, options);
+    return checked.ok ? { ok: true, action: value as Action } : checked;
+  },
+  messageId: (original) => original.id,
+};
+
+type Durable = DurableRooms<Floor, RoomAction, RoomEffect, TeamMessage>;
+
+export interface VenueSetup {
+  name: string;
+  section: string;
+  tables: Floor["tables"];
+  menu: Floor["menu"];
+  serviceGuide: string[];
+}
+
+/** Compatibility facade over the durable SQLite room store. */
 export class Rooms {
-  private readonly rooms = new Map<string, Room>();
+  private readonly durable: Durable;
+  private readonly venueSetups = new Map<string, VenueSetup>();
+  private readonly metadata: DatabaseSync;
+  private readonly trustedRequest = new AsyncLocalStorage<string>();
 
-  /**
-   * @param teamChannels the team chats the venue configured (the Telegram groups). Team rooms get
-   *   them on top of the practice venue's own, so a hotel's "housekeeping" group is a real channel.
-   */
-  constructor(private readonly clock: () => number = Date.now, private readonly teamChannels: readonly string[] = [],
-    private readonly scenario: "legacy" | "harbor-table" = "legacy") {}
-
-  get size(): number {
-    return this.rooms.size;
+  constructor(
+    clock: () => number = Date.now,
+    private readonly teamChannels: readonly string[] = [],
+    private readonly scenario: "legacy" | "harbor-table" = "legacy",
+    dbPath = ":memory:",
+  ) {
+    this.durable = new DurableRooms({ dbPath, clock, idleMs: IDLE_MS, maxRooms: MAX_ROOMS, adapter: {
+      ...adapter,
+      createFloor: (mode, now, options) => {
+        if (options.shared && !options.key.startsWith("venue:") && this.scenario === "harbor-table" && mode === "floor") {
+          const base = waiterFloor(now);
+          base.channels = base.channels.filter((channel) => this.teamChannels.includes(channel.id));
+          const lead = base.channels.find((channel) => channel.id === "manager");
+          if (lead) lead.name = "Floor lead / Mei";
+          return withChannels(base, this.teamChannels);
+        }
+        const base = sampleFloor(mode, now);
+        const setup = this.venueSetups.get(options.key);
+        if (options.key.startsWith("venue:") && setup) {
+          const venue: Floor = {
+            ...base,
+            venue: { name: setup.name, kind: "Configured venue", section: setup.section },
+            tables: setup.tables,
+            menu: setup.menu,
+            reservations: [],
+            alerts: [],
+            kitchen: [],
+            messages: [],
+            notes: [],
+            seq: 0,
+          };
+          (venue as Floor & { serviceGuide?: string[] }).serviceGuide = setup.serviceGuide;
+          return venue;
+        }
+        if (options.key.startsWith("venue:")) {
+          return { ...base, venue: { name: "Configured venue", kind: "Venue", section: "Floor" }, tables: [], menu: [], reservations: [], alerts: [], kitchen: [], messages: [], notes: [], seq: 0 };
+        }
+        return options.shared ? withChannels(base, this.teamChannels) : base;
+      },
+    } });
+    const metadataPath = dbPath === ":memory:" ? ":memory:" : `${dbPath}.metadata.sqlite`;
+    this.metadata = new DatabaseSync(metadataPath);
+    this.metadata.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA busy_timeout=5000;
+      CREATE TABLE IF NOT EXISTS venue_setups (room_key TEXT PRIMARY KEY, payload TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS delivery_claims (marker TEXT PRIMARY KEY, status TEXT NOT NULL, created_at INTEGER NOT NULL);`);
+    if (metadataPath !== ":memory:") chmodSync(metadataPath, 0o600);
+    for (const row of this.metadata.prepare('SELECT room_key,payload FROM venue_setups').all()) {
+      this.venueSetups.set(String(row.room_key), JSON.parse(String(row.payload)) as VenueSetup);
+    }
   }
 
-  room(key: string, shared: boolean): Room {
-    let room = this.rooms.get(key);
-    if (!room) {
-      if (this.rooms.size >= MAX_ROOMS) this.evict();
-      room = { key, floors: {}, touchedAt: this.clock(), shared };
-      this.rooms.set(key, room);
-    }
-    room.touchedAt = this.clock();
-    return room;
-  }
+  get size(): number { return this.durable.size; }
+  close(): void { this.metadata.close(); this.durable.close(); }
 
-  private evict() {
-    const now = this.clock();
-    for (const [key, room] of this.rooms) if (now - room.touchedAt > IDLE_MS) this.rooms.delete(key);
-    if (this.rooms.size >= MAX_ROOMS) {
-      const oldest = [...this.rooms.values()].sort((a, b) => a.touchedAt - b.touchedAt)[0];
-      if (oldest) this.rooms.delete(oldest.key);
-    }
-  }
-
-  private slot(room: Room, mode: Mode) {
-    let slot = room.floors[mode];
-    const now = this.clock();
-    if (!slot) {
-      const base = room.shared && mode === "floor" && this.scenario === "harbor-table"
-        ? waiterFloor(now) : sampleFloor(mode, now);
-      if (room.shared && mode === "floor" && this.scenario === "harbor-table") {
-        // Only offer teams with a real destination. The practice-only Host alias is not another group.
-        base.channels = base.channels.filter((channel) => this.teamChannels.includes(channel.id));
-        const lead = base.channels.find((channel) => channel.id === "manager");
-        if (lead) lead.name = "Floor lead / Mei";
-      }
-      const floor = room.shared ? withChannels(base, this.teamChannels) : base;
-      slot = { floor: refresh(floor, now), startedAt: now, fired: 0, version: 1, handovers: new Set() };
-      room.floors[mode] = slot;
-    }
-    // Private samples play their script on read, so a device that polls sees the service move.
-    if (!room.shared) {
-      const script = sampleScript(mode);
-      while (slot.fired < script.length && now - slot.startedAt >= script[slot.fired]!.at) {
-        slot.floor = apply(slot.floor, script[slot.fired]!.action, slot.startedAt + script[slot.fired]!.at).floor;
-        slot.fired += 1;
-        slot.version += 1;
-      }
-    }
-    const minute = Math.floor(now / 60_000) !== Math.floor(slot.floor.now / 60_000);
-    slot.floor = refresh(slot.floor, now);
-    if (minute) slot.version += 1;
-    return slot;
+  async withTrustedRequestId<T>(requestId: string, work: () => Promise<T>): Promise<T> {
+    return this.trustedRequest.run(requestId, work);
   }
 
   floor(key: string, mode: Mode, shared = false): { floor: Floor; version: string } {
-    const slot = this.slot(this.room(key, shared), mode);
-    return { floor: slot.floor, version: `${slot.version}` };
+    return this.durable.floor(key, mode, shared);
   }
 
-  act(key: string, mode: Mode, action: Action, shared = false): { floor: Floor; version: string; said: string; effects: Effect[] } {
-    const slot = this.slot(this.room(key, shared), mode);
-    const result = apply(slot.floor, action, this.clock());
-    slot.floor = result.floor;
-    slot.version += 1;
-    return { floor: slot.floor, version: `${slot.version}`, said: result.said, effects: result.effects };
-  }
-
-  draftHandover(key: string, mode: Mode, shared: boolean): string {
-    const { floor, handovers } = this.slot(this.room(key, shared), mode);
-    // Previous summaries are still visible in the inbox, but must not get pasted into each new one.
-    return handoverText({ ...floor, messages: floor.messages.filter((message) => !handovers.has(message.id)) });
-  }
-
-  saveHandover(key: string, mode: Mode, text: string, shared: boolean) {
-    const result = this.act(key, mode, { type: "message", channel: "manager", text }, shared);
-    const handovers = this.rooms.get(key)?.floors[mode]?.handovers;
-    const id = result.effects.find((effect) => effect.kind === "message")?.id;
-    if (handovers && id) {
-      const visible = new Set(result.floor.messages.map((message) => message.id));
-      for (const older of handovers) if (!visible.has(older)) handovers.delete(older);
-      handovers.add(id);
-    }
+  act(
+    key: string,
+    mode: Mode,
+    action: Action,
+    sharedOrOptions: boolean | RoomRequestOptions = false,
+    extra: RoomRequestOptions = {},
+  ): { floor: Floor; version: string; said: string; effects: Effect[] } {
+    const options = typeof sharedOrOptions === "boolean" ? { ...extra, shared: sharedOrOptions } : sharedOrOptions;
+    // The legacy Telegram receiver calls this facade without RoomRequestOptions.
+    // HTTP clients are validated before reaching here and cannot submit these actions.
+    const internal = action.type === "inbox" || action.type === "message-status";
+    const trustedRequestId = this.trustedRequest.getStore();
+    const requestId = options.requestId ?? trustedRequestId;
+    const actor = options.actor ?? (trustedRequestId ? { actorId: "telegram", actorType: "connector" as const, source: "telegram", requestId } : undefined);
+    const result = this.durable.act(key, mode, action, { ...options, requestId, actor, ...(internal ? { allowServerOnly: true } : {}) });
     return result;
   }
 
-  /** An async send may finish after a sample was reset or the message was evicted. */
-  updateDelivery(key: string, mode: Mode, original: TeamMessage, status: MessageStatus) {
-    const room = this.rooms.get(key);
-    const current = room?.floors[mode]?.floor.messages.find((item) => item.id === original.id && item.dir === "out");
-    if (!room || !current || current.at !== original.at || current.text !== original.text || current.channel !== original.channel) return;
-    this.act(key, mode, { type: "message-status", id: original.id, status }, room.shared);
+  shouldDeliver(requestId: string | undefined, key: string, mode: Mode): boolean {
+    return !requestId || !this.metadata.prepare('SELECT 1 FROM delivery_claims WHERE marker=?').get(`${key}\u0000${mode}\u0000${requestId}`);
   }
 
-  /** Replace the menu (from Notion) for a room. Orders keep their dish ids. */
-  setMenu(key: string, mode: Mode, menu: Floor["menu"]) {
-    const slot = this.slot(this.room(key, true), mode);
-    slot.floor = refresh({ ...slot.floor, menu }, this.clock());
-    slot.version += 1;
+  /** Persist the attempt BEFORE contacting Telegram. Unknown outcomes are never automatically resent. */
+  markDelivered(requestId: string | undefined, key: string, mode: Mode): boolean {
+    if (!requestId) return true;
+    const marker = `${key}\u0000${mode}\u0000${requestId}`;
+    return Number(this.metadata.prepare("INSERT OR IGNORE INTO delivery_claims VALUES(?,'started',?)").run(marker, Date.now()).changes) === 1;
   }
 
-  /** Replace tonight's bookings (from Google Calendar) for a room. */
-  setReservations(key: string, mode: Mode, reservations: Floor["reservations"]) {
-    const slot = this.slot(this.room(key, true), mode);
-    const arrived = new Set(slot.floor.reservations.filter((item) => item.arrived).map((item) => item.id));
-    slot.floor = refresh({ ...slot.floor, reservations: reservations.map((item) => ({ ...item, arrived: arrived.has(item.id) || item.arrived })) }, this.clock());
-    slot.version += 1;
+  finishDelivery(requestId: string | undefined, key: string, mode: Mode, delivered: boolean): void {
+    if (!requestId) return;
+    this.metadata.prepare('UPDATE delivery_claims SET status=? WHERE marker=?').run(delivered ? 'sent' : 'unconfirmed', `${key}\u0000${mode}\u0000${requestId}`);
   }
 
-  reset(key: string, mode: Mode) {
-    const room = this.rooms.get(key);
-    if (room) delete room.floors[mode];
+  draftHandover(key: string, mode: Mode, sharedOrOptions: boolean | RoomRequestOptions = false, extra: RoomRequestOptions = {}): string {
+    return this.durable.draftHandover(key, mode, sharedOrOptions, extra);
   }
+
+  saveHandover(key: string, mode: Mode, text: string, sharedOrOptions: boolean | RoomRequestOptions = false, extra: RoomRequestOptions = {}) {
+    return this.durable.saveHandover(key, mode, text, sharedOrOptions, extra);
+  }
+
+  updateDelivery(key: string, mode: Mode, original: TeamMessage, status: MessageStatus, options: RoomRequestOptions = {}) {
+    return this.durable.updateDelivery(key, mode, original, status, options);
+  }
+
+  setMenu(key: string, mode: Mode, menu: Floor["menu"], options: RoomRequestOptions = {}): void {
+    this.durable.setMenu(key, mode, menu, options);
+  }
+
+  setReservations(key: string, mode: Mode, reservations: Floor["reservations"], options: RoomRequestOptions = {}): void {
+    this.durable.setReservations(key, mode, reservations, options);
+  }
+
+  configureVenue(key: string, setup: VenueSetup, options: RoomRequestOptions = {}): { floor: Floor; version: string } {
+    this.durable.reset(key, "floor", options);
+    this.durable.reset(key, "counter");
+    this.metadata.prepare("INSERT INTO venue_setups VALUES(?,?) ON CONFLICT(room_key) DO UPDATE SET payload=excluded.payload").run(key, JSON.stringify(setup));
+    this.venueSetups.set(key, setup);
+    return this.durable.floor(key, "floor", true);
+  }
+
+  reset(key: string, mode: Mode, options: RoomRequestOptions = {}): void { this.durable.reset(key, mode, options); }
+  cleanup(now?: number): ReturnType<Durable["cleanup"]> { return this.durable.cleanup(now); }
+  auditCount(): number { return this.durable.auditCount(); }
 }

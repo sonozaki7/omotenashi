@@ -30,7 +30,17 @@ A reported restriction or guest note is not verified dietary clearance. The app 
 
 ## Evidence and limitations
 
-The film uses real app code with a fixed clock and scripted speech and receipts; it is not footage of a live microphone, Telegram connection or physical hardware. No physical G2 testing has been performed. The earlier counter experience remains a secondary compatibility mode, not evidence for the waiter scenario. The connected-service update is **0.3.0**; find the package in the latest release. The connected demo is owner-only and uses a private room code. It has no production persistence or billing. It is a self-contained Practice demo, not a production restaurant deployment.
+The film uses real app code with a fixed clock and scripted speech and receipts; it is not footage of a live microphone, Telegram connection or physical hardware. No physical G2 testing has been performed. The earlier counter experience remains a secondary compatibility mode, not evidence for the waiter scenario. The **0.3.0** connected demo and its submission package remain preserved as historical evidence. The **0.4.0 customer beta** adds durable accounts and personal content, account recovery/export/deletion, and a Free reader. The dedicated connected demo remains owner-only and fictional. This beta is not a production restaurant deployment or a physical-hardware certification.
+
+## Customer beta and pricing
+
+- **Free — $0:** personal text/training reader and fictional Practice. An account can keep up to 100 documents (100,000 characters each), export them, or delete its data. No payment or paid AI key is required.
+- **Venue pilot — planned $2.99/month:** one venue, up to three staff and 30 pooled voice minutes. Live purchase and general customer connector setup are not enabled yet. Optional advanced AI with the customer's own API key is planned, not currently available.
+- **Stripe test checkout only:** test transactions do not charge money and do not unlock a real paid venue. Only a verified live merchant, live price and signed live event can grant paid access. A checkout return URL is never proof of payment.
+- Customer authentication is pinned to the trusted account API. Custom demo endpoint links cannot receive a saved customer session. Signing in detaches the owner-only demo connection.
+- **Codex / Claude curriculum setup:** dictate or paste your source, export it, run the [small local connector](tools/curriculum-connector/README.md) with your already signed-in subscription, then import and review the lessons in the Free account panel. Both actual CLIs produced verified source-quoted lessons; no API key or hosted coding-agent service is required. The app also accepts short 16 kHz mono PCM WAV voice memos. Browser dictation depends on the browser's speech service; review all transcripts.
+- Customer accounts/content and floor state use private SQLite files in `OMOTENASHI_DATA_DIR`. Telegram delivery attempts are recorded before the network call; an unknown result is not automatically resent. External provider messages remain at their provider after account deletion.
+- [Customer beta release notes](docs/release-0.4.0.md) list evidence and remaining launch limits. [Deployment and rollback](deploy/README.md) preserve current data; local snapshots are not proof of off-host recovery.
 
 ## Current display examples
 

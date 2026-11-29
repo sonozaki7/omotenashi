@@ -1,0 +1,15 @@
+{
+  "verifiedAt": "2026-11-29T17:18:23.802919+00:00",
+  "endpoint": "https://omotenashi-api.qolso.com/api/voice?purpose=ptt",
+  "provider": "self-hosted whisper.cpp",
+  "syntheticVoiceFixture": true,
+  "humanMicrophoneTest": false,
+  "physicalG2Test": false,
+  "fixture": "../fixtures/synthetic-training.wav",
+  "fixtureSha256": "2d5b5b4f111504ee74840442a898bd672a926a01ed20804db7bdb6a777d65dc8",
+  "sourceText": "Train new staff to say hello to arriving guests. Review the menu before service. Ask the kitchen about every allergy question. Repeat the order before sending it.",
+  "transcript": "Train new staff to say hello to arriving guests. Review the menu before service. Ask the kitchen about every allergy question. Repeat the order before sending it.",
+  "exactFixtureTranscript": true,
+  "httpStatus": 200,
+  "customerOrGuestDataUsed": false
+}

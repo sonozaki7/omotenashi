@@ -45,21 +45,33 @@ function run(model: string, file: string, threads: number): Promise<string> {
   });
 }
 
-export function createWhisper(env: Env): Transcriber {
+export function oneVoiceJob(work: (audio: Buffer) => Promise<string>): Transcriber {
+  // One bounded CPU job per service: rotated caller IDs cannot spawn unlimited processes.
+  let active = false;
   return {
     async transcribe(audio: Buffer): Promise<string> {
       if (audio.length < 3_200) return ""; // under 0.1 s: nothing said
-      const wav = isWav(audio) ? audio : pcmToWav(audio);
-      const model = await resolveWhisperModel(env);
-      const dir = path.join(env.dataDir, "tmp");
-      fs.mkdirSync(dir, { recursive: true });
-      const file = path.join(dir, `voice-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.wav`);
+      if (active) throw Object.assign(new Error("Voice transcription is busy. Please try again shortly."), { status: 429 });
+      active = true;
+      try { return await work(audio); }
+      finally { active = false; }
+    },
+  };
+}
+
+export function createWhisper(env: Env): Transcriber {
+  return oneVoiceJob(async audio => {
+      let file: string | undefined;
       try {
+        const wav = isWav(audio) ? audio : pcmToWav(audio);
+        const model = await resolveWhisperModel(env);
+        const dir = path.join(env.dataDir, "tmp");
+        fs.mkdirSync(dir, { recursive: true });
+        file = path.join(dir, `voice-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.wav`);
         fs.writeFileSync(file, wav);
         return await run(model, file, env.whisperThreads);
       } finally {
-        fs.rmSync(file, { force: true });
+        if (file) fs.rmSync(file, { force: true });
       }
-    },
-  };
+  });
 }

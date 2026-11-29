@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "provider": "codex",
+  "title": "Harbor Cafe Staff Training",
+  "sourceText": "Harbor Cafe — fictional training menu\nWelcome guests with: \"Welcome to Harbor Cafe. How can I help you today?\"\nHouse tea: a warm black tea served in a ceramic cup. Price: 400 yen.\nGarden toast: toasted bread with tomato and basil. Price: 700 yen.\nIf a guest asks about ingredients or allergies, ask the shift lead to check the current ingredient sheet. Do not guess.\nRepeat the order and price before sending it to the kitchen.\nAt handover, tell the next team which tables are waiting and which orders need a check.\n",
+  "lessons": [
+    {
+      "title": "Guest Greeting",
+      "excerpt": "Welcome guests with: \"Welcome to Harbor Cafe. How can I help you today?\""
+    },
+    {
+      "title": "Menu Overview",
+      "excerpt": "House tea: a warm black tea served in a ceramic cup. Price: 400 yen.\nGarden toast: toasted bread with tomato and basil. Price: 700 yen."
+    },
+    {
+      "title": "Ingredient Questions",
+      "excerpt": "If a guest asks about ingredients or allergies, ask the shift lead to check the current ingredient sheet. Do not guess."
+    },
+    {
+      "title": "Order Confirmation",
+      "excerpt": "Repeat the order and price before sending it to the kitchen."
+    },
+    {
+      "title": "Team Handover",
+      "excerpt": "At handover, tell the next team which tables are waiting and which orders need a check."
+    }
+  ]
+}

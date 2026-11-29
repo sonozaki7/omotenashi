@@ -1,18 +1,21 @@
 import { createApp } from "./app.js";
+import { join } from "node:path";
 import { loadReservations } from "./connectors/calendar.js";
 import { ClaudeHandover } from "./connectors/claude.js";
 import { loadNotionMenu } from "./connectors/notion.js";
 import { Telegram } from "./connectors/telegram.js";
 import { readEnv } from "./env.js";
 import { Rooms } from "./rooms.js";
+import { createProductRuntime } from "./product/runtime.js";
 import { createWhisper } from "./voice/whisper.js";
 
 const env = readEnv();
 // "notes" is where note effects are posted, not a team chat the glasses message.
-const rooms = new Rooms(Date.now, [...env.telegramChannels.keys()].filter((id) => id !== "notes"), env.roomScenario);
+const rooms = new Rooms(Date.now, [...env.telegramChannels.keys()].filter((id) => id !== "notes"), env.roomScenario, join(env.dataDir, "rooms.sqlite"));
 const telegram = new Telegram(env.telegramToken, env.telegramChannels);
 const claude = new ClaudeHandover(env.anthropicKey);
 const room = env.room;
+const product = createProductRuntime(env.dataDir, "omotenashi", "0.4.0");
 
 const server = createApp({
   rooms,
@@ -23,7 +26,8 @@ const server = createApp({
   ...(env.telegramSecret ? { telegramSecret: env.telegramSecret } : {}),
   telegramPoll: env.telegramPoll,
   trustProxy: env.trustProxy,
-  version: "0.3.0",
+  product,
+  version: "0.4.0",
 });
 
 async function syncConnectors() {
@@ -60,6 +64,10 @@ server.listen(env.port, env.host, () => {
   setInterval(() => void syncConnectors(), 5 * 60_000).unref();
 });
 
-const shutdown = () => server.close();
+const shutdown = () => {
+  server.close();
+  rooms.close();
+  product.close();
+};
 process.once("SIGTERM", shutdown);
 process.once("SIGINT", shutdown);

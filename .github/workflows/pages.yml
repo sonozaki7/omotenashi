@@ -50,9 +50,24 @@ jobs:
         run: |
           npm ci --prefix apps/web
           npm ci --prefix apps/glasses
+          npm ci --prefix apps/server
+
+      - name: Check customer and server behavior before publishing
+        run: |
+          npm --prefix apps/glasses test
+          npm --prefix apps/server test
+          npm --prefix apps/server run typecheck
+          node --test deploy/snapshot-data.test.mjs
+          node --test tools/curriculum-connector/curriculum.test.mjs
 
       - name: Build site
         run: npm run build --prefix apps/web
+
+      - name: Check the actual account journey
+        working-directory: apps/glasses
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:customer
 
       - name: Check deployed files
         run: |

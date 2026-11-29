@@ -1,0 +1,7 @@
+Harbor Cafe — fictional training menu
+Welcome guests with: "Welcome to Harbor Cafe. How can I help you today?"
+House tea: a warm black tea served in a ceramic cup. Price: 400 yen.
+Garden toast: toasted bread with tomato and basil. Price: 700 yen.
+If a guest asks about ingredients or allergies, ask the shift lead to check the current ingredient sheet. Do not guess.
+Repeat the order and price before sending it to the kitchen.
+At handover, tell the next team which tables are waiting and which orders need a check.

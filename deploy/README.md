@@ -5,7 +5,7 @@ Same shape as Pinpoint Cloud, on its own port, folder, container and certificate
 
 | Where | What |
 |---|---|
-| `$OMOTENASHI_DEPLOY_HOST:/srv/apps/omotenashi-cloud` | synced copy (apps/server, shared, deploy) |
+| `$OMOTENASHI_DEPLOY_HOST:/srv/apps/omotenashi-cloud/releases/<release>` | complete immutable staged source; `current` points to the healthy active release |
 | `/srv/apps/omotenashi-cloud/secrets.env` | optional connector secrets, mode 600, never synced |
 | `/etc/nginx/sites-available/omotenashi-api.qolso.com` | from `deploy/nginx-omotenashi-api.conf` |
 | Docker | project `omotenashi-cloud`, container on `127.0.0.1:4393`, volume `omotenashi-cloud_omotenashi-data` |
@@ -68,7 +68,7 @@ console.log("Webhook registered");
 JS
 ```
 
-Try a message to the manager, a reply in the group, and the **Seen** and **On it** buttons. `sent` means Telegram accepted the post, not that someone read it. Without a token or channel mapping, sends log what they would post and do not claim delivery. Private practice rooms never post. Floors and message history live in memory and reset on restart. A team code is shared access, not individual sign-in; do not use a public demo code for real guest details.
+Try a message to the manager, a reply in the group, and the **Seen** and **On it** buttons. `sent` means Telegram accepted the post, not that someone read it. Without a token or channel mapping, sends log what they would post and do not claim delivery. Private practice rooms never post. Deployments preserve the `/data` volume. SQLite-backed room history survives restart after the durable-room version is deployed; older in-memory state cannot be recovered. A team code is shared access, not individual sign-in; do not use a public demo code for real guest details.
 
 ### Shift handover and voice
 
@@ -76,13 +76,98 @@ Send `POST /api/handover?mode=counter` (or `mode=floor`) with JSON `{}` and the 
 
 `POST /api/voice` takes raw 16 kHz, signed 16-bit little-endian PCM audio and returns only `{ text }`. Claude is never used for voice. Open room-mic audio (`purpose=room`) returns an empty string for speech the shared router ignores. Press-to-talk (`purpose=ptt`) returns the transcript for the glasses to route.
 
-## Roll back
+## Local pre-deploy safety copy (not a full backup)
+
+`deploy.sh` uploads each release into its own directory without removing the
+running source. It takes a protected **host-local** safety copy before building,
+preserves the old Docker image under a unique rollback tag, builds a separate
+release image, and recreates only `omotenashi-cloud`. A deployment lock prevents
+overlapping deployment/rollback operations. The existing `/data` named volume,
+`secrets.env`, Telegram bot/groups, DNS and certificate are unchanged.
+
+Each `/srv/apps/omotenashi-cloud/backups/<release>` contains:
+
+- standalone SQLite snapshots made with Node's online SQLite backup, including
+  committed write-ahead-log (WAL) changes, then checked for database integrity
+  and broken foreign keys; the old in-memory-only release has an empty volume;
+- copies of other normal `/data` files, the prior source archive and Compose
+  settings, protected runtime secrets when present, and the prior image ID/tag;
+- a receipt marked `LOCAL_PREDEPLOY_ONLY` and SHA-256 checksums verified before
+  image rollback; files are private, and backup folders
+  must not be published, committed or included in a support attachment.
+
+SQLite snapshots are consistent **per database**, not one atomic transaction
+across databases. Ordinary files must not change while their copy is taken.
+The safety copy is on the same VPS and does not survive loss of that VPS. Old
+in-memory chat state from before durable storage cannot be recovered by this copy.
+A retained Docker tag is not an exported, off-host image archive. No automatic
+pruning is installed: do not delete a rollback image or snapshot until a newer
+verified recovery point exists.
+
+Run the fictional-data isolated restore check locally with:
 
 ```bash
-ssh $OMOTENASHI_DEPLOY_HOST 'docker compose -p omotenashi-cloud -f /srv/apps/omotenashi-cloud/deploy/compose.yml down -v && sudo rm -rf /srv/apps/omotenashi-cloud'
-ssh $OMOTENASHI_DEPLOY_HOST 'sudo rm -f /etc/nginx/sites-enabled/omotenashi-api.qolso.com /etc/nginx/sites-available/omotenashi-api.qolso.com && sudo nginx -t && sudo systemctl reload nginx'
-ssh $OMOTENASHI_DEPLOY_HOST 'sudo certbot delete --cert-name omotenashi-api.qolso.com'
-# then delete the Cloudflare record omotenashi-api
+node --test deploy/snapshot-data.test.mjs
 ```
 
-Nothing else on the server is touched: other sites, certificates and containers belong to other products.
+This test checks committed WAL rows, independent restored reads, ordinary files,
+empty volumes, overwrite refusal, broken foreign keys and unsafe file entries.
+It is **not** proof of a production or NAS restore.
+
+## Roll back the application image without deleting data
+
+Review database compatibility first: an older image may not understand a newer
+schema. Choose the snapshot ID printed by the deployment, then:
+
+```bash
+OMOTENASHI_DEPLOY_HOST=new-prod ./deploy/rollback.sh <snapshot-release-id>
+```
+
+This uses the preserved Compose settings and exact previous image, starts only
+this project with builds disabled, and waits for local health. It keeps **current
+customer data and current runtime secrets**. It never runs `down -v`, removes the
+service folder, deletes DNS, or removes a certificate. Check the public endpoint
+and the actual affected customer workflow afterward; health alone is not enough.
+
+A database restore is a separate, explicitly approved recovery action because it
+can discard newer writes. Never copy a snapshot over a live SQLite database.
+Restore first into an empty isolated directory with no production connectors or
+outbound access, verify integrity and expected fictional/customer records there,
+then plan the owning service's controlled cutover. Standalone snapshots must not
+be combined with old `-wal`, `-shm` or `-journal` sidecars. The runtime user is
+`10001:10001`; restore ownership before a controlled restart. Restoring secrets
+is also separate: do not replace newer credentials with the archived copy.
+
+## NAS recovery enrollment remains unfinished
+
+Read-only inspection on 2026-11-30 found the existing private NAS receiver
+reachable from `new-prod` and restic available, but **no Omotenashi-specific
+capture credentials or timer**. The recovery estate currently lists seven other
+projects; neither Omotenashi nor Pinpoint is enrolled. Do not reuse any of those
+projects' credentials, destinations, private restore keys or retention access.
+
+The existing recovery control plane's `docs/project-onboarding.md` is the
+supported path. Its working copy already contains unrelated edits and is not
+modified by this application change. Enrollment still requires:
+
+1. Add a reviewed `omotenashi-cloud` manifest with a project quota that fits the
+   existing NAS limit and reserve, a complete data/release/config inventory,
+   source role `new-prod`, isolated restore/verify hooks, connector freeze rules,
+   and freshness/restore objectives.
+2. Provision a new isolated NAS repository with distinct capture, maintenance
+   and restore identities; give the source append-only capture access only.
+   Encrypt before transfer and retain restore authority only on trusted owner/NAS
+   paths. Preserve the owner recovery kit through the existing private workflow.
+3. Enroll only this project's credential bundle with the existing source-agent
+   enrollment script. Do not restage other projects' credentials or expand quota,
+   infrastructure or spending silently.
+4. Capture and read back a complete encrypted generation (including the exact
+   runnable image), restore it on NAS without source-VPS/registry dependence,
+   disable Telegram, Notion, payments and other outbound effects, and verify
+   representative application journeys before enabling freshness monitoring and
+   a bounded scheduled capture.
+
+Until those steps pass, report **local safety copy available; off-host Omotenashi
+backup and source-loss recovery unproven**. The NAS-only estate itself is not a
+second independent disaster copy: simultaneous source and NAS loss remains
+unrecoverable under the accepted policy.
