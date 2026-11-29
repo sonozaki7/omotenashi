@@ -84,6 +84,17 @@ try {
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
+  const liveVideo = page.locator('video[aria-label="Real Telegram acknowledgement and reply"]');
+  await liveVideo.evaluate(video => { video.preload = "metadata"; video.load(); });
+  await page.waitForFunction(() => document.querySelector('video[aria-label="Real Telegram acknowledgement and reply"]')?.readyState >= 1);
+  const liveMetadata = await liveVideo.evaluate(video => ({ duration: video.duration, width: video.videoWidth, height: video.videoHeight }));
+  assert.ok(liveMetadata.duration >= 40 && liveMetadata.duration < 50, "separate live evidence recording decodes");
+  assert.equal(liveMetadata.width, 1800);
+  assert.equal(liveMetadata.height, 1080);
+  await page.locator("#integrations").screenshot({ path: join(out, "connected-evidence-390.png") });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.locator("#integrations").screenshot({ path: join(out, "connected-evidence-1280.png") });
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.install();
   await page.goto(url);
   await page.keyboard.press("Tab");

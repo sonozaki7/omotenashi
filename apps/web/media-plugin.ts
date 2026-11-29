@@ -6,7 +6,7 @@ const demo = "omotenashi-demo.mp4";
 const poster = "omotenashi-demo-poster.jpg";
 const captions = "media/omotenashi-demo.vtt";
 const srt = "omotenashi-demo.srt";
-const videoFiles = new Set([demo, poster, "omotenashi-teaser.mp4", "omotenashi-demo.vtt"]);
+const videoFiles = new Set([demo, poster, "omotenashi-teaser.mp4", "omotenashi-demo.vtt", "omotenashi-live-telegram.mp4", "omotenashi-live-telegram-poster.jpg", "omotenashi-live-telegram.vtt"]);
 
 const escapeHtml = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 

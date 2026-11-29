@@ -1,51 +1,50 @@
-# Owner-connected Harbor Table demo
+# Connected Harbor Table demo: verified live
 
-Status checked **2026-11-30 (JST)**. This is separate from the public Practice simulator and 2:32 scripted film. All restaurant and guest data are fictional. The owner remains responsible for the final submission.
+Checked **2026-11-30 (JST)**. The HTTPS service and real Notion/Telegram connections work. All restaurant and guest data remain fictional. The owner will perform the final submission.
 
-## Real resources created
+## Try the right experience
 
-- Personal Notion account: `sou.nozaki@gmail.com`, workspace **So**. Created **Omotenashi — Harbor Table Demo** and its **Harbor Table — Demo Menu** database, with 17 dishes. Existing Pinpoint pages were left unchanged.
-- Dedicated Notion connection: **Omotenashi Harbor Table Demo**. Read-only content access limited to the demo parent and its children; no user information, comments or agent capabilities. Menu descriptions, pairings and training tips are imported; the broader Coach guide is still bundled.
-- Dedicated Telegram bot: **@omotenashi_harbor_demo_bot**.
-- Dedicated groups: **Harbor Table Demo - Kitchen**, **Harbor Table Demo - Floor lead**, **Harbor Table Demo - Bar**. Owner and demo bot only; no existing business chats or other products' bots reused. Default bot privacy stays enabled.
+- **Public Practice:** [website](https://omotenashi.qolso.com). No account, private code or cloud is needed. Its menu, messages and receipts are simulated.
+- **Owner-connected app:** [public app](https://omotenashi.qolso.com/app/). Expand **Connect your restaurant** and use the private team code. Never put the code in a URL, chat, screenshot or release. Anonymous visitors do not get an open bot.
+- **Separate live recording:** [actual Telegram acknowledgement and reply](https://omotenashi.qolso.com/media/omotenashi-live-telegram.mp4). The message was delivered before recording begins; the clip shows the real acknowledgement and reply returning to the app. Cropped for privacy, idle time shortened, typed input. No microphone or physical-glasses claim.
+- **Main 2:32 film:** still a fixed-clock, scripted Practice story, not live integration evidence. It has not been relabelled as live.
 
-## Verified, and what that proves
+## Actual resources
 
-- Actual Notion API readback: 17 records; every dietary label and training tip initially matched the seeded fixture. The isolated service logged a successful 17-dish import. A subsequent coffee-tip edit made through the signed-in Notion UI reached the service automatically on its next sync. This distinguishes live data from the bundled fallback.
-- Actual app action posted a dairy-question message to the Kitchen group. The owner’s Telegram session, acting as the kitchen, replied that garnish and shared preparation still needed checking. The service received that actual reply under the sender's name, **so**, not a fabricated Ken reply.
-- Clicking **Seen** on that bot message changed its service status to `seen`. It did not mark the question complete or provide dietary clearance.
-- Bar and Floor lead were also checked with separate actual messages, Seen clicks and owner replies read back through the service. No message was sent to any existing business group.
-- Container health and the shared Harbor Table floor work through server loopback. The service reports Telegram configured. There are no timed fake replies or acknowledgement changes in a shared room.
+- Personal Notion workspace **So**: **Omotenashi — Harbor Table Demo**, with a **Harbor Table — Demo Menu** database containing 17 dishes. Existing Pinpoint pages were unchanged.
+- **Omotenashi Harbor Table Demo** Notion connection: read-only access to the demo parent and children, no user information, comments or agent capabilities. Menu descriptions, pairings and tips import; the larger Coach guide stays bundled.
+- Dedicated bot **@omotenashi_harbor_demo_bot**, with **Harbor Table Demo - Kitchen**, **Harbor Table Demo - Floor lead** and **Harbor Table Demo - Bar** groups. Owner and bot only; no existing business groups or other products' bots were reused. Bot privacy remains on.
 
-These are internal connector checks, **not** proof of a working public app connection, physical G2/R1 use, a live microphone, actual restaurant staff use or customer demand.
+## Verified business workflow
 
-Local checks passed: 49 glasses/shared tests, 25 server tests, server type checking, website/device builds, 14 responsive website layouts and practice journeys, and 18 device connection-state/width combinations. The 0.3.0 package builds locally; no new GitHub release is claimed while public connectivity remains blocked.
+1. The public `/app/` joined the private room, showed **Harbor Table** and **Telegram configured**. The code was transferred privately, not put in the URL or tool output.
+2. A kitchen request typed into that app reached the actual Telegram Kitchen group. Clicking the real **Seen** button returned a `seen` status to the public app's display.
+3. The owner replied through Telegram as **so**, acting as kitchen: garnish and shared preparation still need checking. The actual reply appeared in full on the app display. The outgoing request remained unresolved; acknowledgement did not provide dietary clearance or completion.
+4. Bar and Floor lead also passed actual public-app send → Telegram Seen/reply → public-app readback checks. Notes are not broadcast to a notes group.
+5. Actual Notion API readback verified all 17 seeded records, dietary labels and tips. A coffee-tip edit made through the personal Notion UI then reached the service automatically on its scheduled sync. This distinguishes real imported data from the bundled fallback.
 
-## Public access blocker
+## Public route and isolation
 
-`https://omotenashi-api.qolso.com/api/health` still returns **404**. DNS points at the intended host, but the dedicated nginx HTTPS site and certificate are absent. The normal deployment fails its public health requirement despite a healthy internal container. The preparation environment blocked the HTTPS bootstrap; no alternate tunnel or domain was introduced.
+The documented HTTPS setup succeeded without a tunnel or alternate domain. The dedicated nginx site passed `nginx -t` before reload. The certificate expires **2027-02-27**, with the existing certificate renewal timer active. DNS was not changed in this repair.
 
-After HTTPS is enabled, require all of the following before calling the connected demo publicly ready:
+- Public `/api/health`: **HTTP 200**, version **0.3.0**, Telegram live.
+- Public floor requests succeeded for the website origin and `Origin: null` (Even WebView compatibility); real WebView/hardware use is still unverified.
+- API credentials and team code stay in the protected runtime environment, mode 600. Current container logs do not contain those private values.
+- Pinpoint's container was not restarted; its start time stayed `2026-11-27T14:04:27.820780093Z`.
 
-1. Public health succeeds, and the real app can load Harbor Table with its private team code.
-2. Cross-origin requests work for both the website and the Even WebView (`Origin: null`).
-3. A new message entered through the public app appears in the correct Telegram group; a real Seen click and reply return to the display. Test Bar and Floor lead too.
-4. A menu edit in Notion is visible after the next successful sync (normally within five minutes). Do not mistake a bundled fallback for fresh Notion data.
-5. Keep the team code and API credentials out of URLs, screenshots, films, logs, Git and release assets.
+Local checks: 49 app/shared tests, 25 server tests, type checks and website/device builds; 14 responsive website layouts/journeys and 18 device-page state/width combinations. These software checks do not establish physical G2/R1 usability or customer demand.
 
-## Owner demonstration steps
+## Owner demonstration
 
-1. Open `/app/`, choose **Waiter floor**, and expand **Connect your restaurant**.
-2. Use `https://omotenashi-api.qolso.com` and the private room code stored in the protected service environment. Never send that code in chat or publish it. **Telegram configured** describes configuration, not message delivery. **Offline: Practice** means the cloud connection failed.
-3. Preview `tell the kitchen table 4 seat 2 asks about dairy in tomato soup`. The preview can be cancelled before it sends.
-4. In the dedicated Kitchen group, reply to the bot's post (privacy is on) and use **Seen**. Do not answer the dietary question until actual kitchen checks have been performed; in this fictional demo the owner plays the team role.
-5. Use the Floor lead group for handover and the Bar group for drink requests. Guest notes stay in the floor; they are not broadcast to a notes group.
+1. Open the connected app in the prepared personal browser session, or enter the private code through its masked connection form. **Telegram configured** describes configuration, not proof that an individual message was delivered.
+2. Preview `tell the kitchen table 4 seat 2 asks about dairy in tomato soup`. It can be cancelled before sending.
+3. Reply to the bot's post in the dedicated Kitchen group (privacy is enabled) and use **Seen**. The app shows the actual sender and reply. Acknowledgement is not resolution.
+4. Use the Floor lead group for handover and Bar for drink requests. No real POS order is created.
 
-## Important remaining limits
+## Remaining limits, not fixed by a working demo
 
-- The published Practice and existing film remain simulated; creating real resources does not turn those recordings into live evidence.
-- TableCheck and POS access are not implemented or authorized. No actual booking data or restaurant records were imported. Calendar remains fixture-tested only.
-- Supported dietary tags are peanut, treenut, shellfish, fish, dairy, egg, gluten, soy, sesame and alcohol. A blank list is not proof of absence or dietary safety. Unsupported/combined labels reject an import; this is not a complete production allergen system.
-- Menu sync runs on startup and every five minutes. Failed sync keeps the prior in-memory menu; freshness monitoring is not production-grade.
-- Room codes provide shared access, not individual user accounts. Floors, notes, messages and acknowledgement history are in memory and reset when the service restarts. No production retention/recovery or billing is claimed.
-- No physical G2/R1, actual microphone or real-shift usability verification has been performed.
+- No physical G2/R1, real microphone, restaurant staff trial, service-time savings or customer-demand validation.
+- No live TableCheck or POS integration; all booking and guest data are fictional. Calendar is fixture-tested only.
+- Supported dietary categories are peanut, treenut, shellfish, fish, dairy, egg, gluten, soy, sesame and alcohol. Unsupported/combined labels reject an import. A blank list is not dietary clearance or proof of absence.
+- Menu sync runs at startup and every five minutes. Failed sync retains the prior in-memory menu; production freshness monitoring is not claimed.
+- Room codes are shared access, not individual accounts. Floors, notes, messages and acknowledgement history are in memory and reset on restart. No production retention/recovery, self-service onboarding or billing is claimed for this release.
