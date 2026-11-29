@@ -59,7 +59,7 @@ try {
         }));
         const { clientWidth, scrollWidth } = document.documentElement;
         if (scrollWidth > clientWidth) failures.push(`Page overflows: ${scrollWidth} > ${clientWidth}`);
-        for (const panel of document.querySelectorAll(".hero-copy, .sim, .card, .judge, .display-panel, .qr-card, .gallery, .legend, .video")) {
+        for (const panel of document.querySelectorAll(".hero-copy, .sim, .orientation, .table-map, .card, .judge, .display-panel, .qr-card, .gallery, .legend, .video")) {
           const { left, right } = panel.getBoundingClientRect();
           for (const child of panel.querySelectorAll("button, input, a, img, h2, h3, li, p, figcaption")) {
             if (!child.getClientRects().length) continue;
@@ -90,54 +90,70 @@ try {
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Skip to content");
   const hud = page.locator("#hud-canvas");
   const lens = page.locator("#lens");
-  const start = await hud.getAttribute("aria-label");
-  await page.getByRole("button", { name: "Tap to select", exact: true }).click();
-  await page.waitForFunction((before) => document.querySelector("#hud-canvas")?.getAttribute("aria-label") !== before, start);
-  // The counter may open on an allergy interrupt. The next tap opens the course.
-  if (!/Prep:/.test(await hud.getAttribute("aria-label"))) await lens.press("Enter");
-  assert.match(await hud.getAttribute("aria-label"), /Prep:/);
-  assert.doesNotMatch(await hud.getAttribute("aria-label"), /Coach:/);
-  assert.equal(await page.locator("#coach").getAttribute("aria-pressed"), "false");
-  await page.locator("#coach").click();
   assert.equal(await page.locator("#coach").getAttribute("aria-pressed"), "true");
-  assert.match(await hud.getAttribute("aria-label"), /Coach:/);
+  assert.equal(await page.locator(".table-map li").count(), 8);
+  await page.locator('[data-guide="guest"]').click();
+  assert.match(await hud.getAttribute("aria-label"), /Dana/i);
+  assert.match(await page.locator("#selection").textContent(), /table 4, seat 2/i);
+  await page.locator("#variation").selectOption("regular");
+  await page.locator('[data-guide="guest"]').click();
+  assert.match(await hud.getAttribute("aria-label"), /Emi/i);
+  await page.locator("#variation").selectOption("walk-in");
+  await page.locator('[data-guide="guest"]').click();
+  assert.match(await page.locator("#selection").textContent(), /table 3, seat 1/i);
+  assert.doesNotMatch(await hud.getAttribute("aria-label"), /Dana|Emi/i);
+  await page.locator("#variation").selectOption("first-shift");
+  await page.locator('[data-guide="dish"]').click();
+  assert.match(await hud.getAttribute("aria-label"), /menu/i);
+  // Navigate the actual ring: Salmon is the thirteenth item in the sample menu.
+  const ring = (name) => page.getByRole("button", { name, exact: true }).click();
+  for (let i = 0; i < 12; i++) await ring("Swipe down");
+  await ring("Tap to select");
+  assert.match(await hud.getAttribute("aria-label"), /Grilled salmon plate/i);
+  await ring("Tap to select"); // Dish actions
+  assert.match(await hud.getAttribute("aria-label"), /Add to order/i);
+  await ring("Tap to select");
+  assert.match(await hud.getAttribute("aria-label"), /Pick a seat.*Seat 1/i);
+  await ring("Tap to select");
+  assert.match(await hud.getAttribute("aria-label"), /Salmon added to draft/i);
+  await page.getByRole("button", { name: /Back/ }).click();
+  assert.match(await hud.getAttribute("aria-label"), /S1 Salmon - draft/i);
+  assert.doesNotMatch(await hud.getAttribute("aria-label"), /S1 Salmon - firing/i);
+  // Return to the first table action, then explicitly send the reviewed draft.
+  for (let i = 0; i < 5; i++) await ring("Swipe up");
+  assert.match(await hud.getAttribute("aria-label"), /Send reviewed order \(1\)/i);
+  await ring("Tap to select");
+  assert.match(await hud.getAttribute("aria-label"), /S1 Salmon - firing/i);
+  assert.doesNotMatch(await hud.getAttribute("aria-label"), /S1 Salmon - draft/i);
+  assert.match(await page.locator("#teams").textContent(), /demo does not send to a point-of-sale system/i);
+  assert.match(await page.locator("#ear").textContent(), /Nothing is sent to Telegram/i);
+  await page.locator('[data-guide="dish"]').click();
   await lens.press("Escape");
-
+  await page.getByRole("button", { name: "Swipe down" }).click();
+  await page.getByRole("button", { name: "Swipe up" }).click();
+  await page.getByRole("button", { name: "Tap to select" }).click();
   const status = page.locator("#ear");
   const pick = async (index) => page.locator("#example").selectOption({ index });
-  assert.equal(await page.locator("#cancel-message").isVisible(), false);
-  assert.equal(await page.locator("#undo-message").isVisible(), false);
   await pick(1);
   assert.match(await status.textContent(), /preview/i);
   await page.locator("#cancel-message").click();
   assert.match(await status.textContent(), /cancelled/i);
   assert.equal(await page.evaluate(() => document.activeElement?.id), "say-input");
-
-  await pick(2);
-  assert.match(await status.textContent(), /preview/i);
-  await page.clock.runFor(3500);
-  assert.doesNotMatch(await status.textContent(), /preview on/i);
-  await page.locator("#undo-message").click();
-  assert.match(await status.textContent(), /undone/i);
-
-  await pick(3);
-  assert.match(await status.textContent(), /preview/i);
-  await lens.press("Escape");
-  await page.getByRole("button", { name: "Diner", exact: true }).click();
-  assert.equal(await page.getByRole("button", { name: "Diner", exact: true }).getAttribute("aria-pressed"), "true");
-  assert.equal(await page.locator("#coach").getAttribute("aria-pressed"), "true");
   await pick(1);
-  assert.match(await status.textContent(), /preview/i);
-  await page.locator("#cancel-message").click();
-  const say = page.locator("#say-input");
-  await say.fill("Please drop the check.");
-  await say.press("Enter");
-  assert.match(await status.textContent(), /ignored/i);
-  assert.doesNotMatch(await status.textContent(), /drop the check/i);
+  await page.clock.runFor(3500);
+  await page.locator('[data-guide="notes"]').click();
+  assert.match(await hud.getAttribute("aria-label"), /dressing/i);
+  await page.locator("#undo-message").click();
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "say-input");
+  await pick(2);
+  await page.clock.runFor(3500);
+  await page.locator('[data-guide="messages"]').click();
+  await page.clock.runFor(8500);
+  await page.locator('[data-guide="messages"]').click();
+  assert.match(await hud.getAttribute("aria-label"), /Checking ingredients/i);
   await page.locator("#mic").click();
   assert.match(await status.textContent(), /couldn’t use the mic/i);
-  assert.equal(await page.locator("#mic").getAttribute("aria-pressed"), "false");
-  await page.getByRole("button", { name: "Restart", exact: true }).click();
+  await page.locator("#restart").click();
   assert.match(await status.textContent(), /fictional/i);
 
   const social = await page.evaluate(async () => {

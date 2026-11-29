@@ -2,13 +2,14 @@
 // same screen builder, same painter) on a fictional practice service.
 
 import "./site.css";
+import { DEMO } from "../../../shared/demo";
 import { wireBrowserSpeech } from "./browser-speech";
 import { ALLERGEN_NAME, ALLERGENS, TAG_NAME, type GuestTag, type Mode, type TableState } from "../../../shared/contract";
 import { ALERT_ICON, ALLERGEN_ICON, STATE_ICON, STATE_NAME, TAG_ICON, iconSvg, isIconId, type IconId } from "../../../shared/icons";
 import { routeUtterance } from "../../../shared/intents";
 import type { Input } from "../../glasses/src/events";
 import { hudFor } from "../../glasses/src/hud";
-import { ambient, floorChanged, handle, initialUi, maybeInterrupt, tickUi, voiceContext, type Command, type State } from "../../glasses/src/model";
+import { ambient, entries, floorChanged, handle, initialUi, maybeInterrupt, tickUi, voiceContext, type Command, type State } from "../../glasses/src/model";
 import { paintHud } from "../../glasses/src/paint";
 import { SampleSource } from "../../glasses/src/source";
 
@@ -49,13 +50,46 @@ const readout = document.querySelector<HTMLElement>("#hud-readout")!;
 
 const PHRASES: Record<Mode, string[]> = {
   counter: ["note seat 3 prefers less rice", "tell the back two more uni for seat 5", "message the manager walk-in for two at 8:30?", "cancel", "undo"],
-  floor: ["note table 4 seat 3 prefers less rice", "tell the back table 4 is ready", "message the manager walk-in for two at 8:30?", "cancel", "undo"],
+  floor: ["note table 4 seat 2 prefers dressing on the side", "tell the kitchen table 4 seat 2 asks about dairy in tomato soup", "message the manager can you help at table 4?", "cancel", "undo"],
 };
 
-let source = new SampleSource("counter");
-let state: State = maybeInterrupt({ floor: source.floor(), ui: initialUi("counter", "sample", true, true, false) });
+type Variation = typeof DEMO.variations[number]["id"];
+let variation: Variation = "first-shift";
+const variationSelect = document.querySelector<HTMLSelectElement>("#variation")!;
+variationSelect.replaceChildren(...DEMO.variations.map((v) => new Option(v.title, v.id)));
+let source = new SampleSource("floor", Date.now, variation);
+let state: State = maybeInterrupt({ floor: source.floor(), ui: initialUi("floor", "sample", true, true, true) });
+
+// Start at the scenario's table using the same navigation as the ring, without opening it.
+function focusScenarioCursor() {
+  if (state.ui.screen !== "now") return;
+  const focus = variation === "regular" ? "2" : variation === "walk-in" ? "3" : DEMO.focusTable;
+  const index = entries(state).findIndex((entry) => entry.label === `Table ${focus}` || entry.label.startsWith(`Table ${focus} `));
+  for (let i = 0; index >= 0 && i < 100 && state.ui.cursor !== index; i++) {
+    state = handle(state, { kind: state.ui.cursor < index ? "down" : "up" }, Date.now()).state;
+  }
+}
+focusScenarioCursor();
 
 function render(announce = false) {
+  const scenario = DEMO.variations.find((v) => v.id === variation)!;
+  document.querySelector("#scenario-detail")!.textContent = scenario.detail;
+  const map = document.querySelector(".table-map")!;
+  map.replaceChildren(...state.floor.tables.map((table) => {
+    const li = document.createElement("li");
+    const title = document.createElement("strong");
+    title.textContent = `Table ${table.label}`;
+    const party = document.createElement("span");
+    party.textContent = table.party || (table.seats.length ? "Guests" : "No party");
+    const status = document.createElement("small");
+    const count = table.seats.length;
+    status.textContent = `${STATE_NAME[table.state]} · ${count} ${count === 1 ? "guest" : "guests"}`;
+    li.append(title, party, status);
+    if (state.ui.table === table.id) { li.className = "selected"; li.setAttribute("aria-current", "true"); }
+    return li;
+  }));
+  const highlighted = state.ui.screen === "now" ? entries(state)[state.ui.cursor]?.label.match(/^Table (\S+)/)?.[1] : undefined;
+  document.querySelector("#selection")!.textContent = state.ui.table ? `Display selection: table ${state.ui.table}${state.ui.seat ? `, seat ${state.ui.seat}` : ""}.` : highlighted ? `Display highlighting table ${highlighted}. Tap to open.` : "No table selected on the display.";
   coach.setAttribute("aria-pressed", String(state.ui.coach));
   document.querySelector<HTMLButtonElement>("#cancel-message")!.hidden = !state.ui.pending;
   document.querySelector<HTMLButtonElement>("#undo-message")!.hidden = !state.ui.undo;
@@ -103,9 +137,10 @@ async function run(commands: Command[]) {
 
 async function switchMode(mode: Mode) {
   source.stop();
-  source = new SampleSource(mode);
+  source = mode === "floor" ? new SampleSource(mode, Date.now, variation) : new SampleSource(mode);
   source.start(onFloor);
   state = maybeInterrupt({ floor: source.floor(), ui: initialUi(mode, "sample", state.ui.icons, state.ui.handsFree, state.ui.coach) });
+  if (mode === "floor") focusScenarioCursor();
   ear.textContent = "Fictional service. Nothing is sent to Telegram.";
   renderChips();
   render(true);
@@ -178,6 +213,31 @@ document.querySelector("#lens")!.addEventListener("keydown", (event) => {
   event.preventDefault();
   step(input);
 });
+
+
+variationSelect.addEventListener("change", () => {
+  variation = variationSelect.value as Variation;
+  void switchMode("floor");
+});
+// Guided links use the same ring inputs and model navigation as the display.
+document.querySelectorAll<HTMLButtonElement>("[data-guide]").forEach((button) => button.addEventListener("click", () => {
+  for (let i = 0; i < 20 && state.ui.screen !== "now"; i++) step({ kind: "double" });
+  if (state.ui.screen !== "now") return;
+  const focus = variation === "regular" ? "2" : variation === "walk-in" ? "3" : "4";
+  const choose = (label: string) => {
+    const index = entries(state).findIndex((entry) => entry.label === label || entry.label.startsWith(label + " "));
+    if (index < 0) return false;
+    for (let i = 0; i < 100 && state.ui.cursor !== index; i++) step({ kind: state.ui.cursor < index ? "down" : "up" });
+    step({ kind: "tap" });
+    return true;
+  };
+  const target = button.dataset.guide;
+  if (target === "messages" || target === "notes") choose(target === "messages" ? "Messages" : "Notes");
+  else if (choose(`Table ${focus}`)) {
+    if (target === "guest" && choose("Guests")) choose(variation === "regular" || variation === "walk-in" ? "S1" : "S2");
+    if (target === "dish") choose("Add order");
+  }
+}));
 
 wireBrowserSpeech(say, ear);
 

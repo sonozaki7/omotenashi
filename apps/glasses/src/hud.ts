@@ -38,10 +38,10 @@ import {
   TAG_ICON,
   type IconId,
 } from "../../../shared/icons";
-import { COACH_SECTIONS, DINER_STEPS, dinerStep } from "../../../shared/coach";
+import { coachSections, DINER_STEPS, dinerStep } from "../../../shared/coach";
 import {
   ROWS_VISIBLE, channelIcon, counterRows, courseSeats, currentAlert, entries, homeRows,
-  messageStatus, noteWhere, orderedMessages, statusIcon, windowStart,
+  messageStatus, noteWhere, orderedMessages, statusIcon, windowStart, guestRecordText,
   type Entry, type Row, type Screen, type State,
 } from "./model";
 import { displayText, messagePages, pxTruncate, wrapText } from "./textfit";
@@ -494,11 +494,13 @@ function tableScreen(state: State): Hud {
   heading(page, `Table ${table.label}${table.party ? ` · ${table.party}` : ""} · ${STATE_NAME[table.state]}`);
   page.image("ico-seats", 4, 34, 276, 138, seatDiagram(table));
   const next = DINER_STEPS[dinerStep(table)]!;
-  const step = `Next: ${next.title}`;
+  const draft = table.orders.some(line => line.status === "draft");
+  const waiting = table.orders.some(line => line.status === "firing" || line.status === "sent") && !table.orders.some(line => line.status === "up");
+  const step = draft ? "Next: Review draft, then send" : waiting ? "Next: Wait for kitchen" : `Next: ${next.title}`;
   list(page, state, entries(state), 38, 33, ui.icons ? { x: 286, width: 280 } : {});
   const special = table.seats.filter((seat) => seat.restrictions.length || seat.tags.length).map((seat) => seatLine({ ...seat, notes: [] })).join("; ");
   const flow = ui.icons ? step : ["Seat", "Order", "Run food", "Check in", "Pay", "Reset"].map((name, i) => i === dinerStep(table) ? `[${name}]` : name).join(" > ");
-  wordBlock(page, "service", [flow, special || `${table.seats.length} guests · ${table.orders.length} orders`, ...(ui.coach ? [`Coach: ${next.what}`] : [])],
+  wordBlock(page, "service", [flow, special || `${table.seats.length} guests · ${table.orders.length} orders`, ...(ui.coach ? [`Coach: ${draft ? "Read back the dish, seat and dietary requests." : waiting ? "Keep guests informed. Run food only when ready." : next.what}`] : [])],
     172, special.includes("(severe)") ? 4 : 3);
   nav(page, state, "Tap: choose · Double-tap: back");
   return page.done();
@@ -531,7 +533,7 @@ function alertScreen(state: State): Hud {
   const lines: { icon: IconId; text: string; brightness: number }[] = [
     { icon: "eating", text: dish ? dish.short : "This dish", brightness: 4 },
     { icon: "alert", text: hit ? `${severity}: ${ALLERGEN_NAME[hit.allergen]}` : alert.text, brightness: 4 },
-    { icon: "swap", text: swap ? `Swap to ${swap.short}` : "No safe swap: ask the chef", brightness: 3 },
+    { icon: "swap", text: swap ? `Menu option: ${swap.short}` : "No menu alternative: ask kitchen", brightness: 3 },
     { icon: "guest", text: seat?.name ?? (seat ? `Seat ${seat.n}` : ""), brightness: 2 },
   ];
   const gutter: Cell[] = [];
@@ -540,8 +542,8 @@ function alertScreen(state: State): Hud {
     page.add({ name: `row${index + 1}`, content: one(line.text, 330), brightness: line.brightness, x: ui.icons ? 232 : 16, y: 40 + index * 36, width: ui.icons ? 336 : 552, height: 32 });
   });
   page.image("ico-rows", 196, 38, 32, 144, gutter);
-  page.add({ name: "pane", content: swap ? "Verify the swap and shared tools with the kitchen." : "Do not serve. Check with the kitchen.", brightness: 3, x: 8, y: 192, width: 560, height: 56, border: true, padding: 4 });
-  nav(page, state, swap ? "Tap: record swap · Double-tap: back" : "Tap: acknowledge · Double-tap: back", swap ? "swap" : "check");
+  page.add({ name: "pane", content: "Do not serve. Kitchen must verify ingredients and shared prep.", brightness: 3, x: 8, y: 192, width: 560, height: 56, border: true, padding: 4 });
+  nav(page, state, "Tap: acknowledge only · Double-tap: back", "check");
   return page.done();
 }
 
@@ -627,7 +629,7 @@ function guestScreen(state: State): Hud {
   const table = tableById(floor, ui.table);
   const seat = table?.seats.find((item) => item.n === ui.seat);
   const page = new Page(ui.icons);
-  heading(page, `Seat ${ui.seat ?? "?"}${seat?.name ? ` · ${seat.name}` : ""}`);
+  heading(page, `${floor.mode === "floor" ? `Table ${table?.label ?? "?"} · ` : ""}Seat ${ui.seat ?? "?"}${seat?.name ? ` · ${seat.name}` : ""}`);
   if (!seat) {
     put(page, "empty", "Seat no longer assigned.", 52);
     footer(page, state, "Double-tap: back", 16);
@@ -648,16 +650,17 @@ function guestScreen(state: State): Hud {
   page.image("ico-guest", 12, 36, 30, 144, [
     ...seat.tags.slice(0, 2).map((tag, i): Cell => ({ kind: "icon", icon: TAG_ICON[tag], x: 5, y: i * 19, size: 19, tone: "warm" })),
     ...restrictions.slice(0, 2).map((item, i) => allergenIcon(item.allergen, 5, 41 + i * 20, 19, item.severity === "severe")),
-    { kind: "icon", icon: seat.hand === "left" ? "lefthand" : "rice", x: 4, y: 105, size: 20, tone: "cool" },
+    { kind: "icon", icon: seat.hand === "left" ? "lefthand" : floor.mode === "floor" ? "note" : "rice", x: 4, y: 105, size: 20, tone: "cool" },
   ]);
-  put(page, "tags", tags.join(" · ") || "No guest tags", 35, 2, 1, x);
+  const source = floor.mode === "floor" ? seat.notes.some((note) => /^Booking snapshot:/.test(note)) ? "Booking sample + host seat record" : "No booking record: ask this guest" : undefined;
+  put(page, "tags", source ?? (tags.join(" · ") || "No guest tags"), 35, 2, 1, x);
   put(page, "restrictions", restrictionText || "No restrictions recorded", 63, severe ? 4 : 3, 2, x);
-  wordBlock(page, "profile", [prefs.join(" · ") || "No preferences recorded", history.join(" · ") || "No visit history yet"], 118, 3, x);
-  put(page, "progress", `${progress}${recent ? ` · Note: ${recent}` : ""}`, 172, 3, 2, x);
+  wordBlock(page, "profile", [prefs.join(" · ") || (floor.mode === "floor" ? "Prior preferences: unknown" : "No preferences recorded"), history.join(" · ") || (floor.mode === "floor" ? "Prior visits: unknown" : "No visit history yet")], 118, 3, x);
+  put(page, "progress", floor.mode === "floor" ? notes[0] ? `Staff note this shift: ${notes[0].text}` : "Preference not learned yet. Ask, then note it." : `${progress}${recent ? ` · Note: ${recent}` : ""}`, 172, 3, 2, x);
   const tip = seat.tags.includes("regular") ? "Greet by name; mention last visit's favorite."
     : seat.tags.includes("first") ? "Explain the pacing and how to eat each piece."
       : seat.hand === "left" ? "Angle the piece toward their left hand." : "Check their pace before serving again.";
-  if (ui.coach) put(page, "tip", `Coach: ${tip}`, 226, 2, 1, x);
+  if (ui.coach) put(page, "tip", floor.mode === "floor" ? "Coach: Ask guest; check dietary needs with kitchen." : `Coach: ${tip}`, 226, 2, 1, x);
   nav(page, state, "Scroll: guests · Tap: actions & notes", "guest", true);
   return page.done();
 }
@@ -785,9 +788,19 @@ function messageBody(state: State): Hud {
   return page.done();
 }
 
+function guestFacts(state: State): Hud {
+  const page = new Page(state.ui.icons);
+  const pages = messagePages(guestRecordText(state));
+  const index = Math.min(pages.length - 1, state.ui.index ?? 0);
+  heading(page, `Guest record · ${index + 1}/${pages.length}`);
+  wordBlock(page, "facts", pages[index] ?? ["Not recorded"], 42, 3);
+  footer(page, state, "Scroll: pages · Double-tap: back", 16);
+  return page.done();
+}
+
 function coachCard(state: State): Hud {
   const { ui } = state;
-  const section = COACH_SECTIONS[ui.section ?? 0] ?? COACH_SECTIONS[0];
+  const section = coachSections(state.floor.mode)[ui.section ?? 0] ?? coachSections(state.floor.mode)[0]!;
   const index = ui.index ?? 0;
   const card = section.cards[index];
   if (!card) return simpleList(state, "No coach card");
@@ -859,6 +872,7 @@ export function hudFor(state: State, now = state.floor.now): Hud {
     case "messages": return messagesScreen(state);
     case "replies": return replyScreen(state);
     case "message-body": return messageBody(state);
+    case "guest-facts": return guestFacts(state);
     case "note": return noteScreen(state);
     case "coach-card": return coachCard(state);
     default: return simpleList(state);

@@ -31,7 +31,8 @@ header {
   text-transform: uppercase; letter-spacing: .13em; font-size: 18px;
   font-weight: 690; color: var(--muted);
 }
-.proof { padding-top: 8px; }
+.proof { padding-top: 8px; max-width: 1120px; text-align: right; font-size: 15px; letter-spacing: .07em; }
+.board-label { color: var(--warm); font-size: 16px; line-height: 1.25; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
 .eyebrow { color: var(--accent); }
 .heading { padding: 26px 0 25px; }
 .heading h1 { margin-top: 8px; font-size: 53px; line-height: 1.12; letter-spacing: -.035em; font-weight: 670; }
@@ -82,3 +83,14 @@ footer { position: absolute; inset: auto 76px 42px; height: 101px; display: grid
 #edit-progress span.current { background: var(--accent); }
 #caption { font-size: 32px; line-height: 1.21; font-weight: 540; }
 #count { text-align: right; font-variant-numeric: tabular-nums; }
+
+#orientation { width: 1200px; height: 624px; padding: 30px; border: 1px solid var(--line); border-radius: 24px; background: #17221b; }
+#orientation h2 { font-size: 54px; margin: 10px 0 12px; }
+.orientation-copy { font-size: 27px; line-height: 1.4; color: var(--light); margin-bottom: 18px; }
+.room-plan { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 18px; margin: 26px 0; }
+.room-table { display: grid; align-content: center; gap: 8px; min-height: 142px; padding: 18px; border: 1px solid #526351; border-radius: 18px; color: var(--light); }
+.room-table strong { font-size: 32px; }
+.room-table span, .room-table small { font-size: 21px; line-height: 1.25; }
+.room-table.selected { background: #294a35; border: 2px solid var(--accent); color: var(--accent); }
+#caption { max-width: 1540px; font-size: 27px; }
+#heard { max-width: 830px; font-size: 18px; }

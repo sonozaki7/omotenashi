@@ -34,10 +34,12 @@ export function handoverText(floor: Floor): string {
     }
   } else {
     const busy = floor.tables.filter((table) => table.state !== "open" && table.state !== "dirty");
-    const waiting = floor.tables.filter((table) => table.orders.some((line) => line.status !== "served"));
+    const waiting = floor.tables.filter((table) => table.orders.some((line) => line.status === "sent" || line.status === "firing" || line.status === "up"));
     const checks = floor.tables.filter((table) => table.state === "check");
     lines.push(`Tables: ${busy.length} seated, ${waiting.length} waiting on food, ${checks.length} on the check`);
     for (const table of floor.tables) {
+      const drafts = table.orders.filter(line => line.status === "draft");
+      if (drafts.length) lines.push(`T${table.label}: draft NOT sent: ${drafts.map(line => `${line.seat ? `S${line.seat} ` : ""}${dishName(floor, line.dish)}`).join(", ")}`);
       const severe = table.seats
         .map((seat) => ({ seat, line: severeLine(seat) }))
         .filter((item): item is { seat: Seat; line: string } => Boolean(item.line));
@@ -61,12 +63,12 @@ export function handoverText(floor: Floor): string {
   }
 
   const open = floor.messages.filter((message) =>
-    (message.dir === "in" && !message.read) || (message.dir === "out" && message.status !== "seen"));
+    (message.dir === "in" && !message.read) || (message.dir === "out" && !message.resolved));
   for (const message of open.slice(0, 4).reverse()) {
     const channel = channelById(floor, message.channel)?.name ?? message.channel;
     lines.push(message.dir === "in"
       ? `Unread from ${channel}: ${message.text}`
-      : `Not yet seen by ${channel}: ${message.text}`);
+      : message.status === "seen" ? `Seen by ${channel}; follow-up still open: ${message.text}` : `Not yet seen by ${channel}: ${message.text}`);
   }
 
   return lines.join("\n");

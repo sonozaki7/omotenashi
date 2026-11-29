@@ -27,13 +27,18 @@ test("a ticket that clashes with a seat's severe allergy is a priority-4 alert w
   assert.equal(alert.seat, 2);
   assert.equal(alert.swapTo, "tomato-soup");
   assert.match(alert.text, /Shellfish: Clam chowder > Tomato soup/);
-  assert.equal(effects[0]?.kind, "ticket");
+  assert.deepEqual(effects, [], "draft must not send a ticket");
+  assert.equal(floor.tables.find((table) => table.id === "4")?.orders.at(-1)?.status, "draft");
+  const blocked = apply(floor, { type: "fire", table: "4" }, T0 + 1500);
+  assert.deepEqual(blocked.effects, [], "a severe conflict blocks sending");
+  assert.match(blocked.said, /severe allergen conflict/);
 
-  const fix = primaryAction(alert, floor);
-  assert.deepEqual(fix, { type: "swap", table: "4", seat: 2, from: "chowder", to: "tomato-soup" });
-  const swapped = apply(floor, fix, T0 + 2000);
-  assert.equal(swapped.floor.alerts.some((item) => item.kind === "allergy"), false, "the clash is gone");
-  assert.equal(swapped.effects[0]?.kind, "swap", "the kitchen hears about the swap");
+  const acknowledged = apply(floor, primaryAction(alert, floor), T0 + 2000);
+  assert.deepEqual(acknowledged.effects, [], "acknowledgement must not send a substitution");
+  assert.equal(acknowledged.floor.tables.find(t => t.id === "4")?.orders.at(-1)?.dish, "chowder");
+  const stillBlocked = apply(acknowledged.floor, { type: "fire", table: "4" }, T0 + 3000);
+  assert.deepEqual(stillBlocked.effects, []);
+  assert.match(stillBlocked.said, /severe allergen conflict/, "acknowledging does not clear the restriction");
 });
 
 test("the same dish for a seat without the allergy raises nothing", () => {
@@ -88,9 +93,9 @@ test("omakase: the next course's clash shows before it is plated, with the swap"
   assert.ok(hotate, "seat 3 cannot have the scallop course");
   assert.equal(hotate.priority, 4);
   assert.equal(hotate.swapTo, "kanpachi");
-  const swapped = apply(floor, primaryAction(hotate, floor), T0).floor;
-  assert.equal(swapped.tables[0]?.seats[2]?.swaps.c4, "kanpachi");
-  assert.equal(swapped.alerts.some((alert) => alert.id === "allergy:c4:3"), false);
+  const acknowledged = apply(floor, primaryAction(hotate, floor), T0);
+  assert.equal(acknowledged.floor.tables[0]?.seats[2]?.swaps.c4, undefined);
+  assert.deepEqual(acknowledged.effects, []);
 });
 
 test("omakase: when every seat is clear the queue says plate the next course", () => {

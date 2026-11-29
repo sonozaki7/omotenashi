@@ -27,8 +27,10 @@ The model and voices are never copied into this repository.
   the scripted speech transcript through the app's own voice handler. It uses
   the shared floor engine for incoming events and displays exactly what that
   engine stored. There is no real microphone or Telegram connection in this film.
-- The skeleton hotel room is a local practice channel only, not a Hotel product
-  screen. The TODO in the Hotel scene points to the app sample to use when available.
+- The current story is fictional Harbor Table: Aya learns on her first shift, records a
+  guest-reported preference, asks the kitchen an unresolved dietary question, and
+  hands it over. See [demo data](../docs/DEMO-DATA.md) for source boundaries.
+  The order send is an internal effect, not a real POS ticket.
 - The browser stays headless and Vite chooses a free loopback port. Only changed
   frames are captured; ffmpeg holds them for the exact scripted times at 24 fps.
   Short on-screen captions call out what to watch for; the SRT transcribes

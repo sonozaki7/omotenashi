@@ -93,7 +93,7 @@ function narrate(work) {
     start += duration;
   }
   const teaserLength = teaser.reduce((sum, id) => sum + timeline.get(id).duration, 0);
-  if (start > 150_000 || teaserLength < 30_000 || teaserLength > 40_000) {
+  if (start > 180_000 || teaserLength < 30_000 || teaserLength > 40_000) {
     throw new Error(`Check the timing: main ${sec(start)}s; teaser ${sec(teaserLength)}s.`);
   }
   return timeline;
@@ -109,7 +109,7 @@ async function capture(work, timeline) {
   let browser;
   try {
     await server.listen();
-    browser = await chromium.launch({ executablePath: chrome, headless: true });
+    browser = await chromium.launch({ executablePath: chrome, headless: true, args: ["--disable-gpu"] });
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1, reducedMotion: "reduce" });
     const errors = [];
     page.on("pageerror", (err) => errors.push(err.message));
@@ -144,6 +144,8 @@ async function capture(work, timeline) {
         });
         if (overflow.length) throw new Error(`Stage overflow in ${scene.id} at ${at}ms: ${overflow.join(", ")}`);
         const file = `frame-${String(count++).padStart(4, "0")}.png`;
+        // Let text and canvas changes finish painting before freezing a film frame.
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         await page.screenshot({ path: join(work, file) });
         shot.frames.push({ at, file });
         if (errors.length) throw new Error(errors.join("; "));
@@ -154,18 +156,19 @@ async function capture(work, timeline) {
     const evidence = await page.evaluate(() => window.film.evidence());
     console.log(JSON.stringify(evidence, null, 2));
     const required = {
-      counter: ["counter"], course: ["course"], guest: ["guest"], "counter-allergy": ["alert"],
-      note: ["confirm"], kitchen: ["confirm", "messages"], coach: ["coach", "coach-card"],
-      diner: ["alert", "table"], hotel: ["confirm", "messages"], handover: ["notes"],
+      table: ["table"], note: ["confirm", "guest"], kitchen: ["confirm"],
+      reply: ["messages", "replies"], coach: ["coach", "coach-card"],
+      draft: ["table"], fire: ["table"], variation: ["guest"], handover: ["notes"],
     };
     for (const [scene, screens] of Object.entries(required)) {
       for (const screen of screens) {
         if (!evidence.trace[scene]?.includes(screen)) throw new Error(`Scene ${scene} never showed the real ${screen} screen`);
       }
     }
-    for (const moment of ["guest preferences", "counter swap recorded", "note saved to seat 3",
-      "coach: Serve nigiri", "coach: Aburi", "diner swap recorded", "kitchen: reply", "hotel: reply",
-      ...["kitchen", "hotel", "handover"].flatMap((id) => ["pending", "sent", "seen"].map((status) => `${id}: ${status}`))]) {
+    for (const moment of ["source and unknown explained", "waiter coach card", "note saved to Dana seat 2",
+      "order draft: no kitchen effect", "order explicitly sent", "walk-in stays unknown",
+      "kitchen reply still checking", "handover keeps note and open request",
+      ...["kitchen", "manager"].flatMap((id) => ["sent", "seen"].map((status) => `${id}: ${status}`))]) {
       if (!evidence.keyMoments.includes(moment)) throw new Error(`Missing moment: ${moment}`);
     }
   } finally {
@@ -193,7 +196,7 @@ function edit(work, timeline, ids, name) {
   const path = join(work, `omotenashi-${name}.mp4`);
   ff("-f", "concat", "-safe", "0", "-i", framesList, "-f", "concat", "-safe", "1", "-i", audioList,
     "-map", "0:v:0", "-map", "1:a:0", "-vf", `fps=${FPS}`, "-t", sec(duration),
-    "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-threads", "4", "-pix_fmt", "yuv420p",
+    "-c:v", "libx264", "-preset", "medium", "-tune", "stillimage", "-crf", "16", "-g", "48", "-threads", "4", "-pix_fmt", "yuv420p",
     "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", path);
   const { streams, format } = probe(path);
   const v = streams.find((item) => item.codec_type === "video");

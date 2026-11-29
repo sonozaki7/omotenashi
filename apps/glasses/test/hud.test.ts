@@ -1,8 +1,9 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { validateEvenHubPageContainer } from "@evenrealities/even_hub_sdk";
+import { coachSections } from "../../../shared/coach";
 import { apply, refresh } from "../../../shared/engine";
-import { counterFloor, dinerFloor } from "../../../shared/sample";
+import { counterFloor, dinerFloor, waiterFloor } from "../../../shared/sample";
 import { createLayout, shapeOf, wordsOnly } from "../src/even";
 import { H, IMAGE_MAX_H, IMAGE_MAX_W, IMAGE_MIN, MAX_IMAGES, MAX_TEXT, W, hudFor, type Hud } from "../src/hud";
 import { ambient, entries, floorChanged, handle, initialUi, type Screen, type State } from "../src/model";
@@ -26,6 +27,18 @@ function everyScreen(): [string, Hud][] {
   };
   const d = diner();
   const c = counter();
+  const w: State = { floor: refresh(waiterFloor(T0), T0), ui: initialUi("floor", "sample", true, false, true) };
+  const noted = apply(w.floor, { type: "note", table: "4", seat: 2, text: "Prefers dressing on the side" }, T0).floor;
+  for (const [name, screen, table, seat] of [
+    ["waiter guest", "guest", "4", 2], ["waiter facts", "guest-facts", "4", 2],
+    ["walk-in unknown", "guest", "3", 1], ["regular", "guest", "2", 1],
+    ["waiter table", "table", "4", 1],
+  ] as const) add(name, { floor: noted, ui: { ...w.ui, screen, table, seat } });
+  for (const [section, group] of coachSections("floor").entries()) {
+    for (let index = 0; index < group.cards.length; index++) add(`waiter coach ${section}/${index}`, { ...w, ui: { ...w.ui, screen: "coach-card", section, index } });
+  }
+  add("waiter note preview", ambient(w, "note table 4 seat 2 prefers dressing on the side", T0).state);
+  add("waiter draft", { floor: apply(w.floor, { type: "order", table: "4", seat: 1, dish: "salmon" }, T0).floor, ui: { ...w.ui, screen: "table", table: "4" } });
   const surface = (state: State, screen: Screen, ui: Partial<State["ui"]> = {}) =>
     add(screen, { ...state, ui: { ...state.ui, ...ui, screen } });
   add("now", d);
@@ -145,11 +158,13 @@ test("a severe allergy takes the whole screen once, with the allergen as a big f
   const big = hud.images.find((box) => box.name === "ico-big")!;
   assert.ok(big.cells.some((cell) => cell.kind === "icon" && cell.icon === "shellfish" && cell.invert));
   assert.match(hud.text.find((box) => box.name === "header")!.content, /ALLERGY · Table 4 · seat 2/);
-  // Tap swaps the dish; the interrupt does not come back.
+  // Tap acknowledges the warning only; it does not change food or clear dietary restrictions.
   const step = handle(state, { kind: "tap" }, T0 + 1000);
   assert.equal(step.commands[0]?.kind, "act");
   assert.equal(step.state.ui.screen, "now");
   assert.equal(step.state.floor.alerts.some((alert) => alert.kind === "allergy"), false);
+  assert.equal(step.commands[0]?.kind === "act" && step.commands[0].action.type, "ack");
+  assert.equal(step.state.floor.tables.find(t => t.id === "4")?.orders.at(-1)?.dish, "chowder");
 });
 
 test("changing only words keeps the page shape, so the glasses update text in place", () => {

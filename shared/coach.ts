@@ -1,4 +1,4 @@
-import type { Table, TableState } from "./contract.js";
+import type { Mode, Table, TableState } from "./contract.js";
 
 interface CoachCard {
   title: string;
@@ -70,3 +70,34 @@ export const COACH_SECTIONS = [
   { title: "Glossary", cards: GLOSSARY },
   { title: "Phrases", cards: PHRASES },
 ] as const;
+
+
+const WAITER_SECTIONS = [
+  { title: "Service steps", cards: DINER_STEPS },
+  { title: "Teamwork", cards: [
+    { title: "Ask the kitchen", what: "Name the table, seat and exact question. Wait for a specific answer.", say: "Can you check the garnish and shared prep for table 4, seat 2?", why: "Seen acknowledges a request; it does not resolve it." },
+    { title: "Read back the order", what: "Check the guest, dish and dietary requests before sending the draft.", say: "Salmon for seat one. Have I got that right?", why: "A draft is not a kitchen ticket." },
+    { title: "Ask the floor lead", what: "Tell the lead which table needs help and what remains to be done.", say: "Mei, can you check on table five while I run food?", why: "A clear owner makes a handoff useful." },
+    { title: "Hand over open work", what: "Include guest notes and unanswered questions, even if marked Seen.", why: "The next colleague should not mistake acknowledgement for completion." },
+  ] },
+  { title: "Etiquette", cards: [ETIQUETTE[0]!, ETIQUETTE[3]!,
+    { title: "Unknown is not no", what: "Ask about preferences and dietary needs when nothing is recorded.", say: "Is there anything you would like us to know?", why: "A blank record is not confirmation." },
+    { title: "Confirm a preference", what: "Ask returning guests whether an earlier preference still applies.", say: "Would you still like your coffee black?", why: "People and requests can change." },
+  ] },
+  { title: "Glossary", cards: [
+    { title: "The pass", what: "The kitchen collection point. Check each plate and seat before taking it." },
+    { title: "86 / Out", what: "An item is unavailable. Tell the guest and agree on a new choice." },
+    { title: "Draft", what: "An order being reviewed. It has not been sent to the kitchen." },
+    { title: "Fire / Send", what: "An explicit instruction to start a reviewed order. Practice only simulates it." },
+    { title: "Cross-contact", what: "Ingredients can transfer through shared tools, oil or preparation areas. Ask the kitchen." },
+  ] },
+  { title: "Useful phrases", cards: [
+    { title: "Welcome", what: "Introduce yourself and offer help with the menu.", say: "Hi, I am Aya. I will be looking after you tonight." },
+    { title: "Check before promising", what: "Be honest when a dietary answer is not yet known.", say: "Let me check with the kitchen before I confirm that." },
+    { title: "Keep a guest informed", what: "Give a short update when the team is still checking.", say: "Ken is checking the garnish and preparation. Thank you for waiting." },
+  ] },
+] satisfies { title: string; cards: readonly CoachCard[] }[];
+
+export function coachSections(mode: Mode): readonly { title: string; cards: readonly CoachCard[] }[] {
+  return mode === "floor" ? WAITER_SECTIONS : COACH_SECTIONS;
+}

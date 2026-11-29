@@ -37,7 +37,7 @@ function save(key: string, value: string | null) {
   } catch { /* private mode */ }
 }
 
-let mode: Mode = (params.get("mode") ?? saved("omotenashi.mode")) === "floor" ? "floor" : "counter";
+let mode: Mode = (params.get("mode") ?? saved("omotenashi.mode")) === "counter" ? "counter" : "floor";
 const apiBase = (params.get("api") ?? saved("omotenashi.api") ?? DEFAULT_API).replace(/\/$/, "");
 const room = params.get("room") ?? saved("omotenashi.room") ?? undefined;
 const iconsPref = saved("omotenashi.icons") !== "off";
@@ -45,7 +45,7 @@ const handsFreePref = saved("omotenashi.handsfree") === "on";
 
 const coachPref = saved("omotenashi.coach");
 
-let source: FloorSource = new SampleSource(mode);
+let source: FloorSource = new SampleSource(mode, Date.now, "first-shift");
 let state: State = { floor: source.floor(), ui: initialUi(mode, "sample", iconsPref, handsFreePref, coachPref !== "off") };
 /** Push-to-talk (ring hold). */
 const recorder = new PcmRecorder();

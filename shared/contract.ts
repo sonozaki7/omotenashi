@@ -121,7 +121,7 @@ export interface Dish {
   say?: string;
 }
 
-type LineStatus = "sent" | "firing" | "up" | "served";
+type LineStatus = "draft" | "sent" | "firing" | "up" | "served";
 
 export interface OrderLine {
   id: string;
@@ -212,7 +212,7 @@ export interface Alert {
   at: number;
   /** 4 = interrupt (allergy), 3 = now, 2 = soon, 1 = fyi. Same scale as text brightness. */
   priority: 1 | 2 | 3 | 4;
-  /** For an allergy: the safe dish to switch to, if the menu has one. */
+  /** For a conflict: a menu-listed alternative for the kitchen to verify, not clearance. */
   swapTo?: string;
 }
 
@@ -259,6 +259,8 @@ export interface TeamMessage {
   seat?: number;
   /** Incoming only: the wearer has seen it. */
   read?: boolean;
+  /** Explicitly completed by staff; a Seen acknowledgement alone never completes a request. */
+  resolved?: boolean;
 }
 
 /** Something the wearer said to remember: about a seat, a table, or the shift. */
@@ -303,6 +305,7 @@ export type Action =
   | { type: "seat"; table: string; guests: number; party?: string }
   | { type: "order"; table: string; dish: string; seat?: number; note?: string }
   | { type: "fire"; table: string }
+  | { type: "remove-draft"; table: string; line: string }
   | { type: "up"; table: string; dish?: string }
   | { type: "serve"; table: string }
   | { type: "request"; table: string; kind: RequestKind }
@@ -327,6 +330,7 @@ export type Action =
   | { type: "inbox"; channel: string; text: string; from?: string; table?: string; seat?: number }
   /** Delivery of an outgoing message changed (posted, or someone tapped Seen). */
   | { type: "message-status"; id: string; status: MessageStatus }
+  | { type: "resolve-message"; id: string }
   /** The wearer has seen one incoming message, one channel, or (neither given) everything. */
   | { type: "read"; id?: string; channel?: string };
 

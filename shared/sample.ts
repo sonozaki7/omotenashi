@@ -272,3 +272,46 @@ const COUNTER_SCRIPT: ScriptStep[] = [
 export function sampleScript(mode: Mode): ScriptStep[] {
   return mode === "counter" ? COUNTER_SCRIPT : DINER_SCRIPT;
 }
+
+/** Fictional, normalized training scenario; no live booking connection. */
+export function waiterFloor(now: number, variation: "first-shift" | "regular" | "walk-in" | "busy-service" = "first-shift"): Floor {
+  const floor = dinerFloor(now);
+  const table = (id: string, extra: Partial<Table> = {}): Table => ({
+    id, label: id, shape: "square", capacity: 4, state: "open", seats: [], orders: [], requests: [], ...extra,
+  });
+  floor.venue = { name: "Harbor Table", kind: "Neighbourhood bistro, Yokohama", section: "Floor" };
+  floor.tables = [
+    table("1", { state: "seated", seatedAt: now, touchedAt: now, seats: seats(2) }),
+    table("2", { state: "seated", party: "Sato", seatedAt: now, touchedAt: now, seats: [seat(1, { name: "Emi Sato", tags: ["regular"], prefs: ["Coffee black"], notes: ["Booking snapshot: returning guest; previously recorded coffee black. Confirm it still applies.", "Host confirmed seat: Emi Sato, seat 1."] }), seat(2)] }),
+    table("3", { state: "seated", party: "Walk-in", seatedAt: now, touchedAt: now, seats: [seat(1, { notes: ["Not recorded: guest identity, preferences and allergies; ask the guest."] }), seat(2)] }),
+    table("4", { state: "seated", party: "Rivera", seatedAt: now, touchedAt: now, seats: [seat(1), seat(2, { name: "Dana Rivera", restrictions: [{ allergen: "shellfish", severity: "avoid" }], notes: ["Booking snapshot: guest reported a shellfish restriction; confirm details with Dana and kitchen.", "Host confirmed seat: Dana Rivera, seat 2.", "Before this shift: preferences and prior visits not recorded."] })] }),
+    table("5", { state: "seated", party: "Park", seatedAt: now, touchedAt: now, seats: [seat(1, { tags: ["anniversary"], notes: ["Booking snapshot: anniversary celebration."] }), seat(2)] }),
+    table("6"), table("7"), table("8"),
+  ];
+  floor.reservations = [];
+  floor.channels = [
+    { id: "kitchen", name: "Kitchen / Ken", icon: "chef", aliases: ["kitchen", "ken", "the pass"], quick: ["On it", "2 min", "Thanks"] },
+    { id: "bar", name: "Bar / Jun", icon: "bar", aliases: ["bar", "jun", "drinks"], quick: ["On it", "Thanks"] },
+    { id: "host", name: "Floor lead / Mei", icon: "host", aliases: ["floor lead", "lead", "mei", "host"], quick: ["On it", "Thanks"] },
+    { id: "manager", name: "Shift lead / Mei", icon: "manager", aliases: ["manager", "management", "shift lead"], quick: ["On my way", "Thanks"] },
+  ];
+  if (variation === "busy-service") {
+    const t = floor.tables[0]!;
+    t.state = "ordered";
+    t.orders = [{ id: "busy-order-1", dish: "burger", seat: 1, status: "firing", at: now }];
+    floor.tables[4]!.requests = [{ id: "busy-request-5", kind: "refill", at: now }];
+  }
+  return floor;
+}
+
+/** Timed simulated messages and requests; busy food-up belongs to an existing ticket. */
+export function waiterScript(variation: "first-shift" | "regular" | "walk-in" | "busy-service" = "first-shift"): ScriptStep[] {
+  const focus = variation === "regular" ? "2" : variation === "walk-in" ? "3" : "4";
+  const reminder = variation === "regular" ? "Table 2 is a returning guest; confirm their recorded preference." : variation === "walk-in" ? "Table 3 walked in; ask about preferences and dietary needs." : "Welcome, Aya. Check in with the Rivera party at table 4.";
+  const steps: ScriptStep[] = [
+    { at: 5_000, action: { type: "inbox", channel: "host", from: "Mei", table: focus, text: reminder } },
+    { at: 60_000, action: { type: "request", table: focus, kind: "water" } },
+  ];
+  if (variation === "busy-service") steps.push({ at: 90_000, action: { type: "up", table: "1", dish: "burger" } });
+  return steps;
+}

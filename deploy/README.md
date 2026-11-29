@@ -15,6 +15,8 @@ The image bakes whisper.cpp `v1.9.6` and `ggml-base.en.bin` (pinned, sha256 chec
 
 ## Current preparation status (2026-11-28)
 
+The later **0.2.0** waiter demo updates the static website and package only. The historical cloud checks below apply to the older **0.1.1** container, not to a deployed 0.2.0 server. The cloud was not redeployed as part of the waiter-demo release.
+
 - The isolated service is deployed on the existing host, version 0.1.1, with a healthy container. Source hashes were checked against the tested local files. Pinpoint's container was not restarted.
 - Server-loopback checks passed for cross-origin headers (including `Origin: null`), saving/reading a note and building a rule-based handover. A nine-second clip of the demo's synthetic narration was transcribed successfully by the installed Whisper model. This is not a live microphone or G2 test.
 - The public API's HTTPS setup was blocked by the preparation environment. The public URL is **not ready**, even though the container is healthy. Finish the first-time HTTPS step below, then require public health and workflow checks.

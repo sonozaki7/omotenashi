@@ -65,8 +65,8 @@ test("guest cards scroll seat by seat; double tap returns to the selected row", 
 
 test("diner table highlights its next service step; both menu and orders open a dish", () => {
   const table = open(start("floor"), /^Table 4$/);
-  assert.match(words(table), /Next: Run food/);
-  assert.match(words(table), /Coach: Check the plate and seat/);
+  assert.match(words(table), /Next: Wait for kitchen/);
+  assert.match(words(table), /Coach: Keep guests informed/);
   const ordered = open(table, /Salmon/);
   assert.equal(ordered.ui.screen, "dish");
   assert.equal(ordered.ui.subject, "salmon");
@@ -83,8 +83,8 @@ test("Coach defaults on in Practice, browses cards, and can be disabled from Set
   const home = start("floor");
   const coach = open(home, /^Coach$/);
   const glossary = open(coach, /^Glossary$/);
-  assert.match(words(glossary), /Shari/);
-  assert.match(words(move(glossary, "down").state), /Neta/);
+  assert.match(words(glossary), /The pass/);
+  assert.match(words(move(glossary, "down").state), /86 \/ Out/);
   assert.equal(move(glossary, "double").state.ui.screen, "coach");
   const settings = select(open(home, /^Settings$/), /^Coach: on$/);
   const off = move(settings, "tap");

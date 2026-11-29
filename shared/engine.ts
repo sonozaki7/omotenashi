@@ -77,7 +77,7 @@ export function clashes(dish: Dish | undefined, seat: Seat | undefined): Restric
     .sort((a, b) => (a.severity === "severe" ? 0 : 1) - (b.severity === "severe" ? 0 : 1));
 }
 
-/** The safe swap the menu itself names for this allergen, if it is safe for the whole restriction list. */
+/** A menu-listed alternative without a known ingredient clash; kitchen verification is still required. */
 export function safeSwap(floor: Floor, dish: Dish | undefined, seat: Seat | undefined): Dish | undefined {
   if (!dish || !seat) return undefined;
   for (const restriction of clashes(dish, seat)) {
@@ -389,23 +389,38 @@ export function apply(input: Floor, action: Action, now = input.now): Applied {
     }
     case "order": {
       const t = table!;
+      if (action.seat !== undefined && !t.seats.some((seat) => seat.n === action.seat)) {
+        return { floor: refresh(input, now), effects, said: `No guest in seat ${action.seat}` };
+      }
       const dish = dishById(floor, action.dish);
       if (!dish) return { floor: refresh(input, now), effects, said: `Not on the menu: ${action.dish}` };
       if (dish.out) return { floor: refresh(input, now), effects, said: `86: ${dish.short} is out` };
-      const line: OrderLine = { id: nextId(floor, "o"), dish: dish.id, status: "sent", at: now };
+      const line: OrderLine = { id: nextId(floor, "o"), dish: dish.id, status: "draft", at: now };
       if (action.seat !== undefined) line.seat = action.seat;
       if (action.note) line.note = action.note;
       t.orders.push(line);
-      if (t.state === "seated" || t.state === "open") t.state = "ordered";
       touch(t, now);
-      effects.push({ kind: "ticket", table: t.id, text: `T${t.label}: ${summarizeLines(floor, [line])}` });
-      said = `T${t.label}: ${dish.short} sent`;
+      said = `T${t.label}: ${dish.short} added to draft`;
+      break;
+    }
+    case "remove-draft": {
+      const t = table!;
+      const line = t.orders.find(line => line.id === action.line);
+      if (!line || line.status !== "draft") return { floor: refresh(input, now), effects, said: "Only an unsent draft can be removed" };
+      t.orders = t.orders.filter(line => line.id !== action.line);
+      said = `T${t.label}: draft removed`;
       break;
     }
     case "fire": {
       const t = table!;
-      const lines = t.orders.filter((line) => line.status === "sent");
+      const lines = t.orders.filter((line) => line.status === "draft" || line.status === "sent");
+      const conflicts = lines.flatMap(line => {
+        const seats = line.seat === undefined ? t.seats : t.seats.filter(seat => seat.n === line.seat);
+        return seats.flatMap(seat => clashes(dishById(floor, line.dish), seat));
+      });
+      if (conflicts.length) return { floor: refresh(input, now), effects, said: `T${t.label}: ${conflicts.some(hit => hit.severity === "severe") ? "severe allergen conflict" : "recorded dietary restriction"}; ask kitchen before sending` };
       for (const line of lines) line.status = "firing";
+      if (lines.length && (t.state === "seated" || t.state === "open")) t.state = "ordered";
       touch(t, now);
       if (lines.length) effects.push({ kind: "fire", table: t.id, text: `Fire T${t.label}: ${summarizeLines(floor, lines)}` });
       said = lines.length ? `Fired T${t.label}` : `T${t.label}: nothing to fire`;
@@ -425,6 +440,9 @@ export function apply(input: Floor, action: Action, now = input.now): Applied {
     case "serve": {
       const t = table!;
       const lines = t.orders.filter((line) => line.status === "up");
+      const blocked = lines.some(line => t.seats.some(seat =>
+        (line.seat === undefined || line.seat === seat.n) && clashes(dishById(floor, line.dish), seat).length > 0));
+      if (blocked) return { floor: refresh(input, now), effects, said: `T${t.label}: dietary conflict; hold food and ask kitchen` };
       for (const line of lines) line.status = "served";
       if (lines.length && (t.state === "ordered" || t.state === "seated")) t.state = "eating";
       touch(t, now);
@@ -502,6 +520,7 @@ export function apply(input: Floor, action: Action, now = input.now): Applied {
       if (!text) return { floor: refresh(input, now), effects, said: "Nothing to note" };
       const t = table;
       const seat = t && action.seat !== undefined ? t.seats.find((item) => item.n === action.seat) : undefined;
+      if (action.seat !== undefined && !seat) return { floor: refresh(input, now), effects, said: `No guest in seat ${action.seat}` };
       if (t) {
         seat?.notes.push(text);
         touch(t, now);
@@ -650,6 +669,13 @@ export function apply(input: Floor, action: Action, now = input.now): Applied {
       said = message.status === "seen" ? `${channel?.name ?? message.channel}: seen` : message.status === "failed" ? "Not sent" : "";
       break;
     }
+    case "resolve-message": {
+      const message = floor.messages.find((item) => item.id === action.id && item.dir === "out");
+      if (!message) return { floor: refresh(input, now), effects, said: "No outgoing request to complete" };
+      message.resolved = true;
+      said = "Request marked complete by staff";
+      break;
+    }
     case "read": {
       for (const message of floor.messages) {
         if (message.dir !== "in" || message.read) continue;
@@ -668,9 +694,9 @@ export function primaryAction(alert: Alert, floor: Floor): Action {
   const table = alert.table ?? "";
   switch (alert.kind) {
     case "allergy":
-      if (alert.swapTo && alert.dish) {
-        return { type: "swap", table, ...(alert.seat !== undefined ? { seat: alert.seat } : {}), from: alert.dish, to: alert.swapTo };
-      }
+      // Seeing a menu alternative is not kitchen approval. Acknowledge the warning
+      // without changing food or emitting a kitchen instruction. Send/serve guards
+      // still inspect the underlying restrictions after acknowledgement.
       return { type: "ack", alert: alert.id };
     case "food-up":
       return { type: "serve", table };
@@ -698,7 +724,7 @@ export function primaryAction(alert: Alert, floor: Floor): Action {
 /** Glasses wording of `primaryAction`: one or two words beside the tap icon. */
 export function primaryVerb(alert: Alert): string {
   switch (alert.kind) {
-    case "allergy": return alert.swapTo ? "Swap" : "Got it";
+    case "allergy": return "Acknowledge";
     case "food-up": return "Served";
     case "request": return alert.text === "Check" ? "Drop check" : "Done";
     case "check-in": return "Visited";

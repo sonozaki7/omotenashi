@@ -59,7 +59,7 @@ strong, b { font-weight: 650; }
 .nav nav a { color: var(--muted); display: flex; align-items: center; min-height: 44px; font-size: 14px; text-decoration: none; }
 .nav nav a:hover { color: var(--ink); text-decoration: underline; }
 
-.hero { display: grid; gap: 32px; align-items: center; padding-block: 38px 26px; }
+.hero { display: grid; gap: 32px; align-items: start; padding-block: 38px 26px; }
 .hero-copy { position: relative; }
 .kicker { color: var(--vermilion); font: 500 12px/1.5 var(--mono); letter-spacing: .09em; text-transform: uppercase; margin-bottom: 12px; }
 .kicker [lang="ja"] { font-size: 1.1em; letter-spacing: .12em; }
@@ -236,3 +236,29 @@ figcaption { margin-top: 7px; font-size: 13px; }
 .video video { width: 100%; aspect-ratio: 16 / 9; }
 .transcript { margin-top: 10px; }
 .transcript p { margin-bottom: 12px; color: var(--muted); }
+/* The orientation is a snapshot, not a second set of table controls. */
+.orientation { padding: 4px 0 14px; }
+.scenario-picker { display: grid; gap: 6px; }
+.scenario-picker label, .map-heading strong, .guided > span { font-size: 13px; font-weight: 700; }
+.scenario-picker select { width: 100%; min-height: 44px; padding: 9px 40px 9px 12px; border: 1px solid #768197; border-radius: 8px; background: #242e45; color: #f7f3e9; font: 600 14px/1.4 var(--sans); }
+#scenario-detail, .unknown-note, .source-details p { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.map-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-top: 16px; }
+.map-heading span { color: var(--muted); font-size: 12px; }
+.table-map { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0; padding: 0; list-style: none; }
+.table-map li { display: flex; flex-direction: column; min-width: 0; gap: 2px; border: 1px solid #46536b; border-radius: 8px; padding: 8px; background: #202b40; font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
+.table-map li strong { color: #f7f3e9; }
+.table-map li span, .table-map li small { color: #c6cede; }
+.table-map li small { font-size: 11px; }
+.table-map .selected { background: #d6edbf; color: #17341b; border-color: #d6edbf; }
+.table-map .selected strong, .table-map .selected span, .table-map .selected small { color: #17341b; }
+#selection { color: #e4ebff; font-size: 12px; margin: 8px 0; }
+.unknown-note { margin-top: 6px; }
+.guided { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 12px; }
+.guided > span { flex-basis: 100%; }
+.sim .guided button { padding: 6px 9px; font-size: 12px; }
+.source-details { margin-top: 10px; border-top: 1px solid #46536b; }
+.source-details summary { min-height: 44px; display: flex; align-items: center; gap: 8px; color: #dbe3f4; cursor: pointer; font-size: 12px; font-weight: 650; }
+.source-details summary::before { content: "+"; font-size: 18px; }
+.source-details[open] summary::before { content: "−"; }
+.source-details p { padding-bottom: 10px; }
+@media (max-width: 390px) { .table-map { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

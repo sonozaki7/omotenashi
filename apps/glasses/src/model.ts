@@ -4,7 +4,7 @@ import {
   type Action, type Alert, type Dish, type Floor, type GuestTag,
   type Link, type Mode, type Note, type RequestKind, type Seat, type Table, type TeamMessage,
 } from "../../../shared/contract";
-import { COACH_SECTIONS } from "../../../shared/coach";
+import { coachSections } from "../../../shared/coach";
 import { apply, channelById, clashes, dishById, primaryAction, refresh, safeSwap, tableById, unreadCount } from "../../../shared/engine";
 import { ALLERGEN_ICON, REQUEST_ICON, TAG_ICON, isIconId, type IconId } from "../../../shared/icons";
 import { routeUtterance, type VoiceAction } from "../../../shared/intents";
@@ -15,7 +15,7 @@ export type Screen =
   | "now" | "counter" | "table" | "alert" | "settings" | "voice" | "confirm"
   | "course" | "course-actions" | "guest" | "guest-actions" | "allergens" | "severity" | "tags"
   | "menu" | "dish" | "dish-actions" | "order-seats" | "guests" | "requests" | "party-size"
-  | "messages" | "replies" | "message-body" | "channels" | "notes" | "note" | "coach" | "coach-card";
+  | "messages" | "replies" | "message-body" | "channels" | "notes" | "note" | "coach" | "coach-card" | "guest-facts";
 
 interface Frame {
   screen: Screen;
@@ -129,10 +129,12 @@ const STATUS_ICON = { pending: "clock", sent: "check", seen: "checks", failed: "
 const STATUS_LABEL = { pending: "Pending", sent: "Sent", seen: "Seen", failed: "Failed" } as const;
 
 export function statusIcon(message: TeamMessage): IconId {
+  if (message.resolved) return "check";
   return message.dir === "out" ? STATUS_ICON[message.status ?? "pending"] : message.read ? "chat" : "inbox";
 }
 
 export function messageStatus(message: TeamMessage): string {
+  if (message.resolved) return "Done by staff";
   return message.dir === "out" ? STATUS_LABEL[message.status ?? "pending"] : message.read ? "Read" : "New";
 }
 
@@ -201,6 +203,18 @@ function restrictionLabel(seat: Seat): string {
     .map((r) => `${ALLERGEN_NAME[r.allergen]} (${r.severity === "pref" ? "prefers no" : r.severity})`).join(", ");
 }
 
+export function guestRecordText(state: State): string {
+  const table = tableById(state.floor, state.ui.table);
+  const seat = table?.seats.find((item) => item.n === state.ui.seat);
+  if (!seat) return "No guest assigned to this seat.";
+  const captured = state.floor.notes.filter((note) => note.table === table!.id && note.seat === seat.n);
+  const records = seat.notes.filter((note) => !captured.some((item) => item.text === note));
+  return [...records, ...(seat.prefs?.length ? [`Prior venue record: ${seat.prefs.join(", ")}. Confirm it still applies.`] : []),
+    ...captured.map((note) => `Staff note this shift: ${note.text}`),
+    ...(!records.length && !captured.length && !seat.prefs?.length ? ["Not recorded: preferences, history and source. Ask the guest; do not assume."] : []),
+    "A note is a record of what was said, not kitchen clearance."].join("\n\n");
+}
+
 function guestEntry(table: Table, seat: Seat): Entry {
   return {
     label: `S${seat.n}${seat.name ? ` ${seat.name}` : ""}${seat.done ? " - clear" : ""}`,
@@ -238,15 +252,15 @@ function tableEntries(floor: Floor, table: Table): Entry[] {
   const id = table.id;
   const rows: Entry[] = [];
   for (const alert of floor.alerts.filter((item) => item.table === id && item.kind === "allergy")) {
-    rows.push({ action: primaryAction(alert, floor), label: alert.swapTo ? `Swap S${alert.seat}: ${dishById(floor, alert.swapTo)?.short}` : `Hold S${alert.seat}: check with chef`, icon: "alert", alert });
+    rows.push({ action: primaryAction(alert, floor), label: `Hold S${alert.seat}: check with kitchen`, icon: "alert", alert });
   }
   const up = table.orders.filter((line) => line.status === "up");
   if (up.length && !servingHold(floor, table)) rows.push({ action: { type: "serve", table: id }, label: `Mark served (${up.length})`, icon: "cloche" });
   for (const request of table.requests) {
     rows.push({ action: request.kind === "check" ? { type: "check", table: id } : { type: "done-request", table: id, kind: request.kind }, label: request.kind === "check" ? "Drop check" : `Done: ${REQUEST_NAME[request.kind]}`, icon: REQUEST_ICON[request.kind] });
   }
-  const sent = table.orders.filter((line) => line.status === "sent").length;
-  if (sent) rows.push({ action: { type: "fire", table: id }, label: `Fire (${sent})`, icon: "fire" });
+  const sent = table.orders.filter((line) => line.status === "draft" || line.status === "sent").length;
+  if (sent) rows.push({ action: { type: "fire", table: id }, label: `Send reviewed order (${sent})`, detail: "Check guest, dish and dietary requests first.", icon: "fire" });
   if (table.state === "open") {
     rows.push({ label: "Seat party", icon: "guests", open: { screen: "party-size", table: id } });
   } else if (table.state === "check") {
@@ -315,6 +329,7 @@ export function entries(state: State): Entry[] {
       })),
     ];
     case "dish-actions": return dish ? [
+      ...(table && ui.index !== undefined && table.orders[ui.index]?.status === "draft" ? [{ label: "Remove unsent draft", icon: "back", action: { type: "remove-draft", table: table.id, line: table.orders[ui.index]!.id } } as const] : []),
       ...(table && !dish.out ? [{ label: "Add to order", icon: "ordered", open: { screen: "order-seats", table: table.id, subject: dish.id } } as const] : []),
       ...(!dish.out ? [{ label: "Mark out for tonight", icon: "out", action: { type: "out", dish: dish.id } } as const] : []),
     ] : [];
@@ -335,7 +350,7 @@ export function entries(state: State): Entry[] {
             ? `S${item.seat} HOLD: ${item.hold}`
             : `S${item.seat} swap: ${item.swap?.short}`,
           icon: item.hold ? "alert" : "swap",
-          detail: item.suggestion ? `Tap: use ${item.suggestion.short}` : item.hold ? "Check with the kitchen before plating." : undefined,
+          detail: item.suggestion ? `After kitchen check: record ${item.suggestion.short}` : item.hold ? "Check with the kitchen before plating." : undefined,
           ...(item.suggestion && counter && from && i > floor.course ? {
             action: { type: "swap", table: counter.id, seat: item.seat, from: from.id, to: item.suggestion.id },
           } : {}),
@@ -353,6 +368,7 @@ export function entries(state: State): Entry[] {
       return [
         ...(floor.mode === "counter" ? [{ label: seat.done ? "Mark eating" : "Mark clear", action: { type: "seat-done", seat: seat.n }, icon: "check" } as const] : []),
         { label: "Guest notes", open: { screen: "notes", ...scope }, icon: "note" },
+        { label: "Where this info came from", open: { screen: "guest-facts", ...scope }, icon: "note" },
         { label: "Add restriction", open: { screen: "allergens", ...scope }, icon: "alert" },
         { label: "Add guest tag", open: { screen: "tags", ...scope }, icon: "vip" },
       ];
@@ -387,7 +403,10 @@ export function entries(state: State): Entry[] {
       if (!message) return [];
       const body: Entry = { label: "Read full message", icon: "ordered", open: { screen: "message-body", subject: message.id, index: 0 } };
       const showBody = message.text.length > 150 || message.text.includes("\n");
-      if (message.dir === "out") return showBody ? [body] : [];
+      if (message.dir === "out") return [
+        ...(showBody ? [body] : []),
+        ...(!message.resolved ? [{ label: "Mark request complete", icon: "check", action: { type: "resolve-message", id: message.id } } as const] : []),
+      ];
       const channel = channelById(floor, message.channel);
       return [
         ...(showBody ? [body] : []),
@@ -397,13 +416,13 @@ export function entries(state: State): Entry[] {
       ];
     }
     case "notes": return [
-      ...(!ui.seat && channelById(floor, "manager") ? [{ label: "Send handover to Manager", icon: "manager", command: { kind: "handover" }, key: "handover" } as const] : []),
+      ...(!ui.seat && channelById(floor, "manager") ? [{ label: `Send handover to ${channelById(floor, "manager")?.name ?? "Manager"}`, icon: "manager", command: { kind: "handover" }, key: "handover" } as const] : []),
       ...orderedNotes(state).map((note): Entry => ({
         label: `${noteWhere(note, floor)} - ${note.text}`, icon: "note",
         open: { screen: "note", table: note.table, seat: note.seat, subject: note.id }, key: note.id,
       })),
     ];
-    case "coach": return COACH_SECTIONS.map((item, section): Entry => ({
+    case "coach": return coachSections(floor.mode).map((item, section): Entry => ({
       label: item.title, icon: "coach", open: { screen: "coach-card", section, index: 0 },
     }));
     case "settings": return [
@@ -595,7 +614,7 @@ function activate(state: State, chosen: Entry, now: number): Step {
     if (ui.screen === "severity") target = back(back(target));
     if (ui.screen === "tags") target = back(target);
     if (ui.screen === "order-seats") target = back(back(back(state)));
-    if (ui.screen === "dish-actions") target = back(state);
+    if (ui.screen === "dish-actions") target = chosen.action.type === "remove-draft" ? back(back(state)) : back(state);
     const result = act(target, chosen.action, now);
     return { ...result, state: floorChanged(result.state, result.state.floor) };
   }
@@ -673,7 +692,10 @@ export function handle(state: State, input: Input, now: number): Step {
       const index = Math.max(0, floor.menu.findIndex((dish) => dish.id === ui.subject));
       return { state: { ...state, ui: { ...ui, subject: floor.menu[clamp(index + delta, floor.menu.length)]?.id } }, commands: [] };
     }
-    if (input.kind === "tap") return { state: open(state, { screen: "dish-actions", subject: ui.subject, table: ui.table }), commands: [] };
+    if (input.kind === "tap") return { state: open(state, { screen: "dish-actions", subject: ui.subject, table: ui.table, index: ui.index }), commands: [] };
+  }
+  if (ui.screen === "guest-facts" && delta) {
+    return { state: { ...state, ui: { ...ui, index: clamp((ui.index ?? 0) + delta, messagePages(guestRecordText(state)).length) } }, commands: [] };
   }
   if (ui.screen === "message-body" && delta) {
     const message = floor.messages.find((item) => item.id === ui.subject);
@@ -681,7 +703,7 @@ export function handle(state: State, input: Input, now: number): Step {
   }
 
   if (ui.screen === "coach-card" && delta) {
-    const cards = COACH_SECTIONS[ui.section ?? 0]?.cards ?? [];
+    const cards = coachSections(floor.mode)[ui.section ?? 0]?.cards ?? [];
     return { state: { ...state, ui: { ...ui, index: clamp((ui.index ?? 0) + delta, cards.length) } }, commands: [] };
   }
 

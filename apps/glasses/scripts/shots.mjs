@@ -15,11 +15,7 @@ const chromePath = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome
 const executablePath = await access(chromePath).then(() => chromePath).catch(() => undefined);
 const server = await createServer({ root: path.resolve(here, ".."), server: { host: "127.0.0.1", port: 0 }, logLevel: "error" });
 await server.listen();
-const expected = [
-  "counter-now", "counter-course", "counter-guest", "counter-allergy", "messages", "message-confirm",
-  "note-confirm", "notes", "coach-steps", "coach-glossary", "floor-now", "floor-table", "floor-dish",
-  "floor-allergy", "floor-words",
-];
+const expected = ["waiter-now", "waiter-table", "waiter-guest", "waiter-note-confirm", "waiter-messages", "waiter-order-draft", "waiter-coach", "waiter-unknown", "waiter-facts"];
 let browser;
 try {
   browser = await chromium.launch({ executablePath, headless: true });

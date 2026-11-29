@@ -1,63 +1,43 @@
-// Dev only: real card layouts and representative Practice snapshots, deterministic for review.
-import { apply, refresh } from "../../../shared/engine";
-import { counterFloor, dinerFloor } from "../../../shared/sample";
-import { hudFor } from "./hud";
-import { ambient, entries, floorChanged, handle, initialUi, type State } from "./model";
-import { paintHud } from "./paint";
-
-const T0 = Date.UTC(2026, 10, 28, 23, 42);
-const d: State = { floor: refresh(dinerFloor(T0), T0), ui: initialUi("floor", "sample") };
-const cFloor = refresh(counterFloor(T0), T0);
-const c: State = { floor: cFloor, ui: { ...initialUi("counter", "sample"), shown: cFloor.alerts.filter((alert) => alert.priority === 4).map((alert) => alert.id) } };
-const clash = floorChanged(d, apply(d.floor, { type: "order", table: "4", seat: 2, dish: "chowder" }, T0).floor);
-const counterAlert = floorChanged({ ...c, ui: { ...c.ui, shown: [] } }, c.floor);
-const focus = (state: State, pattern: RegExp): State => {
-  const cursor = entries(state).findIndex((row) => pattern.test(row.label));
-  if (cursor < 0) throw new Error(`Missing ${pattern} on ${state.ui.screen}`);
-  return { ...state, ui: { ...state.ui, cursor } };
+// Deterministic snapshots of the real waiter app. No simulated camera footage.
+import { apply, refresh } from '../../../shared/engine';
+import { waiterFloor } from '../../../shared/sample';
+import { hudFor } from './hud';
+import { ambient, entries, handle, initialUi, tickUi, type State } from './model';
+import { paintHud } from './paint';
+const T=Date.UTC(2026,10,29,10);
+const base=(floor=waiterFloor(T)):State=>({floor:refresh(floor,T),ui:initialUi('floor','sample',true,false,true)});
+const point=(state:State,pattern:RegExp):State=>{
+ const cursor=entries(state).findIndex(row=>pattern.test(row.label));
+ if(cursor<0) throw new Error(`Missing ${pattern} on ${state.ui.screen}`);
+ return {...state,ui:{...state.ui,cursor}};
 };
-const open = (state: State, pattern: RegExp) => handle(focus(state, pattern), { kind: "tap" }, T0).state;
-const coach = open(c, /^Coach$/);
-let chatFloor = apply(c.floor, { type: "inbox", channel: "kitchen", text: "Uni tray 2 arrives 8:15", from: "Ken" }, T0 - 120_000).floor;
-chatFloor = apply(chatFloor, { type: "inbox", channel: "manager", text: "Walk-in for 2 at 8:30, can we fit them?", from: "Aya" }, T0 - 60_000).floor;
-chatFloor = apply(chatFloor, { type: "message", channel: "sake", text: "Please pour Juyondai for seat 4" }, T0 - 30_000).floor;
-chatFloor = apply(chatFloor, { type: "message-status", id: chatFloor.messages[0]!.id, status: "seen" }, T0).floor;
-const chat = open({ ...c, floor: chatFloor }, /^Messages/);
-const guest = open(c, /^S3 /);
-let noteFloor = apply(c.floor, { type: "note", text: "Reorder nori before tomorrow" }, T0 - 60_000).floor;
-noteFloor = apply(noteFloor, { type: "note", table: "counter", seat: 3, text: "Prefers less rice" }, T0).floor;
-const dinerTable = open(d, /^Table 4$/);
-const dish = open(open(d, /^Menu$/), /^Clam chowder$/);
-
-const shots: [string, State][] = [
-  ["counter-now", focus(c, /^Next:/)],
-  ["counter-course", open(c, /^Next:/)],
-  ["counter-guest", guest],
-  ["counter-allergy", counterAlert],
-  ["messages", focus(chat, /^Manager/)],
-  ["message-confirm", ambient(c, "tell the back two more uni for seat five", T0).state],
-  ["note-confirm", ambient(guest, "note prefers less rice", T0).state],
-  ["notes", focus(open({ ...c, floor: noteFloor }, /^Notes$/), /^Seat 3/)],
-  ["coach-steps", open(coach, /^Omakase steps$/)],
-  ["coach-glossary", { ...open(coach, /^Glossary$/), ui: { ...open(coach, /^Glossary$/).ui, index: 8 } }],
-  ["floor-now", d],
-  ["floor-table", dinerTable],
-  ["floor-dish", dish],
-  ["floor-allergy", clash],
-  ["floor-words", { ...d, ui: { ...d.ui, icons: false } }],
+const open=(state:State,pattern:RegExp)=>handle(point(state,pattern),{kind:'tap'},T).state;
+const start=base();
+const table=open(start,/^Table 4$/);
+const guest=open(open(table,/^Guests$/),/^S2 /);
+const preview=ambient(guest,'note table 4 seat 2 prefers dressing on the side',T).state;
+const saved=tickUi(preview,T+3_000).state;
+let chat=apply(saved.floor,{type:'message',channel:'kitchen',table:'4',seat:2,text:'Table 4 seat 2 asks about dairy in tomato soup'},T).floor;
+chat=apply(chat,{type:'message-status',id:chat.messages[0]!.id,status:'seen'},T+1).floor;
+chat=apply(chat,{type:'inbox',channel:'kitchen',table:'4',seat:2,from:'Ken',text:'Checking ingredients and shared prep. Please wait for confirmation.'},T+2).floor;
+const draft=apply(saved.floor,{type:'order',table:'4',seat:1,dish:'salmon'},T).floor;
+const coach=open(start,/^Coach$/);
+const coachRow=entries(coach).findIndex(row=>row.open?.screen==='coach-card');
+const coachCard=handle({...coach,ui:{...coach.ui,cursor:coachRow}},{kind:'tap'},T).state;
+const unknown=open(open(open(base(waiterFloor(T,'walk-in')),/^Table 3$/),/^Guests$/),/^S1/);
+const shots:[string,State][]=[
+ ['waiter-now',point(start,/^Table 4$/)],['waiter-table',table],['waiter-guest',saved],
+ ['waiter-note-confirm',preview],['waiter-messages',open(base(chat),/^Messages/)],
+ ['waiter-order-draft',point(open(base(draft),/^Table 4$/),/^Send reviewed/)],
+ ['waiter-coach',coachCard],['waiter-unknown',unknown],
 ];
-
-const root = document.querySelector("#shots")!;
-for (const [name, state] of shots) {
-  const figure = document.createElement("figure");
-  const canvas = document.createElement("canvas");
-  canvas.width = 576;
-  canvas.height = 288;
-  canvas.id = name;
-  const caption = document.createElement("figcaption");
-  caption.textContent = name;
-  figure.append(canvas, caption);
-  root.append(figure);
-  paintHud(canvas.getContext("2d")!, hudFor(state, T0 + 400));
+// Guest facts are opened through its actions, rather than inserting a fake screen.
+shots.push(['waiter-facts',open(handle(saved,{kind:'tap'},T).state,/^Where this info/)]);
+const root=document.querySelector('#shots')!;
+for(const [name,state] of shots){
+ const figure=document.createElement('figure'),canvas=document.createElement('canvas');
+ canvas.width=576;canvas.height=288;canvas.id=name;
+ const caption=document.createElement('figcaption');caption.textContent=name;
+ paintHud(canvas.getContext('2d')!,hudFor(state,T));figure.append(canvas,caption);root.append(figure);
 }
-document.body.dataset.ready = "1";
+document.body.dataset.ready='1';

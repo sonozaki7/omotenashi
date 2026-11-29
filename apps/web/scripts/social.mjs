@@ -41,14 +41,14 @@ try {
       <div>
         <header><img src="${data("../../../apps/site/favicon.svg", "image/svg+xml")}" alt="">Omotenashi</header>
         <h1>Eyes on your guests.<br><em>Details in view.</em></h1>
-        <p>See the next course, guest preferences and service cues on Even G2.</p>
+        <p>Help a new waiter learn, remember requests and work with the team.</p>
         <small>omotenashi.qolso.com</small>
       </div>
       <div class="screens">
-        <p><span>Omakase</span><span>01</span></p>
-        <img alt="Omakase display" src="${hud("counter-course", "counter-now")}">
-        <p><span>Diner</span><span>02</span></p>
-        <img alt="Diner display" src="${hud("floor-now", "floor-table")}">
+        <p><span>Harbor Table</span><span>01</span></p>
+        <img alt="Waiter guest card" src="${hud("waiter-guest")}">
+        <p><span>Learn together</span><span>02</span></p>
+        <img alt="Waiter Coach card" src="${hud("waiter-coach")}">
       </div>
     </main>`);
   await page.evaluate(() => document.fonts.ready);

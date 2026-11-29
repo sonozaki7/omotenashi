@@ -6,7 +6,9 @@
 import type { Action, Floor, Link, Mode } from "../../../shared/contract";
 import { apply, channelById, refresh } from "../../../shared/engine";
 import { handoverText } from "../../../shared/handover";
-import { sampleFloor, sampleScript } from "../../../shared/sample";
+import { sampleFloor, sampleScript, waiterFloor, waiterScript } from "../../../shared/sample";
+
+export type WaiterVariation = "first-shift" | "regular" | "walk-in" | "busy-service";
 
 export interface Heard {
   text: string;
@@ -57,12 +59,12 @@ export class SampleSource implements FloorSource {
   private timer: ReturnType<typeof setInterval> | undefined;
   private listener: ((floor: Floor) => void) | undefined;
   private phrase = 0;
-  private readonly demoReplies = new Set<string>();
+  private readonly demoReplies = new Map<string, string>();
   private readonly handovers = new Set<string>();
 
-  constructor(private mode: Mode, private readonly clock: () => number = Date.now) {
+  constructor(private mode: Mode, private readonly clock: () => number = Date.now, private variation?: WaiterVariation) {
     this.startedAt = clock();
-    this.current = refresh(sampleFloor(mode, this.startedAt), this.startedAt);
+    this.current = refresh(mode === "floor" && variation ? waiterFloor(this.startedAt, variation) : sampleFloor(mode, this.startedAt), this.startedAt);
   }
 
   floor(): Floor {
@@ -82,7 +84,7 @@ export class SampleSource implements FloorSource {
 
   /** Fire due script steps; refresh timers once a minute boundary passes. */
   tick(now = this.clock()): void {
-    const script = sampleScript(this.mode);
+    const script = this.mode === "floor" && this.variation ? waiterScript(this.variation) : sampleScript(this.mode);
     const minuteTurned = Math.floor(now / 60_000) !== Math.floor(this.current.now / 60_000);
     let changed = false;
     while (this.fired < script.length && now - this.startedAt >= script[this.fired]!.at) {
@@ -100,13 +102,15 @@ export class SampleSource implements FloorSource {
         this.current = apply(this.current, { type: "message-status", id: message.id, status: "sent" }, now).floor;
         changed = true;
       }
-      if (age >= 7_000 && this.demoReplies.delete(message.id)) {
+      const reply = this.demoReplies.get(message.id);
+      if (age >= 7_000 && reply) {
+        this.demoReplies.delete(message.id);
         const room = channelById(this.current, message.channel);
-        this.current = apply(this.current, { type: "inbox", channel: message.channel, text: "Got it, thanks.", from: room?.name, table: message.table, seat: message.seat }, now).floor;
+        this.current = apply(this.current, { type: "inbox", channel: message.channel, text: reply, from: room?.name, table: message.table, seat: message.seat }, now).floor;
         changed = true;
       }
     }
-    for (const id of this.demoReplies) if (!this.current.messages.some((message) => message.id === id)) this.demoReplies.delete(id);
+    for (const id of this.demoReplies.keys()) if (!this.current.messages.some((message) => message.id === id)) this.demoReplies.delete(id);
     if (changed || minuteTurned) {
       this.current = refresh(this.current, now);
       this.listener?.(this.current);
@@ -117,8 +121,18 @@ export class SampleSource implements FloorSource {
 
   async act(action: Action, optimistic: Floor): Promise<void> {
     const id = optimistic.messages[0]?.id;
-    if (action.type === "message" && id && !this.current.messages.some((message) => message.id === id)
-      && /\?\s*$/.test(action.text)) this.demoReplies.add(id);
+    if (action.type === "message" && id && !this.current.messages.some((message) => message.id === id)) {
+      const where = action.table ? `table ${action.table}` : "your request";
+      const reply = !this.variation ? "Got it, thanks."
+        : action.channel === "kitchen" && /dairy|allerg|shellfish|gluten/i.test(action.text)
+          ? "Ken: Checking ingredients and shared prep. Please wait for confirmation."
+          : action.channel === "kitchen" && /dressing/i.test(action.text)
+            ? `Ken: Dressing on the side for ${where}. Request received.`
+            : action.channel === "host" ? `Mei: I am coming to ${where}. Stay with the guests.`
+              : action.channel === "bar" ? `Jun: Drinks request for ${where} received.`
+                : "Request acknowledged. I will check and follow up.";
+      this.demoReplies.set(id, reply);
+    }
     this.current = optimistic;
   }
 
@@ -155,13 +169,19 @@ export class SampleSource implements FloorSource {
     return this.restart();
   }
 
+  async setVariation(variation: WaiterVariation): Promise<Floor> {
+    this.variation = variation;
+    this.mode = "floor";
+    return this.restart();
+  }
+
   async restart(): Promise<Floor> {
     this.startedAt = this.clock();
     this.fired = 0;
     this.phrase = 0;
     this.demoReplies.clear();
     this.handovers.clear();
-    this.current = refresh(sampleFloor(this.mode, this.startedAt), this.startedAt);
+    this.current = refresh(this.mode === "floor" && this.variation ? waiterFloor(this.startedAt, this.variation) : sampleFloor(this.mode, this.startedAt), this.startedAt);
     return this.current;
   }
 }

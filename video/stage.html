@@ -10,7 +10,7 @@
   <main id="stage">
     <header>
       <p class="brand"><span aria-hidden="true"></span> Omotenashi</p>
-      <p class="proof">Practice data · the real app, in a simulator</p>
+      <p class="proof">Fictional venue and guests · simulated services, messages and glasses · no live vendor or hardware connection</p>
     </header>
     <section id="feature">
       <div class="heading">
@@ -18,15 +18,16 @@
         <h1 id="title"></h1>
       </div>
       <div class="showcase">
-        <div class="display">
+        <section id="orientation" hidden></section>
+        <div class="display" id="glasses-display">
           <div class="lens"><canvas aria-label="Live rendering of the glasses display"></canvas></div>
           <div class="under">
-            <p class="eyebrow">Even G2 view <span class="ghost">/</span> 576 × 288</p>
+            <p class="eyebrow">Wearer’s glasses <span class="ghost">/</span> simulated display</p>
             <p id="gesture" hidden></p>
             <p id="heard" hidden></p>
           </div>
         </div>
-        <aside id="board" aria-label="Practice context"></aside>
+        <aside id="board" aria-label="Off-glasses explainer and team simulator"></aside>
       </div>
     </section>
     <section id="card" hidden>

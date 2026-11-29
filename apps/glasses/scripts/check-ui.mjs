@@ -5,14 +5,14 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { preview } from "vite";
-import { sampleFloor } from "../../../shared/sample.ts";
+import { waiterFloor } from "../../../shared/sample.ts";
 
 const server = await preview({ root: resolve("."), build: { outDir: "dist-even" }, logLevel: "error", preview: { host: "127.0.0.1", port: 0 } });
 const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const browser = await chromium.launch({ executablePath: existsSync(chrome) ? chrome : undefined });
 try {
   const base = server.resolvedUrls.local[0];
-  const floor = sampleFloor("counter", Date.now());
+  const floor = waiterFloor(Date.now());
   const errors = [];
   for (const [telegram, label] of [["configured", "Telegram configured"], ["unlinked", "Cloud · No Telegram"], ["dry-run", "Cloud · No Telegram"]]) {
     const page = await browser.newPage();
@@ -37,9 +37,9 @@ try {
       assert.deepEqual(failures, [], `${telegram}: ${width}px containment`);
       assert.equal(await page.locator("#link").getAttribute("role"), "status");
       await page.locator("#say-input").focus();
-      await page.keyboard.type("note seat 3 prefers less rice");
+      await page.keyboard.type("note table 4 seat 2 prefers dressing on the side");
       await page.keyboard.press("Enter");
-      assert.match(await page.locator("#hud").getAttribute("aria-label"), /less rice/i);
+      assert.match(await page.locator("#hud").getAttribute("aria-label"), /dressing on the side/i);
       assert.equal(await page.locator("#say-input").inputValue(), "");
       if (telegram === "unlinked" && width === 320) await page.screenshot({ path: "/tmp/omotenashi-cloud-status-320.png" });
     }

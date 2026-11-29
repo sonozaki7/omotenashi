@@ -404,3 +404,41 @@ test("http: cap message length and limit each device independently", async (t) =
   assert.equal((await app.action({ type: "message", channel: "manager", text: 100 })).status, 400);
   assert.equal((await app.action({ type: "message-status", id: "m1", status: "seen" })).status, 403);
 });
+
+test("http: drafting never posts; only explicit send reaches the kitchen and severe conflicts remain blocked", async (t) => {
+  const provider = bot();
+  const app = await http(t, { telegram: provider.telegram });
+  const draftResponse = await app.action({ type: "order", table: "1", seat: 1, dish: "salmon" });
+  assert.equal(draftResponse.status, 200);
+  const drafted = (await draftResponse.json()) as { floor: Floor; effects: unknown[] };
+  assert.deepEqual(drafted.effects, []);
+  assert.equal(drafted.floor.tables.find(table => table.id === "1")?.orders.at(-1)?.status, "draft");
+  assert.equal(provider.calls.length, 0, "neither a ticket nor a Telegram message leaves a draft");
+  await app.action({ type: "fire", table: "1" });
+  await eventually(() => provider.calls.length === 1);
+  assert.equal(provider.calls[0]?.body.chat_id, "-10010");
+  assert.match(String(provider.calls[0]?.body.text), /Salmon/);
+  await app.action({ type: "fire", table: "1" });
+  assert.equal(provider.calls.length, 1, "a repeated send cannot fire the same line again");
+
+  const response = await app.action({ type: "order", table: "4", seat: 2, dish: "chowder" });
+  const conflict = (await response.json()) as { floor: Floor };
+  const alert = conflict.floor.alerts.find(item => item.kind === "allergy" && item.table === "4")!;
+  await app.action({ type: "ack", alert: alert.id });
+  const blocked = (await (await app.action({ type: "fire", table: "4" })).json()) as { said: string; effects: unknown[] };
+  assert.match(blocked.said, /severe allergen conflict/);
+  assert.deepEqual(blocked.effects, []);
+  assert.equal(provider.calls.length, 1, "acknowledgement does not approve a substitute or bypass the send block");
+});
+
+test("http: Seen stays open in handover until an explicit staff completion", async (t) => {
+  const app = await http(t);
+  await app.action({ type: "message", channel: "kitchen", table: "4", seat: 2, text: "Please check dairy in the soup" });
+  const message = (await app.floor()).messages.find(item => item.dir === "out")!;
+  app.rooms.act("ROSIES", "floor", { type: "message-status", id: message.id, status: "seen" }, true);
+  assert.match(app.rooms.draftHandover("ROSIES", "floor", true), /follow-up still open: Please check dairy/);
+  const completed = await app.action({ type: "resolve-message", id: message.id });
+  assert.equal(completed.status, 200);
+  assert.equal((await app.floor()).messages.find(item => item.id === message.id)?.resolved, true);
+  assert.doesNotMatch(app.rooms.draftHandover("ROSIES", "floor", true), /follow-up still open: Please check dairy/);
+});

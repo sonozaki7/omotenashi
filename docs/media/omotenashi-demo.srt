@@ -1,113 +1,157 @@
 1
-00:00:00,375 --> 00:00:04,954
-Omotenashi.
-Hospitality, heads up, on Even G2.
+00:00:00,375 --> 00:00:05,325
+At the fictional Harbor Table bistro in
+Yokohama, Aya is starting her first shift.
 
 2
-00:00:05,875 --> 00:00:10,709
-At the sushi counter, the chef can see who's
-still eating, what comes next, and how long
+00:00:05,325 --> 00:00:09,305
+Floor lead Mei is helping her look after table
+four.
 
 3
-00:00:10,709 --> 00:00:12,766
-this course has been out.
+00:00:12,375 --> 00:00:15,850
+This practice uses a normalized TableCheck
+booking snapshot.
 
 4
-00:00:14,875 --> 00:00:19,507
-Golden-eye snapper from Chiba.
-Torch the skin, then serve it with yuzu salt.
+00:00:15,850 --> 00:00:18,939
+The host confirms who actually sits where.
 
 5
-00:00:19,507 --> 00:00:23,496
-The chef has the origin, prep, and words to
-say.
+00:00:18,939 --> 00:00:23,187
+A Notion venue guide supplies the menu and
+service steps.
 
 6
-00:00:24,625 --> 00:00:28,439
-A swipe with the ring brings another guest
-into focus.
+00:00:23,187 --> 00:00:27,012
+Everything here is simulated, with no live
+connections.
 
 7
-00:00:28,439 --> 00:00:33,296
-This guest is left-handed, likes less rice,
-and is celebrating an anniversary.
+00:00:29,375 --> 00:00:31,039
+Table four is seated.
 
 8
-00:00:34,625 --> 00:00:36,078
-Scallop is next.
+00:00:31,039 --> 00:00:35,364
+Dana Rivera is in seat two and has reported a
+shellfish restriction.
 
 9
-00:00:36,078 --> 00:00:40,435
-Seat three has a severe shellfish allergy, so
-the display interrupts.
+00:00:35,364 --> 00:00:41,037
+Her dressing preference is not yet known.
+Aya checks the table before taking an order.
 
 10
-00:00:40,435 --> 00:00:45,506
-The practice menu suggests amberjack.
-The chef taps to record the swap.
+00:00:43,375 --> 00:00:48,966
+Aya opens a short menu and Coach card to
+review the dishes and service steps.
 
 11
-00:00:46,625 --> 00:00:51,094
-Note seat three prefers less rice.
-There are three seconds to say cancel.
+00:00:48,966 --> 00:00:53,509
+The guide supports her training; the kitchen
+still checks dietary questions.
 
 12
-00:00:51,094 --> 00:00:54,955
-If nobody cancels, the note is saved for that
-seat.
+00:00:55,375 --> 00:00:57,945
+Dana asks for dressing on the side.
 
 13
-00:00:56,625 --> 00:00:59,286
-Tell the back two more uni for seat five.
+00:00:57,945 --> 00:01:02,123
+Aya says, note table four seat two prefers
+dressing on the side.
 
 14
-00:00:59,286 --> 00:01:03,095
-The chef sees the kitchen mark it seen, then
-gets a reply.
+00:01:02,123 --> 00:01:06,007
+The note is previewed, then saved to Dana's
+guest card.
 
 15
-00:01:08,625 --> 00:01:09,923
-New to the counter?
+00:01:09,375 --> 00:01:12,504
+Dana asks about dairy in the tomato soup.
 
 16
-00:01:09,923 --> 00:01:13,038
-Coach shows how to serve a piece and what to
-say.
+00:01:12,504 --> 00:01:18,067
+Aya says, tell the kitchen table four seat two
+asks about dairy in tomato soup.
 
 17
-00:01:13,038 --> 00:01:15,984
-Look up aburi, a quick sear, in the glossary.
+00:01:18,067 --> 00:01:21,894
+The simulated message identifies the guest and
+the question.
 
 18
-00:01:20,625 --> 00:01:25,063
-On the diner floor, a chowder order clashes
-with a guest's shellfish allergy.
+00:01:23,375 --> 00:01:28,205
+Seen means the kitchen acknowledged the
+message, not that the soup is safe.
 
 19
-00:01:25,063 --> 00:01:29,851
-The server can record the swap, then check
-what's next at table four.
+00:01:28,205 --> 00:01:33,725
+Ken replies that the stock is vegetable, but
+he still needs to check the garnish and
 
 20
-00:01:33,625 --> 00:01:36,423
-Message housekeeping.
-Room four twelve needs towels.
+00:01:33,725 --> 00:01:36,146
+preparation.
+The question remains open.
 
 21
-00:01:36,423 --> 00:01:41,319
-The same flow works for another team, without
-pulling out a phone.
+00:01:37,375 --> 00:01:40,601
+For seat one, Aya adds salmon to the order.
 
 22
-00:01:44,625 --> 00:01:50,079
-Back at the counter, one tap sends the manager
-a handover: the course, the allergy swap, the
+00:01:40,601 --> 00:01:44,150
+It is a draft: nothing goes to the kitchen
+yet.
 
 23
-00:01:50,079 --> 00:01:53,317
-note on seat three, and anything still open.
+00:01:44,150 --> 00:01:47,404
+Dana's dietary question is separate and still
+unresolved.
 
 24
-00:01:54,625 --> 00:01:58,231
-Every guest, every course, every allergy.
-Heads up.
+00:01:49,375 --> 00:01:52,862
+Once ready, Aya explicitly sends the order to
+the kitchen.
+
+25
+00:01:52,862 --> 00:01:58,600
+Only now is the salmon ticket sent.
+The app does not choose a substitute for Dana.
+
+26
+00:02:00,375 --> 00:02:03,781
+The same practice can handle a walk-in without
+a booking.
+
+27
+00:02:03,781 --> 00:02:08,425
+No saved preference does not mean no
+preference: ask the guest and record only what
+
+28
+00:02:08,425 --> 00:02:09,704
+they share.
+
+29
+00:02:11,375 --> 00:02:15,806
+Back at table four, Aya hands over the
+dressing preference and the open dairy
+
+30
+00:02:15,806 --> 00:02:16,439
+question.
+
+31
+00:02:16,439 --> 00:02:20,904
+Mei can follow up with Ken before anyone gives
+Dana an answer.
+
+32
+00:02:23,375 --> 00:02:26,114
+Omotenashi helps people learn and work
+together.
+
+33
+00:02:26,114 --> 00:02:31,598
+It supports the team; it does not replace the
+kitchen's expertise or its checks.
