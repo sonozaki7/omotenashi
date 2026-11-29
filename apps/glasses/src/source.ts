@@ -78,14 +78,15 @@ export class SampleSource implements FloorSource {
   }
 
   start(onFloor: (floor: Floor) => void): void {
-    this.listener = onFloor;
     this.stop();
+    this.listener = onFloor;
     this.timer = setInterval(() => this.tick(), 1000);
   }
 
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = undefined;
+    this.listener = undefined;
   }
 
   /** Fire due script steps; refresh timers once a minute boundary passes. */
@@ -280,8 +281,8 @@ export class CloudSource implements FloorSource {
   }
 
   start(onFloor: (floor: Floor) => void): void {
-    this.listener = onFloor;
     this.stop();
+    this.listener = onFloor;
     this.timer = setInterval(() => {
       if (this.writing || this.polling) return;
       this.polling = true;
@@ -294,6 +295,8 @@ export class CloudSource implements FloorSource {
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = undefined;
+    this.listener = undefined;
+    this.revision++;
   }
 
   act(action: Action, _optimistic: Floor): Promise<void> {

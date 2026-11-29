@@ -89,3 +89,27 @@ test("customer team action timeout refreshes but never reposts an unknown write"
     globalThis.fetch = original;
   }
 });
+
+test("stopping a cloud source prevents an old in-flight poll replacing the new account view", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalInterval = globalThis.setInterval;
+  const floor = new SampleSource("floor").floor();
+  let tick: (() => void) | undefined;
+  let finish: ((response: Response) => void) | undefined;
+  let calls = 0;
+  globalThis.setInterval = ((callback: () => void) => { tick = callback; return 0; }) as unknown as typeof setInterval;
+  globalThis.fetch = async () => {
+    if (++calls === 1) return Response.json({ floor, version: "1" });
+    return new Promise<Response>(done => { finish = done; });
+  };
+  try {
+    const source = await CloudSource.connect("https://test.invalid", "device-test", "floor");
+    let updates = 0;
+    source.start(() => { updates++; });
+    tick?.();
+    source.stop();
+    finish?.(Response.json({ floor, version: "2" }));
+    await new Promise(done => setTimeout(done, 0));
+    assert.equal(updates, 0);
+  } finally { globalThis.fetch = originalFetch; globalThis.setInterval = originalInterval; }
+});

@@ -17,7 +17,7 @@ This is a compatible customer workflow addition, so the middle (MAJOR) field mov
 ## Local evidence
 
 - Server: 45 tests; strict TypeScript check.
-- Glasses: 56 tests; device bundle.
+- Glasses: 57 tests; device bundle.
 - Real local HTTP + browser journey at 320, 375, 390, 768, 1024 and 1440px: signup, personal save, reload, reader, export, recovery and deletion. No provider calls or production records are used.
 - The same integration check uses the real CloudSource and API together: invalid session rejected, Free venue access rejected, two eligible fictional venues isolated, and no fictional guest data supplied to a real venue.
 - Regression checks cover test/live event separation, sticky refunds, replaced subscriptions, immediate cancellation, usage key/amount/period conflicts and atomic personal-data deletion.

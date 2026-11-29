@@ -110,7 +110,7 @@ try {
         const parent = card.getBoundingClientRect();
         for (const child of card.querySelectorAll('input,textarea,select,button,p,strong')) {
           const box = child.getBoundingClientRect();
-          if (box.width && (box.left < parent.left - 1 || box.right > parent.right + 1)) bad.push(child.tagName);
+          if (box.width && (box.left < parent.left - 1 || box.right > parent.right + 1)) bad.push(`${child.tagName}: ${child.textContent?.slice(0, 60) ?? ''} (${Math.round(box.width)}px in ${Math.round(parent.width)}px)`);
         }
       }
       return bad;
