@@ -36,6 +36,8 @@ try {
       start() { queueMicrotask(() => this.onerror?.()); }
       abort() { this.onend?.(); }
     };
+    // Keep the copy-button check away from the real clipboard.
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { window.copiedText = text; } } });
   });
   const shots = new Set([390, 1280]);
   const widths = [320, 375, 390, 768, 1024, 1280, 1440];
@@ -71,6 +73,8 @@ try {
             }
           }
         }
+        const [free, venue] = [...document.querySelectorAll(".plan")].map((plan) => ({ top: plan.getBoundingClientRect().top, button: plan.querySelector(".button").getBoundingClientRect().top }));
+        if (free.top === venue.top && Math.abs(free.button - venue.button) > 1) failures.push(`Plan buttons are not level: ${free.button} and ${venue.button}`);
         for (const node of details) node.open = false;
         return failures;
       });
@@ -183,6 +187,7 @@ try {
   assert.match(await deviceApp.text(), /name="robots" content="noindex"/, "Real G2 app, not a homepage fallback");
   const video = page.locator("#demo video");
   if (await video.count()) {
+    assert.match(await page.locator("#demo").textContent(), /App walkthrough[\s\S]*fictional Harbor Table shift[\s\S]*Not filmed through glasses/, "The film says what it is");
     const source = await video.locator("source").getAttribute("src");
     const res = await page.request.get(new URL(source, url).href, { headers: { Range: "bytes=0-1" } });
     assert.equal(res.status(), 206, "Video supports seeking");
@@ -205,14 +210,23 @@ try {
   } else {
     assert.equal(await page.getByRole("link", { name: "Watch the demo" }).count(), 0, "Absent video leaves no dead CTA");
   }
-  const planLinks = await page.locator('#plans .button').evaluateAll(links => links.map(link => ({ text: link.textContent.trim(), href: link.getAttribute('href') })));
-  assert.match(planLinks[0].text, /Start free/);
-  assert.equal(planLinks[0].href, '/app/?account=1');
-  assert.match(planLinks[1].text, /Test checkout/);
-  assert.match(await page.locator('.venue-plan .price').textContent(), /\$2\.99.*planned/);
-  assert.match(await page.locator('.venue-plan').textContent(), /30 voice minutes, pooled each month/);
-  assert.equal(planLinks[1].href, '/app/?account=1&plan=venue');
-  assert.match(await page.locator('.venue-plan .plan-note').textContent(), /no real payment or live team activation/i);
+  // Installing, trying in a browser, saving content and testing payment are separate. Each has one name and one
+  // destination: no link can promise one and open another.
+  const links = await page.locator("a[href]").evaluateAll((nodes) => nodes.map((node) => ({
+    text: node.textContent.replace("↗", "").trim(), href: node.getAttribute("href"), button: node.matches(".button"),
+  })));
+  for (const [text, href, count] of [["Install on G2", "/install.html", 4], ["Try in browser", "/app/", 3], ["Save your own content", "/app/?account=1", 2], ["Test Stripe checkout", "/checkout.html", 1]]) {
+    const matches = links.filter((link) => link.text === text || link.href === href).map((link) => `${link.text} -> ${link.href}`);
+    assert.deepEqual(matches, Array(count).fill(`${text} -> ${href}`));
+  }
+  assert.deepEqual(links.filter((link) => /^\/app\/./.test(link.href) && link.href !== "/app/?account=1"), [], "No other way into the app");
+  assert.ok(links.every((link) => link.href !== "/app/?account=1" || !link.button), "The account link stays secondary");
+  assert.ok(links.every((link) => !link.href.includes("stripe.com")), "Payment tests start on the test-only page");
+  assert.deepEqual(await page.locator("#plans .button").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href"))), ["/app/", "/checkout.html"]);
+  assert.match(await page.locator(".plan:not(.venue-plan) .plan-note").textContent(), /Practice needs no account or card/);
+  assert.match(await page.locator(".venue-plan .price").textContent(), /\$2\.99.*planned/);
+  assert.match(await page.locator(".venue-plan").textContent(), /Test only[\s\S]*30 voice minutes, pooled each month/);
+  assert.match(await page.locator(".venue-plan .plan-note").textContent(), /sandbox: no real charge and no live venue activation\. No account needed\. Never enter a real card/);
   // A pressed Coach toggle once drew dark text on its dark deck.
   await page.locator(".practice-drawer").evaluate((node) => { node.open = true; });
   const coachContrast = await page.locator("#coach").evaluate((node) => {
@@ -246,25 +260,86 @@ try {
   await lively.waitForFunction(() => !document.querySelector(".table-art.is-waiting"));
   await lively.close();
 
-  for (const [name, heading] of [["privacy", "Privacy"], ["terms", "Beta terms"]]) {
-    assert.equal(await page.locator(`.foot a[href$="${name}.html"]`).count(), 1, `${name} footer link`);
+  // Static pages. vite preview answers a missing page with the homepage, so check each page's own heading.
+  for (const name of ["privacy", "terms", "install"]) assert.equal(await page.locator(`.foot a[href$="${name}.html"]`).count(), 1, `${name} footer link`);
+  const returned = "checkout.html?result=test-complete";
+  const staticPages = [
+    ["privacy", "privacy.html", "Privacy", /real card/i],
+    ["terms", "terms.html", "Beta terms", /real card/i],
+    ["install", "install.html", "Install on your G2.", /not on a physical G2 or R1 ring/],
+    ["checkout", "checkout.html", "Test checkout. No real charge.", /TEST ONLY[\s\S]*Never enter a real card/],
+    ["checkout-returned", returned, "Test over. No real charge.", /TEST ONLY[\s\S]*Nothing was turned on in Omotenashi: no plan, venue or account/],
+  ];
+  const visit = async (path) => {
+    await page.goto(new URL(path, url).href);
+    await page.evaluate(() => document.fonts.ready);
+  };
+  for (const [name, path, heading, text] of staticPages) {
     for (const width of widths) {
       await page.setViewportSize({ width, height: 844 });
-      await page.goto(new URL(`${name}.html`, url).href);
-      assert.equal(await page.locator("h1").textContent(), heading);
-      assert.equal(await page.evaluate(() => [...document.querySelectorAll("h1, h2, p, li, a")].filter((node) => {
-        const { left, right } = node.getBoundingClientRect();
-        return node.getClientRects().length && !node.matches(".skip") && (left < 0 || right > document.documentElement.clientWidth + 1);
-      }).length), 0, `${name} fits ${width}px`);
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${name} does not scroll sideways at ${width}px`);
+      await visit(path);
+      assert.equal(await page.locator("h1:visible").textContent(), heading);
+      const failures = await page.evaluate(async () => {
+        const failures = [];
+        await Promise.all([...document.images].map((img) => img.decode().catch(() => failures.push(`Image failed: ${img.src}`))));
+        const { clientWidth, scrollWidth } = document.documentElement;
+        if (scrollWidth > clientWidth) failures.push(`Page overflows: ${scrollWidth} > ${clientWidth}`);
+        // The noren may run off a phone's screen. The text, and the white slip with the code or card, may not.
+        for (const node of document.querySelectorAll("h1, h2, p, li, a, button, dt, dd, figcaption, .slip, .slip img")) {
+          if (!node.getClientRects().length || node.matches(".skip")) continue;
+          const slip = node.parentElement.closest(".slip")?.getBoundingClientRect();
+          const { left, right } = slip ?? { left: 0, right: clientWidth };
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          if ([node.getBoundingClientRect(), ...range.getClientRects()].some((rect) => rect.width && (rect.left < left - 1 || rect.right > right + 1)) && !node.matches(".slip")) failures.push(`Outside its space: ${node.textContent.trim().slice(0, 48) || node.nodeName}`);
+        }
+        const slip = document.querySelector(".slip")?.getBoundingClientRect();
+        if (slip && (slip.left < 0 || slip.right > clientWidth)) failures.push("The slip is cut off");
+        const code = document.querySelector(".slip > img");
+        if (code && code.getBoundingClientRect().width < 190) failures.push(`The code is too small to scan easily: ${code.getBoundingClientRect().width}px`);
+        if (document.getAnimations().length) failures.push("Reduced motion still animates");
+        return failures;
+      });
+      assert.deepEqual(failures, [], `${name} at ${width}px`);
+      if (shots.has(width)) await page.screenshot({ path: join(out, `${name}-${width}.png`), fullPage: true });
     }
-    assert.match(await page.locator("main").textContent(), /real card/i);
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.screenshot({ path: join(out, `${name}-1280.png`), fullPage: true });
-    await page.goto(url);
+    assert.match(await page.locator("main").innerText(), text);
+  }
+
+  await visit("install.html");
+  assert.equal(await page.locator(".steps li").count(), 4);
+  assert.match(await page.locator(".steps").textContent(), /Even Hub tab[\s\S]*developer section[\s\S]*Scan QR/);
+  assert.equal(await page.locator(".steps a").getAttribute("href"), "https://hub.evenrealities.com/login");
+  assert.equal(await page.locator('.slip img[src="/media/g2-qr.svg"]').count(), 1);
+  assert.match(await page.locator("main").textContent(), /not a permanent install[\s\S]*isn’t listed in the Even Hub store yet/);
+  assert.deepEqual([...new Set(await page.locator('a[href^="/app/"]').evaluateAll((nodes) => nodes.map((node) => `${node.textContent} -> ${node.getAttribute("href")}`)))], ["Try in browser -> /app/"]);
+  const download = await page.getByRole("link", { name: "Download omotenashi.ehpk" }).getAttribute("href");
+  const version = download.match(/^https:\/\/github\.com\/sonozaki7\/omotenashi\/releases\/download\/v(\d+\.\d+\.\d+)\/omotenashi\.ehpk$/)?.[1];
+  assert.ok(version, "The package is a direct download");
+  assert.ok((await page.locator("#package").textContent()).includes(`Version ${version}`), "The package label matches its link");
+
+  // The only way to Stripe is its test link. A live payment link has no test_ prefix.
+  await visit("checkout.html");
+  assert.deepEqual(await page.locator('a[href*="stripe.com"]').evaluateAll((nodes) => nodes.map((node) => [node.textContent, node.getAttribute("href")])),
+    [["Open Stripe test checkout ↗", "https://buy.stripe.com/test_6oU9AVb2idnn90m3aw6Ri03"]]);
+  assert.equal(await page.locator('form, input, a[href*="account"]').count(), 0, "No account, and no card details are collected here");
+  const checkoutText = await page.locator("main").innerText();
+  for (const phrase of ["4242 4242 4242 4242", "Any future date", "Any 3 digits", "It won’t activate a venue", "you don’t need an Omotenashi account", "Sandbox", "getnightforge.com sandbox", "It isn’t a live Qolso merchant account", "Choose USD to test the listed $2.99 price"]) {
+    assert.ok(checkoutText.includes(phrase), `Checkout says: ${phrase}`);
+  }
+  await page.locator("#copy").click();
+  assert.equal(await page.evaluate(() => window.copiedText), "4242424242424242");
+  assert.equal(await page.locator("#copy").textContent(), "Copied");
+  // Anyone can open the return address, so it never says a payment worked or that anything is on.
+  await visit(returned);
+  assert.doesNotMatch(await page.locator("main").innerText(), /success|thank you|welcome|payment (complete|received)|subscribed|activated|now active/i);
+  assert.equal(await page.locator('a[href*="stripe.com"]:visible').count(), 0);
+  for (const query of ["?result=success", "?result=", "?session_id=example"]) {
+    await visit(`checkout.html${query}`);
+    assert.equal(await page.locator("h1:visible").textContent(), "Test checkout. No real charge.", `${query} is ignored`);
   }
   assert.deepEqual(errors, [], "Browser or asset errors");
-  console.log(`Passed 14 home layouts, 14 policy-page layouts, motion checks and the simulator smoke test. Screenshots: ${out}`);
+  console.log(`Passed ${2 * widths.length} home layouts, ${staticPages.length * widths.length} static-page layouts, link, install, test-checkout and motion checks, and the simulator smoke test. Screenshots: ${out}`);
 } finally {
   await browser?.close();
   await server?.close();

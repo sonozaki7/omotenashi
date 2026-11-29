@@ -2,13 +2,10 @@
   "name": "omotenashi-video",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13.0" },
-  "scripts": {
-    "build": "node --disable-warning=ExperimentalWarning scripts/render.mjs",
-    "typecheck": "node ../apps/glasses/node_modules/typescript/bin/tsc --noEmit"
+  "engines": {
+    "node": ">=22.13.0"
   },
-  "devDependencies": {
-    "playwright": "1.65.0",
-    "vite": "8.3.6"
+  "scripts": {
+    "build": "node scripts/render.mjs"
   }
 }

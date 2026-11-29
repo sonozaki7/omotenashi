@@ -20,7 +20,7 @@ Aya can review a local draft order before explicitly sending a kitchen request. 
 
 All guests and records are fictional. The TableCheck booking is a normalized sample, not a live connection. Public Practice and the film use bundled menu/guide records and simulated Telegram replies. Separately, an owner-only service has verified actual Notion menu import and real Telegram sends, replies and Seen acknowledgements in three groups. A public app test sent a kitchen request and displayed a real Seen acknowledgement and owner reply. The connected app requires a private room code; the bot is not open anonymously. There is no real POS integration. A guest's dietary note is not clearance, and the app does not guarantee allergy safety or choose a safe substitute.
 
-The browser demo needs no account or cloud connection. The film uses real app code with scripted speech and receipts, not live microphone, Telegram or hardware footage. Physical G2 testing has not been performed.
+The browser demo needs no account or cloud connection. The current 39-second film uses actual browser Practice captures plus a labelled earlier real owner-demo Telegram reply; it is not live-microphone or physical hardware footage. Physical G2 testing has not been performed.
 
 ## Tracks
 
@@ -28,7 +28,7 @@ The browser demo needs no account or cloud connection. The film uses real app co
 
 - **Main:** Messaging & News — team requests, acknowledgements and follow-up; Practice is simulated, with a separately verified real Telegram round trip.
 - **Second:** AI Assistants & Work — service learning and handover; real Notion menu import is verified; Calendar is fixture-tested only.
-- **Special prize:** Best Telegram integration — the dedicated bot has a verified real send/reply/Seen round trip. The public Practice and film still use simulated receipts; do not present them as live evidence.
+- **Special prize:** Best Telegram integration — the dedicated bot has a verified real send/reply/Seen round trip. Public Practice receipts are simulated. The current film’s labelled historical real owner-demo reply is separate from Practice and not physical glasses evidence.
 
 ## Links
 
@@ -36,7 +36,7 @@ The browser demo needs no account or cloud connection. The film uses real app co
 |---|---|
 | Repository | https://github.com/sonozaki7/omotenashi |
 | Website and simulator | https://omotenashi.qolso.com |
-| Scripted main film | https://omotenashi.qolso.com/media/omotenashi-demo.mp4 |
+| Current 39-second cinematic film | https://omotenashi.qolso.com/media/omotenashi-demo.mp4 |
 | Separate live Telegram acknowledgement and reply | https://omotenashi.qolso.com/media/omotenashi-live-telegram.mp4 (recording begins after delivery) |
 | App package | `omotenashi.ehpk` on the [latest release](https://github.com/sonozaki7/omotenashi/releases/latest) |
 | Glasses app QR | https://omotenashi.qolso.com/#g2 (opens https://omotenashi.qolso.com/app/) |
@@ -55,9 +55,9 @@ The public app sent a kitchen request and displayed the real Telegram Seen ackno
 
 ## Owner's final check
 
-- Open the website, watch the 2:32 film, and try a note and the order draft/send journey.
+- Open the website, watch the 39-second film, and try a note.
 - Download `omotenashi.ehpk` from release **v0.3.0**. Even portal beta upload is optional and is not claimed here.
-- Keep the fictional-data, Practice-versus-connected-service and hardware limitations in the entry. Do not present the existing film as live Telegram evidence. Do not publish the private team code.
+- Keep the fictional-data, Practice-versus-connected-service and hardware limitations in the entry. Only the labelled historical owner-demo scene is real Telegram footage; the remaining Practice is fictional. Do not publish the private team code.
 - Keep the connected demo private; do not publish its room code. Do not claim production persistence or billing.
 - Review the DoraHacks entry and press **Submit** yourself. No submission has been made by the agent.
 

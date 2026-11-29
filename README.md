@@ -24,13 +24,13 @@ Aya can also prepare an order locally, review the draft, and explicitly send a k
 - The booking is a **normalized fictional TableCheck snapshot**, not raw API data or a live connector. Real TableCheck API access is neither implemented nor approved; production access would require merchant authorization and a data processing agreement.
 - Practice uses a bundled fictional menu and service guide. A separate owner-connected service now reads **17 actual Notion menu records** from a dedicated Harbor Table area, including descriptions, pairings and training tips. The wider Coach service guide is still bundled; Google Calendar remains fixture-tested only.
 - Shift notes come from the guest's explicit words entered by the waiter. Source notes and unknown fields remain distinct; the demo does not invent guest history.
-- Telegram replies and receipts in **Practice and the film** remain simulated. The separate **@omotenashi_harbor_demo_bot** and dedicated Kitchen, Floor lead and Bar groups are real. Actual sends, Seen acknowledgements and owner replies were verified in all three groups through the isolated service. The public app was also verified sending a kitchen request and showing a real Seen acknowledgement and owner reply. Access requires a private room code; the bot is not open anonymously. See the separate [live acknowledgement and reply recording](https://omotenashi.qolso.com/media/omotenashi-live-telegram.mp4), which begins after the message was delivered. See [live connector evidence and access](docs/LIVE-DEMO.md).
+- Telegram replies and receipts in **Practice** remain simulated. The current short film also includes a clearly labelled earlier real owner-demo reply. The separate **@omotenashi_harbor_demo_bot** and dedicated Kitchen, Floor lead and Bar groups are real. Actual sends, Seen acknowledgements and owner replies were verified in all three groups through the isolated service. The public app was also verified sending a kitchen request and showing a real Seen acknowledgement and owner reply. Access requires a private room code; the bot is not open anonymously. See the separate [live acknowledgement and reply recording](https://omotenashi.qolso.com/media/omotenashi-live-telegram.mp4), which begins after the message was delivered. See [live connector evidence and access](docs/LIVE-DEMO.md).
 
 A reported restriction or guest note is not verified dietary clearance. The app does not guarantee allergy safety or automatically select a safe substitute. The kitchen and venue must follow their own checks.
 
 ## Evidence and limitations
 
-The film uses real app code with a fixed clock and scripted speech and receipts; it is not footage of a live microphone, Telegram connection or physical hardware. No physical G2 testing has been performed. The earlier counter experience remains a secondary compatibility mode, not evidence for the waiter scenario. The **0.3.0** connected demo and its submission package remain preserved as historical evidence. The **0.4.0 customer beta** adds durable accounts and personal content, account recovery/export/deletion, and a Free reader. The dedicated connected demo remains owner-only and fictional. This beta is not a production restaurant deployment or a physical-hardware certification.
+The current 39-second film uses actual public browser Practice captures and one labelled earlier real owner-demo Telegram reply. It is silent, uses typed input and is not physical hardware or live-microphone footage. No physical G2 testing has been performed. The earlier counter experience remains a secondary compatibility mode, not evidence for the waiter scenario. The **0.3.0** connected demo and its submission package remain preserved as historical evidence. The **0.4.0 customer beta** adds durable accounts and personal content, account recovery/export/deletion, and a Free reader. The dedicated connected demo remains owner-only and fictional. This beta is not a production restaurant deployment or a physical-hardware certification.
 
 ## Customer beta and pricing
 
@@ -66,6 +66,6 @@ npm run pack
 npm run video
 ```
 
-The browser and glasses app share service logic with the film and server. See [deployment notes](deploy/README.md) and [voice notes](docs/voice.md) for details. Proposed venue pricing is not implemented; there is no billing.
+The browser and glasses app share service logic with the film and server. See [deployment notes](deploy/README.md) and [voice notes](docs/voice.md) for details. Public pricing and a direct Stripe test checkout are available; no real charges or live venue activation are enabled. Practice needs no account.
 
 MIT. See [LICENSE](LICENSE). Not affiliated with Even Realities, TableCheck, Telegram, Notion, Google or Anthropic.

@@ -1,0 +1,49 @@
+{
+  "samples": [
+    {
+      "time": 2.176,
+      "paused": false,
+      "frames": 70,
+      "dropped": 0
+    },
+    {
+      "time": 6.0977,
+      "paused": false,
+      "frames": 188,
+      "dropped": 0
+    },
+    {
+      "time": 12.078,
+      "paused": false,
+      "frames": 367,
+      "dropped": 0
+    },
+    {
+      "time": 16.1027,
+      "paused": false,
+      "frames": 488,
+      "dropped": 0
+    },
+    {
+      "time": 23.088,
+      "paused": false,
+      "frames": 697,
+      "dropped": 0
+    },
+    {
+      "time": 30.1247,
+      "paused": false,
+      "frames": 908,
+      "dropped": 0
+    },
+    {
+      "time": 36.0916,
+      "paused": false,
+      "frames": 1087,
+      "dropped": 0
+    }
+  ],
+  "errors": [],
+  "completed": true,
+  "duration": 39
+}

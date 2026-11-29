@@ -412,7 +412,9 @@ el.apiForm.addEventListener("submit", (event) => {
 // Keyboard in the browser preview: arrows = swipe, Enter = tap, Escape/Backspace = double tap, Space = hold.
 let spaceDown = false;
 window.addEventListener("keydown", (event) => {
-  if (event.target instanceof HTMLInputElement) return;
+  // Form controls and disclosures keep their native keyboard behavior. In particular,
+  // Space while editing a training draft must not start the glasses microphone.
+  if (event.target instanceof Element && event.target.closest('input, textarea, select, button, a, summary, [contenteditable="true"], [role="textbox"]')) return;
   if (personalReader.active) return;
   const map: Record<string, Input> = {
     ArrowUp: { kind: "up" }, ArrowDown: { kind: "down" }, Enter: { kind: "tap" }, Escape: { kind: "double" }, Backspace: { kind: "double" },
@@ -499,6 +501,10 @@ async function setCustomerTeam(session: CustomerSession | undefined) {
     if (generation === sourceGeneration) notify("Paid venue team is not connected. Practice remains available.");
   }
 }
+
+// Practice opens immediately; account setup is optional, and explicit account links reveal it.
+const customerAccess = document.querySelector<HTMLDetailsElement>("#customer-access");
+if (customerAccess && (new URLSearchParams(location.search).get("account") === "1" || saved(CUSTOMER_SESSION_KEY))) customerAccess.open = true;
 
 mountCustomerPanel({
   container: el.customerPanel,

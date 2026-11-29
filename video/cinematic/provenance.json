@@ -1,0 +1,111 @@
+{
+  "version": "0.4.1",
+  "durationSeconds": 39,
+  "audio": "silent; no audio track",
+  "productCapture": "actual public browser; fictional Practice data; no physical glasses",
+  "practice": {
+    "raw": "raw/practice-take.mp4",
+    "utcStart": "2026-11-29T18:25:00.349Z",
+    "coachCut": [
+      2,
+      11
+    ],
+    "previewCut": [
+      25.1,
+      27.6
+    ],
+    "savedCut": [
+      39,
+      47
+    ],
+    "crop": [
+      1068,
+      360,
+      1536,
+      768
+    ],
+    "cropMeaning": "actual display only; surrounding controls and idle navigation omitted; no UI text recolored/redrawn",
+    "syntheticCursor": false,
+    "events": "raw/events.json"
+  },
+  "counter": {
+    "raw": "raw/counter-take.mp4",
+    "utcStart": "2026-11-29T18:29:29.329Z",
+    "cut": [
+      16,
+      23
+    ],
+    "crop": [
+      854,
+      360,
+      1172,
+      586
+    ],
+    "action": "acknowledged a warning only; no allergy cleared"
+  },
+  "telegram": {
+    "original": "../../docs/media/omotenashi-live-telegram.mp4",
+    "sourceRelease": "v0.3.0",
+    "cut": [
+      37,
+      44
+    ],
+    "crop": [
+      56,
+      164,
+      588,
+      328
+    ],
+    "ownerActingAsKitchen": true,
+    "differentDietaryQuestion": true,
+    "requestSentBeforeSourceRecording": true,
+    "questionResolved": false
+  },
+  "art": {
+    "procedural": "brand_compositor.py",
+    "norenAndDishSource": "../../design/site-art",
+    "fonts": [
+      "assets/OFL-Inter.txt",
+      "assets/OFL-Instrument-Serif.txt"
+    ],
+    "paidServices": false
+  },
+  "files": {
+    "raw/coach.mp4": {
+      "sha256": "490f687e29ad0e076aa5be24aa12aaccf648b201339756f195a241a788e15c2e",
+      "bytes": 550775
+    },
+    "raw/counter-take.mp4": {
+      "sha256": "f25fa201ec1cdbc75c8634621d148d7ffadaaccfd0debb51233ac0ce084e49b8",
+      "bytes": 1941385
+    },
+    "raw/counter.mp4": {
+      "sha256": "53250b2c582e1d6c5991fd75332b03fab23bb025172a4a296659cd44868d2cf3",
+      "bytes": 104175
+    },
+    "raw/events.json": {
+      "sha256": "30810c249de81b7924d845884ef54330484a28630e9bce8091857c4852ad10a9",
+      "bytes": 1404
+    },
+    "raw/note-preview.mp4": {
+      "sha256": "7c94c5c3f480e934afb70490bc48a63d2b5327653a8a299c7526dc5a3e43c6d6",
+      "bytes": 96743
+    },
+    "raw/note-saved.mp4": {
+      "sha256": "5cd6e3c3a281a9dc26b9b934b15e732021217f89e47ca2ad5b42c69de2f7dc6a",
+      "bytes": 407302
+    },
+    "raw/partial-first-take.mp4": {
+      "sha256": "f1f5fac098c1f885421f4f488dad7c381dcb1061f4ee8d1e71190d10a991a1a3",
+      "bytes": 3700447
+    },
+    "raw/practice-take.mp4": {
+      "sha256": "bbf5e829d7688ffcf88bf2c091469ce3e2560bad0f8cadc7fb0fd1404f358ea3",
+      "bytes": 5366680
+    },
+    "raw/telegram-display.mp4": {
+      "sha256": "2e58ba65e6188061c480733006580a58b8c868b8d529b4efecac0bfc9a877b28",
+      "bytes": 66307
+    }
+  }
+}

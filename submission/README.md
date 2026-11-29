@@ -9,7 +9,7 @@ The app source, website, backend, deployment instructions and demo evidence are 
 | Installable Even Hub package, version 0.3.0 | [omotenashi.ehpk](omotenashi.ehpk) |
 | Red project icon used for the persistent Telegram bot avatar | [omotenashi-telegram.png](../brand/omotenashi-telegram.png) |
 | Original red vector artwork | [favicon.svg](../apps/site/favicon.svg) |
-| Main 2:32 Practice film | [omotenashi-demo.mp4](../docs/media/omotenashi-demo.mp4) |
+| Current 39-second cinematic film | [omotenashi-demo.mp4](../docs/media/omotenashi-demo.mp4) |
 | Practice teaser | [omotenashi-teaser.mp4](../docs/media/omotenashi-teaser.mp4) |
 | Main-film subtitles | [omotenashi-demo.srt](../docs/media/omotenashi-demo.srt) |
 | Separate actual Telegram acknowledgement/reply recording | [omotenashi-live-telegram.mp4](../docs/media/omotenashi-live-telegram.mp4) |
@@ -29,7 +29,7 @@ shasum -a 256 -c submission/SHA256SUMS.txt
 
 ## What is real, and what remains simulated
 
-The public API and private-code connected app were verified with 17 actual Notion menu records and real Telegram send/Seen/reply round trips in the dedicated Kitchen, Bar and Floor lead groups. The live clip begins after delivery, is cropped for privacy and shortens idle time. It was recorded before the bot's red avatar was applied; the current bot uses the red icon linked above. The main film and public Practice remain scripted fictional training. No physical G2/R1, real microphone, restaurant-staff trial, TableCheck/POS connection or allergy-safety guarantee is claimed for this release.
+The public API and private-code connected app were verified with 17 actual Notion menu records and real Telegram send/Seen/reply round trips in the dedicated Kitchen, Bar and Floor lead groups. The live clip begins after delivery, is cropped for privacy and shortens idle time. It was recorded before the bot's red avatar was applied; the current bot uses the red icon linked above. Public Practice is fictional training. The current main film combines real browser Practice captures with a labelled crop from the earlier real owner-demo reply. No physical G2/R1, real microphone, restaurant-staff trial, TableCheck/POS connection or allergy-safety guarantee is claimed for this release.
 
 ## Bot branding
 
@@ -48,3 +48,9 @@ shasum -a 256 -c submission/SHA256SUMS-0.4.0.txt
 ```
 
 It adds Free account content/reader and the optional local Codex / Claude curriculum workflow. See [quick AI setup](../docs/AI-WORK-SETUP.md) and [release evidence and limits](../docs/release-0.4.0.md). The original `omotenashi.ehpk`, original checksums, films and 0.3.0 proof above remain unchanged historical artifacts. Physical G2/R1 remains unverified; Stripe is test-only.
+
+## 0.4.1 cinematic / easier entry
+
+[Current installable package](omotenashi-0.4.1.ehpk) opens Practice without account setup. An optional Free-account disclosure opens only on request or a remembered sign-in. [Install instructions](../apps/site/install.html) separate the Even Hub developer QR from a browser try-out. [Test checkout](../apps/site/checkout.html) opens a direct Stripe test Payment Link without creating an Omotenashi account. A complete $2.99 test-card payment was verified; its disposable subscription was canceled and test customer deleted. No live venue activation or real charges.
+
+The current [39-second silent main film](../docs/media/omotenashi-demo.mp4), [source](../video/cinematic/), [provenance](../video/cinematic/provenance.json) and [QA](../video/cinematic/QA.md) replace the old green/narrated film at the same public URL. The old 0.3.0 package and release remain historical, not current app installation instructions. `SHA256SUMS.txt` checks the current repository media; `SHA256SUMS-0.4.1.txt` checks the new package.

@@ -1,0 +1,78 @@
+{
+  "size": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "brand": "Omotenashi",
+  "accent": "#c44127",
+  "background": [
+    "#fffaf3",
+    "#fffaf3"
+  ],
+  "scenes": [
+    {
+      "kind": "title",
+      "style": "intro",
+      "duration": 4
+    },
+    {
+      "kind": "product",
+      "style": "coach",
+      "duration": 7,
+      "media": "raw/coach.mp4",
+      "in": 1,
+      "evidence": "real-public-browser-practice",
+      "step": "01 / AYA\u2019S FIRST SHIFT",
+      "title": "Know the\nnext step.",
+      "subtitle": "Coach puts a short prompt\nright in the display."
+    },
+    {
+      "kind": "product",
+      "style": "preview",
+      "duration": 2.4,
+      "media": "raw/note-preview.mp4",
+      "in": 0,
+      "evidence": "real-public-browser-practice",
+      "step": "02 / A GUEST\u2019S PREFERENCE",
+      "title": "\u201cDressing\non the side.\u201d",
+      "subtitle": "Preview the note first.\nCancel it if it\u2019s wrong."
+    },
+    {
+      "kind": "product",
+      "style": "saved",
+      "duration": 6.6,
+      "media": "raw/note-saved.mp4",
+      "in": 0,
+      "evidence": "real-public-browser-practice",
+      "step": "03 / ONE LESS THING TO REMEMBER",
+      "title": "Right guest.\nRight detail.",
+      "subtitle": "Dana\u2019s preference stays\non her guest card."
+    },
+    {
+      "kind": "product",
+      "style": "reply",
+      "duration": 7,
+      "media": "raw/telegram-display.mp4",
+      "in": 0,
+      "evidence": "historical-real-owner-telegram-0.3.0"
+    },
+    {
+      "kind": "product",
+      "style": "counter",
+      "duration": 6,
+      "media": "raw/counter.mp4",
+      "in": 0,
+      "evidence": "real-public-browser-counter-practice",
+      "step": "BEYOND THE BISTRO",
+      "title": "At the counter,\ntoo.",
+      "subtitle": "Keep seats and the\nnext course in view.",
+      "caption": "Actual Omakase Practice screen. Fictional service."
+    },
+    {
+      "kind": "end",
+      "style": "end",
+      "duration": 6
+    }
+  ]
+}

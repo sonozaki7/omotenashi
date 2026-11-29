@@ -1,157 +1,27 @@
 1
-00:00:00,375 --> 00:00:05,325
-At the fictional Harbor Table bistro in
-Yokohama, Aya is starting her first shift.
+00:00:00,000 --> 00:00:04,000
+Your first shift. A little calmer. A realistic story at fictional Harbor Table. Browser app footage, not filmed through glasses.
 
 2
-00:00:05,325 --> 00:00:09,305
-Floor lead Mei is helping her look after table
-four.
+00:00:04,000 --> 00:00:11,000
+Aya’s first shift: Coach shows a short next-step prompt in the actual Practice display.
 
 3
-00:00:12,375 --> 00:00:15,850
-This practice uses a normalized TableCheck
-booking snapshot.
+00:00:11,000 --> 00:00:13,400
+Dana at table 4, seat 2 asks for dressing on the side. The typed note appears in a preview before saving.
 
 4
-00:00:15,850 --> 00:00:18,939
-The host confirms who actually sits where.
+00:00:13,400 --> 00:00:20,000
+The saved preference is on Dana’s guest card. This is fictional Practice, using the real app.
 
 5
-00:00:18,939 --> 00:00:23,187
-A Notion venue guide supplies the menu and
-service steps.
+00:00:20,000 --> 00:00:27,000
+A separate earlier owner-demo: a real Telegram kitchen reply returns to the app. The owner acts as kitchen. This different dietary question is not cleared; wait for confirmation.
 
 6
-00:00:23,187 --> 00:00:27,012
-Everything here is simulated, with no live
-connections.
+00:00:27,000 --> 00:00:33,000
+At the omakase counter too: seats and next course appear in the actual fictional Practice display.
 
 7
-00:00:29,375 --> 00:00:31,039
-Table four is seated.
-
-8
-00:00:31,039 --> 00:00:35,364
-Dana Rivera is in seat two and has reported a
-shellfish restriction.
-
-9
-00:00:35,364 --> 00:00:41,037
-Her dressing preference is not yet known.
-Aya checks the table before taking an order.
-
-10
-00:00:43,375 --> 00:00:48,966
-Aya opens a short menu and Coach card to
-review the dishes and service steps.
-
-11
-00:00:48,966 --> 00:00:53,509
-The guide supports her training; the kitchen
-still checks dietary questions.
-
-12
-00:00:55,375 --> 00:00:57,945
-Dana asks for dressing on the side.
-
-13
-00:00:57,945 --> 00:01:02,123
-Aya says, note table four seat two prefers
-dressing on the side.
-
-14
-00:01:02,123 --> 00:01:06,007
-The note is previewed, then saved to Dana's
-guest card.
-
-15
-00:01:09,375 --> 00:01:12,504
-Dana asks about dairy in the tomato soup.
-
-16
-00:01:12,504 --> 00:01:18,067
-Aya says, tell the kitchen table four seat two
-asks about dairy in tomato soup.
-
-17
-00:01:18,067 --> 00:01:21,894
-The simulated message identifies the guest and
-the question.
-
-18
-00:01:23,375 --> 00:01:28,205
-Seen means the kitchen acknowledged the
-message, not that the soup is safe.
-
-19
-00:01:28,205 --> 00:01:33,725
-Ken replies that the stock is vegetable, but
-he still needs to check the garnish and
-
-20
-00:01:33,725 --> 00:01:36,146
-preparation.
-The question remains open.
-
-21
-00:01:37,375 --> 00:01:40,601
-For seat one, Aya adds salmon to the order.
-
-22
-00:01:40,601 --> 00:01:44,150
-It is a draft: nothing goes to the kitchen
-yet.
-
-23
-00:01:44,150 --> 00:01:47,404
-Dana's dietary question is separate and still
-unresolved.
-
-24
-00:01:49,375 --> 00:01:52,862
-Once ready, Aya explicitly sends the order to
-the kitchen.
-
-25
-00:01:52,862 --> 00:01:58,600
-Only now is the salmon ticket sent.
-The app does not choose a substitute for Dana.
-
-26
-00:02:00,375 --> 00:02:03,781
-The same practice can handle a walk-in without
-a booking.
-
-27
-00:02:03,781 --> 00:02:08,425
-No saved preference does not mean no
-preference: ask the guest and record only what
-
-28
-00:02:08,425 --> 00:02:09,704
-they share.
-
-29
-00:02:11,375 --> 00:02:15,806
-Back at table four, Aya hands over the
-dressing preference and the open dairy
-
-30
-00:02:15,806 --> 00:02:16,439
-question.
-
-31
-00:02:16,439 --> 00:02:20,904
-Mei can follow up with Ken before anyone gives
-Dana an answer.
-
-32
-00:02:23,375 --> 00:02:26,114
-Omotenashi helps people learn and work
-together.
-
-33
-00:02:26,114 --> 00:02:31,598
-It supports the team; it does not replace the
-kitchen's expertise or its checks.
+00:00:33,000 --> 00:00:39,000
+Care is in the small things. Try a shift, free. No account needed for Practice. Always check dietary needs with your kitchen.

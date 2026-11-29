@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Test checkout — Omotenashi</title>
+    <meta name="description" content="Try the planned Venue pilot checkout in Stripe’s sandbox. Test only: no real charge and no venue activation." />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="media/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="legal.css" />
+    <link rel="stylesheet" href="guide.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap top"><a class="brand" href="./"><img src="favicon.svg" width="30" height="30" alt="" />Omotenashi</a><a href="./#plans">Plans</a></header>
+    <main class="wrap" id="main" tabindex="-1">
+      <div class="task">
+        <div class="task-head">
+          <p class="tag solid">TEST ONLY</p>
+          <div data-when="start">
+            <h1>Test checkout. <em>No real charge.</em></h1>
+            <p class="intro">Try Stripe’s sandbox for the planned Venue pilot. It won’t activate a venue, and you don’t need an Omotenashi account.</p>
+          </div>
+          <div data-when="returned" hidden>
+            <h1>Test over. <em>No real charge.</em></h1>
+            <p class="intro">You’re back from Stripe’s sandbox. Nothing was turned on in Omotenashi: no plan, venue or account.</p>
+          </div>
+        </div>
+        <div class="door">
+          <div class="noren">
+            <img class="noren-rod" src="media/art/noren-rod.webp" width="1900" height="61" alt="" />
+            <img class="noren-panel noren-left" src="media/art/noren-left.webp" width="599" height="1644" alt="" />
+            <img class="noren-panel noren-mid" src="media/art/noren-mid.webp" width="599" height="1183" alt="" />
+            <img class="noren-panel noren-right" src="media/art/noren-right.webp" width="599" height="1644" alt="" />
+            <div class="slip">
+              <div class="slip-body" data-when="start">
+                <p class="slip-title">Stripe test card</p>
+                <p class="card-number" id="card-number">4242 4242 4242 4242</p>
+                <dl>
+                  <div><dt>Expiry</dt><dd>Any future date</dd></div>
+                  <div><dt>CVC</dt><dd>Any 3 digits</dd></div>
+                </dl>
+                <button type="button" id="copy" hidden><span aria-live="polite">Copy card number</span></button>
+              </div>
+              <div class="slip-body" data-when="returned" hidden>
+                <p class="slip-title">Test only</p>
+                <dl>
+                  <div><dt>Real charge</dt><dd>None</dd></div>
+                  <div><dt>Plan</dt><dd>Not active</dd></div>
+                  <div><dt>Venue</dt><dd>Not active</dd></div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="task-body">
+          <div data-when="start">
+            <div class="cta"><a class="button primary" href="https://buy.stripe.com/test_6oU9AVb2idnn90m3aw6Ri03">Open Stripe test checkout <span aria-hidden="true">↗</span></a></div>
+            <p class="fine">Opens buy.stripe.com. <strong>Never enter a real card.</strong></p>
+          </div>
+          <div class="cta" data-when="returned" hidden><a class="button primary" href="/app/">Try in browser <span aria-hidden="true">↗</span></a><a class="text-link" href="checkout.html">Test again</a></div>
+        </div>
+      </div>
+
+      <div class="rules">
+        <section>
+          <h2>On Stripe’s page</h2>
+          <div>
+            <p>Look for the <strong>Sandbox</strong> label at the top. If it’s missing, close the page. The name beside it, getnightforge.com sandbox, is the Stripe test account we use. It isn’t a live Qolso merchant account.</p>
+            <p>Use a made-up name and email. Leave “Save my information” unticked, and don’t use Link, Apple Pay or Google Pay.</p>
+          </div>
+        </section>
+        <section>
+          <h2>The price</h2>
+          <p>Choose <strong>USD</strong> to test the listed $2.99 price. Stripe may show another currency first. The button says “Subscribe”, but this is a test, so there’s no real subscription to cancel.</p>
+        </section>
+        <section>
+          <h2>After the test</h2>
+          <p>Stripe brings you back here. Even if it says the test worked, no plan, venue or account is turned on in Omotenashi.</p>
+        </section>
+        <section>
+          <h2>What Stripe keeps</h2>
+          <p>Stripe may keep whatever you enter, so make it all up. Read more in <a href="privacy.html">Privacy</a>.</p>
+        </section>
+      </div>
+    </main>
+    <footer class="wrap"><a href="./">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/sonozaki7/omotenashi/issues">Support</a></footer>
+    <script>
+      // Stripe returns here with ?result=test-complete. Anyone can open that address, so it proves nothing:
+      // the page only says what a test can't do, and never that a payment worked.
+      if (new URLSearchParams(location.search).get("result") === "test-complete") {
+        for (const node of document.querySelectorAll("[data-when]")) node.hidden = node.dataset.when !== "returned";
+        document.title = "Test over — Omotenashi";
+      }
+
+      const copy = document.querySelector("#copy");
+      const label = copy.firstElementChild;
+      const number = document.querySelector("#card-number");
+      let reset;
+      copy.hidden = false;
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(number.textContent.replaceAll(" ", ""));
+          label.textContent = "Copied";
+        } catch {
+          // No clipboard access: select the number so it can be copied by hand.
+          getSelection().selectAllChildren(number);
+          label.textContent = "Selected. Now copy it";
+        }
+        clearTimeout(reset);
+        reset = setTimeout(() => { label.textContent = "Copy card number"; }, 3000);
+      });
+    </script>
+  </body>
+</html>

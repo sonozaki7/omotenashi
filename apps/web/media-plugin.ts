@@ -3,6 +3,7 @@ import type { Plugin } from "vite";
 
 const originalMedia = new URL("../../docs/media/", import.meta.url);
 const demo = "omotenashi-demo.mp4";
+const filmVersion = "0.4.1"; // Fixed-name public film URL; bust prior green-film caches.
 const poster = "omotenashi-demo-poster.jpg";
 const captions = "media/omotenashi-demo.vtt";
 const srt = "omotenashi-demo.srt";
@@ -75,10 +76,10 @@ export function mediaPlugin(): Plugin {
               return `<figure><img src="${path}" ${attr}width="${width}" height="${height}" loading="lazy" decoding="async" /><figcaption>${caption}</figcaption></figure>`;
             })
           .replace(" data-demo></video>", () => {
-            const posterAttr = media.has(`media/${poster}`) ? ` poster="media/${poster}"` : "";
+            const posterAttr = media.has(`media/${poster}`) ? ` poster="media/${poster}?v=${filmVersion}"` : "";
             const track = media.has(captions) ?
-              `<track kind="captions" src="${captions}" srclang="en" label="English" default />` : "";
-            return `${posterAttr}><source src="media/${demo}" type="video/mp4" />${track}<a href="media/${demo}">Download the demo video</a></video>`;
+              `<track kind="captions" src="${captions}?v=${filmVersion}" srclang="en" label="Scene descriptions" />` : "";
+            return `${posterAttr}><source src="media/${demo}?v=${filmVersion}" type="video/mp4" />${track}<a href="media/${demo}?v=${filmVersion}">Download the demo video</a></video>`;
           })
           .replace("<!-- demo:transcript -->", transcript ?
             `<details class="disclosure transcript"><summary>Read the demo transcript</summary>${transcript}</details>` : "");

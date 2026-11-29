@@ -1,0 +1,60 @@
+{
+  "capture": {
+    "id": "d197de5c-0883-4bf2-8aec-4a05a2a065bc-ee45025f-95bb-46a3-bd38-2ed3df7a5431-mp4",
+    "tabId": "tab_r_3be5976d-8ae6-43a8-91b5-36cd52e7c6f5",
+    "path": "/Users/so/.t3/userdata/attachments/d197de5c-0883-4bf2-8aec-4a05a2a065bc-ee45025f-95bb-46a3-bd38-2ed3df7a5431-mp4.mp4",
+    "mimeType": "video/mp4",
+    "sizeBytes": 5366680,
+    "createdAt": "2026-11-29T18:25:50.501Z",
+    "toolIcon": {
+      "_tag": "website",
+      "pageUrl": "https://omotenashi.qolso.com/"
+    }
+  },
+  "recorderStartedAt": "2026-11-29T18:25:00.349Z",
+  "canvas": {
+    "bottom": 564.765625,
+    "height": 384.546875,
+    "left": 533.8984375,
+    "right": 1303,
+    "top": 180.21875,
+    "width": 769.1015625,
+    "x": 533.8984375,
+    "y": 180.21875
+  },
+  "endedAt": 1795976750637,
+  "events": [
+    {
+      "epochMs": 1795976683763,
+      "type": "click",
+      "x": 0.8708333333333333,
+      "y": 0.967
+    },
+    {
+      "epochMs": 1795976700685,
+      "type": "click",
+      "x": 0.3972222222222222,
+      "y": 0.075
+    },
+    {
+      "epochMs": 1795976701080,
+      "type": "click",
+      "x": 0.7986111111111112,
+      "y": 0.84
+    },
+    {
+      "epochMs": 1795976724815,
+      "type": "click",
+      "x": 0.8652777777777778,
+      "y": 0.978
+    },
+    {
+      "epochMs": 1795976737617,
+      "type": "click",
+      "x": 0.45,
+      "y": 0.075
+    }
+  ],
+  "height": 1000,
+  "width": 1440
+}

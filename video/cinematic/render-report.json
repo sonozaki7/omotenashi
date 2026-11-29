@@ -1,0 +1,35 @@
+{
+  "output": "docs/media/omotenashi-demo.mp4",
+  "frames": 1170,
+  "duration": 39.0,
+  "size": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "audio": [],
+  "decoded_without_errors": true,
+  "visual_review": "required; not an automatic quality certification",
+  "sources": [
+    {
+      "path": "raw/coach.mp4",
+      "evidence": "real-public-browser-practice"
+    },
+    {
+      "path": "raw/note-preview.mp4",
+      "evidence": "real-public-browser-practice"
+    },
+    {
+      "path": "raw/note-saved.mp4",
+      "evidence": "real-public-browser-practice"
+    },
+    {
+      "path": "raw/telegram-display.mp4",
+      "evidence": "historical-real-owner-telegram-0.3.0"
+    },
+    {
+      "path": "raw/counter.mp4",
+      "evidence": "real-public-browser-counter-practice"
+    }
+  ]
+}

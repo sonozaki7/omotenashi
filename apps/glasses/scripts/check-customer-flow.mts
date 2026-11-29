@@ -92,6 +92,11 @@ try {
       await panel.getByText('Voice memo added to your draft. Review, then save or export for Codex / Claude.', { exact: true }).waitFor();
       assert.match(await panel.locator('textarea').inputValue(), /Review the menu before service/);
     }
+    if (width === 320) {
+      await panel.locator('textarea').fill('');
+      await panel.locator('textarea').pressSequentially('A calm first shift');
+      assert.equal(await panel.locator('textarea').inputValue(), 'A calm first shift', 'Typing spaces in a training draft never triggers ring controls or microphone capture');
+    }
     const before = ownerActions;
     await page.locator('#say-input').fill('note table 4 seat 2 keep this private');
     await page.locator('#say-input').press('Enter');

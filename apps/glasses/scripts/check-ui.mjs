@@ -22,6 +22,12 @@ try {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${base}?room=CHECK`);
       await page.waitForFunction(expected => document.querySelector("#link")?.textContent === expected, label);
+      assert.equal(await page.locator("#customer-access").evaluate(node => node.open), false, "Practice never requires opening account setup");
+      assert.equal(await page.locator("#hud").isVisible(), true, "First-time visitors see the app immediately");
+      await page.locator("#customer-access > summary").focus();
+      await page.keyboard.press("Enter");
+      assert.equal(await page.locator("#customer-access").evaluate(node => node.open), true, "Optional account setup opens from the keyboard");
+      await page.keyboard.press("Enter");
       await page.locator("details.connect").evaluate(node => { node.open = true; });
       assert.equal(await page.locator("#room-input").getAttribute("type"), "password", "shared access codes stay masked");
       assert.match(await page.locator("#connection-warning").textContent(), /real Telegram messages.*stored on the server/);
@@ -31,6 +37,7 @@ try {
         for (const parent of document.querySelectorAll(".top, .card")) {
           const bounds = parent.getBoundingClientRect();
           for (const child of parent.querySelectorAll("button, input, p, canvas")) {
+            if (!child.getClientRects().length) continue; // Closed disclosures have no painted descendants.
             const box = child.getBoundingClientRect();
             if (box.left < bounds.left - 1 || box.right > bounds.right + 1) failures.push(child.id || child.tagName);
           }
@@ -48,6 +55,10 @@ try {
     }
     await page.close();
   }
+  const explicit = await browser.newPage();
+  await explicit.goto(`${base}?account=1`);
+  assert.equal(await explicit.locator("#customer-access").evaluate(node => node.open), true, "Explicit account links open account setup");
+  await explicit.close();
   assert.deepEqual(errors, []);
   console.log("Device UI: 3 connection states × 6 widths; containment, accessible status and typed-note flow passed.");
 } finally {
