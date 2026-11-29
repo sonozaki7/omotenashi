@@ -1,0 +1,134 @@
+[
+  {
+    "file": "asr-input.wav",
+    "seconds": 174.0,
+    "peak": 0.853485107421875,
+    "clippedSamples": 0
+  },
+  {
+    "file": "narration-174s.wav",
+    "seconds": 174.0,
+    "peak": 0.85198974609375,
+    "clippedSamples": 0
+  },
+  {
+    "file": "source-00.wav",
+    "seconds": 8.578333333333333,
+    "peak": 0.49639892578125,
+    "clippedSamples": 0
+  },
+  {
+    "file": "source-01.wav",
+    "seconds": 15.909,
+    "peak": 0.48638916015625,
+    "clippedSamples": 0
+  },
+  {
+    "file": "source-02.wav",
+    "seconds": 15.5805,
+    "peak": 0.45947265625,
+    "clippedSamples": 0
+  },
+  {
+    "file": "source-03.wav",
+    "seconds": 14.875875,
+    "peak": 0.46807861328125,
+    "clippedSamples": 0
+  },
+  {
+    "file": "source-04.wav",
+    "seconds": 17.402791666666666,
+    "peak": 0.453125,
+    "clippedSamples": 0
+  },
+  {
+    "file": "source-05.wav",
+    "seconds": 17.092166666666667,
+    "peak": 0.4783935546875,
+    "clippedSamples": 0
+  },
+  {
+    "file": "source-06.wav",
+    "seconds": 19.257,
+    "peak": 0.587432861328125,
+    "clippedSamples": 0
+  },
+  {
+    "file": "source-07.wav",
+    "seconds": 18.451,
+    "peak": 0.53460693359375,
+    "clippedSamples": 0
+  },
+  {
+    "file": "source-08.wav",
+    "seconds": 7.8682083333333335,
+    "peak": 0.376495361328125,
+    "clippedSamples": 0
+  },
+  {
+    "file": "source-09.wav",
+    "seconds": 10.194833333333333,
+    "peak": 0.422119140625,
+    "clippedSamples": 0
+  },
+  {
+    "file": "voice-00.wav",
+    "seconds": 12.0,
+    "peak": 0.7242431640625,
+    "clippedSamples": 0
+  },
+  {
+    "file": "voice-01.wav",
+    "seconds": 22.0,
+    "peak": 0.7147216796875,
+    "clippedSamples": 0
+  },
+  {
+    "file": "voice-02.wav",
+    "seconds": 18.0,
+    "peak": 0.663848876953125,
+    "clippedSamples": 0
+  },
+  {
+    "file": "voice-03.wav",
+    "seconds": 18.0,
+    "peak": 0.6785888671875,
+    "clippedSamples": 0
+  },
+  {
+    "file": "voice-04.wav",
+    "seconds": 22.0,
+    "peak": 0.658843994140625,
+    "clippedSamples": 0
+  },
+  {
+    "file": "voice-05.wav",
+    "seconds": 20.0,
+    "peak": 0.689300537109375,
+    "clippedSamples": 0
+  },
+  {
+    "file": "voice-06.wav",
+    "seconds": 21.0,
+    "peak": 0.85198974609375,
+    "clippedSamples": 0
+  },
+  {
+    "file": "voice-07.wav",
+    "seconds": 20.0,
+    "peak": 0.774627685546875,
+    "clippedSamples": 0
+  },
+  {
+    "file": "voice-08.wav",
+    "seconds": 9.0,
+    "peak": 0.542022705078125,
+    "clippedSamples": 0
+  },
+  {
+    "file": "voice-09.wav",
+    "seconds": 12.0,
+    "peak": 0.602813720703125,
+    "clippedSamples": 0
+  }
+]

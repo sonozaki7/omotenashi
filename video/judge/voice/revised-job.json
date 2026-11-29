@@ -1,0 +1,30 @@
+{
+  "model": "/Users/so/Desktop/Project/pinpoint/demo/film/.models/kokoro-v1.0.onnx",
+  "voices": "/Users/so/Desktop/Project/pinpoint/demo/film/.models/voices-v1.0.bin",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "lang": "en-us",
+  "result": "voice/revised-durations.json",
+  "lines": [
+    {
+      "id": "0",
+      "text": "Harbor Table is our fictional demo bistro. The account, cloud saving, and assistant calls are real. Meet Aya, starting her first shift.",
+      "out": "voice/source-00.wav"
+    },
+    {
+      "id": "1",
+      "text": "Start with a free account. This is the public sign-up flow. An account lets Aya save training and notes across visits. Practice is also available without signing up. Keep the account recovery secret private; never share it with guests or show it on screen.",
+      "out": "voice/source-01.wav"
+    },
+    {
+      "id": "4",
+      "text": "Now import the prepared training, review the content, and save it to the live account. The helper runs on a computer; this is not hosted, one-click generation or an API key inside the glasses. The lessons should reflect the venue source, with a person checking the result.",
+      "out": "voice/source-04.wav"
+    },
+    {
+      "id": "5",
+      "text": "Reloading confirms the lesson is saved. Even AI gives conversational help. Omotenashi adds a seat-by-seat service workflow, with training, guest notes, and team acknowledgements kept separate from resolved requests. Aya can return to the lesson whenever she needs it.",
+      "out": "voice/source-05.wav"
+    }
+  ]
+}

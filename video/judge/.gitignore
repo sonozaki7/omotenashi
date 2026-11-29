@@ -1,0 +1,5 @@
+processed/
+render-output/
+review/
+__pycache__/
+*.pyc

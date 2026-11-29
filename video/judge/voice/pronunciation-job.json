@@ -1,0 +1,22 @@
+{
+  "model": "/Users/so/Desktop/Project/pinpoint/demo/film/.models/kokoro-v1.0.onnx",
+  "voices": "/Users/so/Desktop/Project/pinpoint/demo/film/.models/voices-v1.0.bin",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "lang": "en-us",
+  "result": "voice/pronunciation-durations.json",
+  "lines": [
+    {
+      "id": "5",
+      "text": "\u0279\u1d7bl\u02c8o\u028ad\u026a\u014b k\u0259nf\u02c8\u025c\u02d0mz \u00f0\u0259 l\u02c8\u025bs\u0259n \u026az s\u02c8e\u026avd. \u02c8i\u02d0v\u0259n \u02cce\u026a\u02c8a\u026a \u0261\u02c8\u026avz k\u0251\u02d0nv\u025as\u02c8e\u026a\u0283\u0259n\u0259l h\u02c8\u025blp. o\u028amo\u028at\u025bn\u02c8\u0251\u02d0\u0283i \u02c8\u00e6dz \u0250 s\u02c8i\u02d0tba\u026as\u02c8i\u02d0t s\u02c8\u025c\u02d0v\u026as w\u02c8\u025c\u02d0kflo\u028a, w\u026a\u00f0 t\u0279\u02c8e\u026an\u026a\u014b, \u0261\u02c8\u025bst n\u02c8o\u028ats, \u00e6nd t\u02c8i\u02d0m \u0250kn\u02c8\u0251\u02d0l\u026ad\u0292m\u0259nts k\u02c8\u025bpt s\u02c8\u025bp\u0279\u0259t f\u0279\u028cm \u0279\u1d7bz\u02c8\u0251\u02d0lvd \u0279\u1d7bkw\u02c8\u025bsts. \u02c8a\u026a\u0259 k\u00e6n \u0279\u1d7bt\u02c8\u025c\u02d0n t\u0259 \u00f0\u0259 l\u02c8\u025bs\u0259n w\u025bn\u02cc\u025bv\u025a \u0283i\u02d0 n\u02c8i\u02d0dz \u026at.",
+      "out": "voice/source-05.wav",
+      "is_phonemes": true
+    },
+    {
+      "id": "8",
+      "text": "f\u025a\u0279\u0259n o\u028am\u0251\u02d0k\u02c8\u0251\u02d0se\u026a \u025b\u0261z\u02c8\u00e6mp\u0259l, l\u02c8\u025c\u02d0n \u00f0\u0259 v\u02c8\u025bnju\u02d0z \u025bkspl\u0250n\u02c8e\u026a\u0283\u0259n, \u00f0\u02c8\u025bn t\u0283\u02c8\u025bk \u0261\u02c8\u025bst n\u02c8i\u02d0dz w\u026a\u00f0\u00f0\u0259 t\u02c8i\u02d0m. n\u02c8\u025bv\u025a\u0279 \u026anv\u02c8\u025bnt \u0250n \u02c8\u00e6l\u025ad\u0292i \u02c8\u00e6ns\u025a.",
+      "out": "voice/source-08.wav",
+      "is_phonemes": true
+    }
+  ]
+}

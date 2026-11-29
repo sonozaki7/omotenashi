@@ -1,17 +1,20 @@
-# Main film: The small things, remembered
+# Judge demo: Before the first guest
 
-A short, first-time-viewer story: Aya starts a shift at fictional Harbor Table, sees a Coach prompt, previews Dana's dressing preference and finds it saved on the right guest card. A separate earlier real owner-demo reply shows why staff must wait for kitchen confirmation. A final omakase-counter example shows seats and the next course.
+**Current main film: 2:54 with local AI narration.** It keeps the approved white/red-orange design but prioritizes working software, connection steps and one complete shift-preparation moment.
 
-| Asset | File |
+| Time | What runs |
 |---|---|
-| Current main film: 39 seconds, silent | [MP4](media/omotenashi-demo.mp4) |
-| Current teaser: 20 seconds, silent | [MP4](media/omotenashi-teaser.mp4) |
-| Supporting assets | [Poster](media/omotenashi-demo-poster.jpg) · [Descriptive subtitles](media/omotenashi-demo.srt) |
-| Full separate historical real Telegram recording | [MP4](media/omotenashi-live-telegram.mp4) |
-| Editable project and render command | [Film README](../video/README.md) |
+| 0:00–0:12 | Aya’s first shift; what Omotenashi does and the fictional-data boundary |
+| 0:12–0:34 | Actual public Free-account signup; password masked and recovery secret hidden |
+| 0:34–1:10 | Five live-demo menu records, source export and actual Claude helper output |
+| 1:10–1:40 | Import, review, save and reload the same cloud lesson |
+| 1:40–1:52 | Same account and saved lesson on the official G2 simulator; real page navigation |
+| 1:52–2:13 | Browser Practice Coach and seat-specific guest note |
+| 2:13–2:33 | Separately labelled earlier real Telegram acknowledgement/reply |
+| 2:33–2:54 | Omakase example and getting started |
 
-## Evidence boundary
+[Main MP4](media/omotenashi-demo.mp4) · [Spoken captions](media/omotenashi-demo.srt) · [39-second silent teaser](media/omotenashi-teaser.mp4) · [Editable projects](../video/README.md).
 
-The Practice displays are actual browser app captures, not redrawn imaginary UI. Input is typed, not a live microphone. Harbor Table, Sushi Kaito and guests are fictional. The kitchen scene is a clearly labelled crop from the actual earlier owner-connected Telegram demo, not a real restaurant or the same guest-note operation. That question remains unresolved. The film does not demonstrate physical G2/R1 hardware, allergy clearance, a real POS or TableCheck connection, paid venue activation or a hosted AI call.
+The official-simulator scene is genuine SDK output, not a phone-only mockup. It is not physical hardware footage. Harbor Table/Sushi Kaito and their content are fictional. The Telegram request was delivered before that earlier recording and is not the Practice note. Seen is not dietary clearance. The Claude helper is the real local export/run/import route using an existing signed-in assistant, not a fictional OAuth or hosted generation button.
 
-Original motion illustrations are presentation, not physical product footage. The main film is silent by design. The previous 2:32 green/narrated Practice film remains downloadable from release v0.3.0 and Git history; the public main-film URL now serves this replacement.
+Even AI comparison: “Even AI gives conversational help; Omotenashi adds seat-by-seat service, training and team follow-up.” Current Even AI also offers knowledge and memory features, so we do not claim it cannot use personal knowledge.

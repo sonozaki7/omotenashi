@@ -1,0 +1,294 @@
+{
+  "size": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "crf": 18,
+  "narration": "voice/narration-master.wav",
+  "scenes": [
+    {
+      "style": "intro",
+      "duration": 12
+    },
+    {
+      "style": "phone",
+      "duration": 22,
+      "media": "raw/signup.mp4",
+      "crop": [
+        550,
+        370,
+        1100,
+        960
+      ],
+      "box": [
+        800,
+        180,
+        1030,
+        770
+      ],
+      "step": "01 / CREATE A FREE ACCOUNT",
+      "title": "A place for\nyour training.",
+      "subtitle": "Practice needs no account.\nA Free account saves your\ntraining across visits.",
+      "note": "Keep the recovery secret private.",
+      "caption": "Actual public sign-up. Password masked; recovery secret hidden before capture.",
+      "in": 0
+    },
+    {
+      "style": "phone",
+      "duration": 9,
+      "media": "raw/source-clean.mp4",
+      "crop": [
+        210,
+        430,
+        1070,
+        920
+      ],
+      "box": [
+        800,
+        180,
+        1030,
+        770
+      ],
+      "step": "02 / START WITH THE VENUE",
+      "title": "Your menu.\nYour service.",
+      "subtitle": "Bring the restaurant\u2019s own\nmenu and service guidance.\nStart with what is known.",
+      "note": "Fictional venue. Real connected records.",
+      "caption": "Actual venue-source entry. Idle time trimmed; no generated UI.",
+      "in": 0
+    },
+    {
+      "style": "phone",
+      "duration": 5,
+      "media": "raw/source-clean.mp4",
+      "crop": [
+        210,
+        800,
+        1070,
+        920
+      ],
+      "box": [
+        800,
+        180,
+        1030,
+        770
+      ],
+      "step": "02 / PREPARE THE SOURCE",
+      "title": "Export the\nsource text.",
+      "subtitle": "The venue text is exported\nfor the local helper.\nNothing is sent automatically.",
+      "note": "Review the source before generation.",
+      "caption": "Actual source editor and export control. Same recorded flow; tighter crop.",
+      "in": 9
+    },
+    {
+      "style": "phone",
+      "duration": 4,
+      "media": "raw/source-clean.mp4",
+      "crop": [
+        210,
+        800,
+        1070,
+        920
+      ],
+      "box": [
+        800,
+        180,
+        1030,
+        770
+      ],
+      "step": "02 / PREPARE THE SOURCE",
+      "title": "Export the\nsource text.",
+      "subtitle": "The venue text is exported\nfor the local helper.\nNothing is sent automatically.",
+      "note": "Review the source before generation.",
+      "caption": "Actual export action. A cut removes waiting time.",
+      "in": 81.5
+    },
+    {
+      "style": "helper",
+      "duration": 18,
+      "eyebrow": "SOURCE-GROUNDED TRAINING / LOCAL CLI"
+    },
+    {
+      "style": "phone",
+      "duration": 10,
+      "media": "raw/import-save.mp4",
+      "crop": [
+        210,
+        170,
+        1070,
+        1100
+      ],
+      "box": [
+        800,
+        180,
+        1030,
+        770
+      ],
+      "step": "03 / IMPORT & REVIEW",
+      "title": "Read it.\nThen save it.",
+      "subtitle": "Import the prepared lessons.\nCheck the content against\nthe venue source.",
+      "note": "Local helper. Not hosted generation.",
+      "caption": "Actual curriculum import and review on the public app.",
+      "in": 0
+    },
+    {
+      "style": "phone",
+      "duration": 4,
+      "media": "raw/import-save.mp4",
+      "crop": [
+        210,
+        800,
+        1070,
+        1000
+      ],
+      "box": [
+        800,
+        180,
+        1030,
+        770
+      ],
+      "step": "03 / SAVE TO THE LIVE ACCOUNT",
+      "title": "Training,\nkept for later.",
+      "subtitle": "The save goes to the live\nFree account\u2014not just\na temporary browser draft.",
+      "note": "Saving \u2192 saved. Real cloud account.",
+      "caption": "Actual save action and server-confirmed Saved state. Idle time trimmed.",
+      "in": 32
+    },
+    {
+      "style": "phone",
+      "duration": 8,
+      "media": "raw/import-save.mp4",
+      "crop": [
+        210,
+        0,
+        1070,
+        1100
+      ],
+      "box": [
+        800,
+        180,
+        1030,
+        770
+      ],
+      "step": "03 / SAVE TO THE LIVE ACCOUNT",
+      "title": "Training,\nkept for later.",
+      "subtitle": "The save goes to the live\nFree account\u2014not just\na temporary browser draft.",
+      "note": "Saving \u2192 saved. Real cloud account.",
+      "caption": "Actual save action and server-confirmed Saved state. Idle time trimmed.",
+      "in": 36
+    },
+    {
+      "style": "phone",
+      "duration": 8,
+      "media": "raw/saved-clean.mp4",
+      "crop": [
+        210,
+        0,
+        1070,
+        1150
+      ],
+      "box": [
+        800,
+        180,
+        1030,
+        770
+      ],
+      "step": "04 / RELOAD & RETURN",
+      "title": "Still there.\nReady to read.",
+      "subtitle": "Reload the public app.\nThe saved lesson returns\nunder Saved content.",
+      "note": "One saved item after reload.",
+      "caption": "Actual reload and persisted training title. Same account as the reader.",
+      "in": 0
+    },
+    {
+      "style": "wide",
+      "duration": 12,
+      "media": "raw/official-reader.mp4",
+      "crop": [
+        230,
+        284,
+        2100,
+        1050
+      ],
+      "box": [
+        270,
+        330,
+        1380,
+        590
+      ],
+      "step": "04 / OFFICIAL EVEN G2 SIMULATOR 0.9.5 \u00b7 NOT PHYSICAL GLASSES",
+      "title": "The saved lesson, on the G2 reader.",
+      "eyebrow": "SAME ACCOUNT / ACTUAL SDK FRAMEBUFFER",
+      "comparison": true,
+      "in": 0
+    },
+    {
+      "style": "wide",
+      "duration": 21,
+      "media": "raw/practice-take.mp4",
+      "crop": [
+        1068,
+        360,
+        1536,
+        768
+      ],
+      "box": [
+        160,
+        330,
+        1600,
+        590
+      ],
+      "step": "05 / BROWSER PRACTICE \u00b7 FICTIONAL GUEST DANA \u00b7 TYPED INPUT",
+      "title": "Coach a moment. Remember a preference.",
+      "caption": "Actual browser Practice workflow. A seat note is previewed, then saved. Not microphone input.",
+      "in": 23
+    },
+    {
+      "style": "wide",
+      "duration": 20,
+      "media": "raw/omotenashi-live-telegram.mp4",
+      "crop": [
+        56,
+        164,
+        588,
+        328
+      ],
+      "box": [
+        335,
+        330,
+        1250,
+        590
+      ],
+      "step": "06 / SEPARATE EARLIER OWNER-DEMO \u00b7 REQUEST DELIVERED BEFORE RECORDING",
+      "title": "A reply arrives. The question stays open.",
+      "eyebrow": "REAL TELEGRAM REPLY / NOT A NEW PRACTICE REQUEST",
+      "caption": "Owner acting as kitchen. \u201cSeen\u201d is acknowledgement, not dietary clearance. Follow up before serving.",
+      "in": 22
+    },
+    {
+      "style": "wide",
+      "duration": 9,
+      "media": "raw/counter-take.mp4",
+      "crop": [
+        854,
+        360,
+        1172,
+        586
+      ],
+      "box": [
+        160,
+        330,
+        1600,
+        590
+      ],
+      "step": "07 / OMAKASE EXAMPLE \u00b7 FICTIONAL SUSHI KAITO \u00b7 BROWSER PRACTICE",
+      "title": "Learn the explanation. Check the guest\u2019s needs.",
+      "caption": "Actual Practice example\u2014not a staff trial. Confirm ingredients and shared preparation with the team.",
+      "in": 16
+    },
+    {
+      "style": "end",
+      "duration": 12
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "integratedLufs": -22.1,
+  "truePeakDbTP": -1.22,
+  "loudnessRangeLu": 4.9,
+  "all_wavs_decoded": true,
+  "human_listening": false,
+  "voice": "Kokoro-82M ONNX af_heart",
+  "word_count": 370,
+  "duration_seconds": 174,
+  "speed_factor": 1,
+  "caption_timing": "sentence and word weighted; not forced aligned"
+}

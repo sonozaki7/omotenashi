@@ -1,0 +1,450 @@
+{
+  "systeminfo": "WHISPER : VITISAI = 0 | COREML = 0 | OPENVINO = 0 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | ACCELERATE = 1 | OPENMP = 1 | REPACK = 1 | ",
+  "model": {
+    "type": "large",
+    "multilingual": true,
+    "vocab": 51866,
+    "audio": {
+      "ctx": 1500,
+      "state": 1280,
+      "head": 20,
+      "layer": 32
+    },
+    "text": {
+      "ctx": 448,
+      "state": 1280,
+      "head": 20,
+      "layer": 4
+    },
+    "mels": 128,
+    "ftype": 8
+  },
+  "params": {
+    "model": "/Users/so/.cache/whisper.cpp/ggml-large-v3-turbo-q5_0.bin",
+    "language": "en",
+    "translate": false
+  },
+  "result": {
+    "language": "en"
+  },
+  "transcription": [
+    {
+      "timestamps": {
+        "from": "00:00:00,000",
+        "to": "00:00:03,040"
+      },
+      "offsets": {
+        "from": 0,
+        "to": 3040
+      },
+      "text": " Harbor Table is our fictional demo bistro."
+    },
+    {
+      "timestamps": {
+        "from": "00:00:03,040",
+        "to": "00:00:06,760"
+      },
+      "offsets": {
+        "from": 3040,
+        "to": 6760
+      },
+      "text": " The account, cloud saving, and assistant calls are real."
+    },
+    {
+      "timestamps": {
+        "from": "00:00:06,760",
+        "to": "00:00:10,000"
+      },
+      "offsets": {
+        "from": 6760,
+        "to": 10000
+      },
+      "text": " Meet Aya, starting her first shift."
+    },
+    {
+      "timestamps": {
+        "from": "00:00:12,000",
+        "to": "00:00:14,000"
+      },
+      "offsets": {
+        "from": 12000,
+        "to": 14000
+      },
+      "text": " Start with a free account."
+    },
+    {
+      "timestamps": {
+        "from": "00:00:14,000",
+        "to": "00:00:16,000"
+      },
+      "offsets": {
+        "from": 14000,
+        "to": 16000
+      },
+      "text": " This is the public sign-up flow."
+    },
+    {
+      "timestamps": {
+        "from": "00:00:16,000",
+        "to": "00:00:20,000"
+      },
+      "offsets": {
+        "from": 16000,
+        "to": 20000
+      },
+      "text": " An account lets Aya save training and notes across visits."
+    },
+    {
+      "timestamps": {
+        "from": "00:00:20,000",
+        "to": "00:00:23,000"
+      },
+      "offsets": {
+        "from": 20000,
+        "to": 23000
+      },
+      "text": " Practice is also available without signing up."
+    },
+    {
+      "timestamps": {
+        "from": "00:00:23,000",
+        "to": "00:00:25,000"
+      },
+      "offsets": {
+        "from": 23000,
+        "to": 25000
+      },
+      "text": " Keep the account Recovery Secret private."
+    },
+    {
+      "timestamps": {
+        "from": "00:00:25,000",
+        "to": "00:00:29,000"
+      },
+      "offsets": {
+        "from": 25000,
+        "to": 29000
+      },
+      "text": " Never share it with guests or show it on screen."
+    },
+    {
+      "timestamps": {
+        "from": "00:00:30,000",
+        "to": "00:00:36,000"
+      },
+      "offsets": {
+        "from": 30000,
+        "to": 36000
+      },
+      "text": " Training starts with the venue's own material."
+    },
+    {
+      "timestamps": {
+        "from": "00:00:36,000",
+        "to": "00:00:41,000"
+      },
+      "offsets": {
+        "from": 36000,
+        "to": 41000
+      },
+      "text": " Here, Harbor Table provides its menu and service guidance."
+    },
+    {
+      "timestamps": {
+        "from": "00:00:41,000",
+        "to": "00:00:46,000"
+      },
+      "offsets": {
+        "from": 41000,
+        "to": 46000
+      },
+      "text": " Aya needs useful answers for this restaurant, not a general conversation."
+    },
+    {
+      "timestamps": {
+        "from": "00:00:46,000",
+        "to": "00:00:51,000"
+      },
+      "offsets": {
+        "from": 46000,
+        "to": 51000
+      },
+      "text": " Harbor Table and the people in this story are fictional examples."
+    },
+    {
+      "timestamps": {
+        "from": "00:00:51,000",
+        "to": "00:00:55,000"
+      },
+      "offsets": {
+        "from": 51000,
+        "to": 55000
+      },
+      "text": " A local helper turns that source into structured lessons,"
+    },
+    {
+      "timestamps": {
+        "from": "00:00:55,000",
+        "to": "00:01:01,000"
+      },
+      "offsets": {
+        "from": 55000,
+        "to": 61000
+      },
+      "text": " using the owners already signed in cloud code or codex on their computer."
+    },
+    {
+      "timestamps": {
+        "from": "00:01:01,000",
+        "to": "00:01:04,000"
+      },
+      "offsets": {
+        "from": 61000,
+        "to": 64000
+      },
+      "text": " This run uses actual local cloud calls."
+    },
+    {
+      "timestamps": {
+        "from": "00:01:04,000",
+        "to": "00:01:07,000"
+      },
+      "offsets": {
+        "from": 64000,
+        "to": 67000
+      },
+      "text": " Review the source-based lessons before staff rely on them."
+    },
+    {
+      "timestamps": {
+        "from": "00:01:10,000",
+        "to": "00:01:16,000"
+      },
+      "offsets": {
+        "from": 70000,
+        "to": 76000
+      },
+      "text": " Now import the prepared training, review the content, and save it to the live account."
+    },
+    {
+      "timestamps": {
+        "from": "00:01:16,000",
+        "to": "00:01:18,000"
+      },
+      "offsets": {
+        "from": 76000,
+        "to": 78000
+      },
+      "text": " The helper runs on a computer."
+    },
+    {
+      "timestamps": {
+        "from": "00:01:18,000",
+        "to": "00:01:23,000"
+      },
+      "offsets": {
+        "from": 78000,
+        "to": 83000
+      },
+      "text": " This is not hosted, one-click generation, or an API key inside the glasses."
+    },
+    {
+      "timestamps": {
+        "from": "00:01:23,000",
+        "to": "00:01:32,000"
+      },
+      "offsets": {
+        "from": 83000,
+        "to": 92000
+      },
+      "text": " The lessons should reflect the venue source, with a person checking the result."
+    },
+    {
+      "timestamps": {
+        "from": "00:01:32,000",
+        "to": "00:01:34,000"
+      },
+      "offsets": {
+        "from": 92000,
+        "to": 94000
+      },
+      "text": " Reloading confirms the lesson is saved."
+    },
+    {
+      "timestamps": {
+        "from": "00:01:34,000",
+        "to": "00:01:37,000"
+      },
+      "offsets": {
+        "from": 94000,
+        "to": 97000
+      },
+      "text": " Even AI gives conversational help."
+    },
+    {
+      "timestamps": {
+        "from": "00:01:37,000",
+        "to": "00:01:46,000"
+      },
+      "offsets": {
+        "from": 97000,
+        "to": 106000
+      },
+      "text": " Omotenashi adds a seat-by-seat service workflow, with training, guest notes, and team acknowledgements kept separate from resolved requests."
+    },
+    {
+      "timestamps": {
+        "from": "00:01:46,000",
+        "to": "00:01:49,000"
+      },
+      "offsets": {
+        "from": 106000,
+        "to": 109000
+      },
+      "text": " Aya can return to the lesson whenever she needs it."
+    },
+    {
+      "timestamps": {
+        "from": "00:01:49,000",
+        "to": "00:01:56,000"
+      },
+      "offsets": {
+        "from": 109000,
+        "to": 116000
+      },
+      "text": " In browser practice, Aya works through a service moment and asks the coach for help."
+    },
+    {
+      "timestamps": {
+        "from": "00:01:56,000",
+        "to": "00:02:03,000"
+      },
+      "offsets": {
+        "from": 116000,
+        "to": 123000
+      },
+      "text": " She records Dana's dressing preference as a seat note so that detail is easier to remember."
+    },
+    {
+      "timestamps": {
+        "from": "00:02:03,000",
+        "to": "00:02:06,000"
+      },
+      "offsets": {
+        "from": 123000,
+        "to": 126000
+      },
+      "text": " These inputs are typed, not microphone recordings."
+    },
+    {
+      "timestamps": {
+        "from": "00:02:06,000",
+        "to": "00:02:09,000"
+      },
+      "offsets": {
+        "from": 126000,
+        "to": 129000
+      },
+      "text": " The browser demonstrates the workflow."
+    },
+    {
+      "timestamps": {
+        "from": "00:02:09,000",
+        "to": "00:02:12,000"
+      },
+      "offsets": {
+        "from": 129000,
+        "to": 132000
+      },
+      "text": " It does not prove physical glasses' behavior."
+    },
+    {
+      "timestamps": {
+        "from": "00:02:12,000",
+        "to": "00:02:19,000"
+      },
+      "offsets": {
+        "from": 132000,
+        "to": 139000
+      },
+      "text": " This separate, earlier recording shows a real telegram reply, with the owner acting as the kitchen."
+    },
+    {
+      "timestamps": {
+        "from": "00:02:19,000",
+        "to": "00:02:23,000"
+      },
+      "offsets": {
+        "from": 139000,
+        "to": 143000
+      },
+      "text": " The request had already been delivered before recording began."
+    },
+    {
+      "timestamps": {
+        "from": "00:02:23,000",
+        "to": "00:02:26,000"
+      },
+      "offsets": {
+        "from": 143000,
+        "to": 146000
+      },
+      "text": " It is not a new request from this practice session."
+    },
+    {
+      "timestamps": {
+        "from": "00:02:26,000",
+        "to": "00:02:32,000"
+      },
+      "offsets": {
+        "from": 146000,
+        "to": 152000
+      },
+      "text": " The dietary question remains unresolved, so staff should follow up rather than guess."
+    },
+    {
+      "timestamps": {
+        "from": "00:02:33,000",
+        "to": "00:02:39,000"
+      },
+      "offsets": {
+        "from": 153000,
+        "to": 159000
+      },
+      "text": " For an omakase example, learn the venue's explanation, then check guest needs with the team."
+    },
+    {
+      "timestamps": {
+        "from": "00:02:39,000",
+        "to": "00:02:41,000"
+      },
+      "offsets": {
+        "from": 159000,
+        "to": 161000
+      },
+      "text": " Never invent an allergy answer."
+    },
+    {
+      "timestamps": {
+        "from": "00:02:42,000",
+        "to": "00:02:46,000"
+      },
+      "offsets": {
+        "from": 162000,
+        "to": 166000
+      },
+      "text": " Try practice, or create a free account to save your own venue training."
+    },
+    {
+      "timestamps": {
+        "from": "00:02:46,000",
+        "to": "00:02:52,000"
+      },
+      "offsets": {
+        "from": 166000,
+        "to": 172000
+      },
+      "text": " Review generated lessons, protect private notes, and confirm team answers before serving."
+    }
+  ]
+}

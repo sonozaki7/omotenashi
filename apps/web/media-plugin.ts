@@ -3,7 +3,7 @@ import type { Plugin } from "vite";
 
 const originalMedia = new URL("../../docs/media/", import.meta.url);
 const demo = "omotenashi-demo.mp4";
-const filmVersion = "0.4.1"; // Fixed-name public film URL; bust prior green-film caches.
+const filmVersion = "0.4.2"; // Fixed-name public film URL; bust prior green-film caches.
 const poster = "omotenashi-demo-poster.jpg";
 const captions = "media/omotenashi-demo.vtt";
 const srt = "omotenashi-demo.srt";

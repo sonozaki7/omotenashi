@@ -187,7 +187,7 @@ try {
   assert.match(await deviceApp.text(), /name="robots" content="noindex"/, "Real G2 app, not a homepage fallback");
   const video = page.locator("#demo video");
   if (await video.count()) {
-    assert.match(await page.locator("#demo").textContent(), /App walkthrough[\s\S]*fictional Harbor Table shift[\s\S]*Not filmed through glasses/, "The film says what it is");
+    assert.match(await page.locator("#demo").textContent(), /Judge demo[\s\S]*2:54[\s\S]*official G2 simulator[\s\S]*Fictional venues[\s\S]*not filmed through glasses/, "The film says what it is");
     const source = await video.locator("source").getAttribute("src");
     const res = await page.request.get(new URL(source, url).href, { headers: { Range: "bytes=0-1" } });
     assert.equal(res.status(), 206, "Video supports seeking");

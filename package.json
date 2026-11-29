@@ -1,6 +1,6 @@
 {
   "name": "omotenashi-workspace",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "Omotenashi: waiter training and team coordination on Even G2.",
   "engines": {

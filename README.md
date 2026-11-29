@@ -30,7 +30,7 @@ A reported restriction or guest note is not verified dietary clearance. The app 
 
 ## Evidence and limitations
 
-The current 39-second film uses actual public browser Practice captures and one labelled earlier real owner-demo Telegram reply. It is silent, uses typed input and is not physical hardware or live-microphone footage. No physical G2 testing has been performed. The earlier counter experience remains a secondary compatibility mode, not evidence for the waiter scenario. The **0.3.0** connected demo and its submission package remain preserved as historical evidence. The **0.4.0 customer beta** adds durable accounts and personal content, account recovery/export/deletion, and a Free reader. The dedicated connected demo remains owner-only and fictional. This beta is not a production restaurant deployment or a physical-hardware certification.
+The current 2:54 narrated film uses actual public browser Practice captures and one labelled earlier real owner-demo Telegram reply. It is silent, uses typed input and is not physical hardware or live-microphone footage. No physical G2 testing has been performed. The earlier counter experience remains a secondary compatibility mode, not evidence for the waiter scenario. The **0.3.0** connected demo and its submission package remain preserved as historical evidence. The **0.4.0 customer beta** adds durable accounts and personal content, account recovery/export/deletion, and a Free reader. The dedicated connected demo remains owner-only and fictional. This beta is not a production restaurant deployment or a physical-hardware certification.
 
 ## Customer beta and pricing
 
@@ -69,3 +69,7 @@ npm run video
 The browser and glasses app share service logic with the film and server. See [deployment notes](deploy/README.md) and [voice notes](docs/voice.md) for details. Public pricing and a direct Stripe test checkout are available; no real charges or live venue activation are enabled. Practice needs no account.
 
 MIT. See [LICENSE](LICENSE). Not affiliated with Even Realities, TableCheck, Telegram, Notion, Google or Anthropic.
+
+### 0.4.2 judge demo
+
+The main demo is now a 2:54 narrated working-product walkthrough, with actual Free-account setup, a fresh Claude curriculum and the same saved lesson opened in the official G2 simulator. The approved 39-second film remains the marketing teaser. [Film and evidence](docs/DEMO.md). Physical glasses remain unverified.

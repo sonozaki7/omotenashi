@@ -1,0 +1,52 @@
+[
+  {
+    "id": 0,
+    "seconds": 8.578333333333333,
+    "sampleRate": 24000
+  },
+  {
+    "id": 1,
+    "seconds": 15.909,
+    "sampleRate": 24000
+  },
+  {
+    "id": 2,
+    "seconds": 15.5805,
+    "sampleRate": 24000
+  },
+  {
+    "id": 3,
+    "seconds": 14.875875,
+    "sampleRate": 24000
+  },
+  {
+    "id": 4,
+    "seconds": 17.402791666666666,
+    "sampleRate": 24000
+  },
+  {
+    "id": 5,
+    "seconds": 17.092166666666667,
+    "sampleRate": 24000
+  },
+  {
+    "id": 6,
+    "seconds": 19.257,
+    "sampleRate": 24000
+  },
+  {
+    "id": 7,
+    "seconds": 18.451,
+    "sampleRate": 24000
+  },
+  {
+    "id": 8,
+    "seconds": 7.8682083333333335,
+    "sampleRate": 24000
+  },
+  {
+    "id": 9,
+    "seconds": 10.194833333333333,
+    "sampleRate": 24000
+  }
+]

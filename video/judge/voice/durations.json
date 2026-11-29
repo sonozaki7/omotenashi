@@ -1,0 +1,122 @@
+[
+  {
+    "id": 0,
+    "name": "intro",
+    "start": 0,
+    "sourceDuration": 8.578333333333333,
+    "speechDuration": 8.578333333333333,
+    "duration": 12,
+    "speedFactor": 1,
+    "sampleRate": 24000,
+    "peakDbFS": -2.80230712890625,
+    "speechRmsDbFS": -21.0
+  },
+  {
+    "id": 1,
+    "name": "signup",
+    "start": 12,
+    "sourceDuration": 15.909,
+    "speechDuration": 15.909,
+    "duration": 22,
+    "speedFactor": 1,
+    "sampleRate": 24000,
+    "peakDbFS": -2.9170587062835693,
+    "speechRmsDbFS": -21.000001907348633
+  },
+  {
+    "id": 2,
+    "name": "source",
+    "start": 34,
+    "sourceDuration": 15.5805,
+    "speechDuration": 15.5805,
+    "duration": 18,
+    "speedFactor": 1,
+    "sampleRate": 24000,
+    "peakDbFS": -3.5583019256591797,
+    "speechRmsDbFS": -21.0
+  },
+  {
+    "id": 3,
+    "name": "local-helper",
+    "start": 52,
+    "sourceDuration": 14.875875,
+    "speechDuration": 14.875875,
+    "duration": 18,
+    "speedFactor": 1,
+    "sampleRate": 24000,
+    "peakDbFS": -3.367579221725464,
+    "speechRmsDbFS": -21.0
+  },
+  {
+    "id": 4,
+    "name": "import",
+    "start": 70,
+    "sourceDuration": 17.402791666666666,
+    "speechDuration": 17.402791666666666,
+    "duration": 22,
+    "speedFactor": 1,
+    "sampleRate": 24000,
+    "peakDbFS": -3.6240835189819336,
+    "speechRmsDbFS": -21.0
+  },
+  {
+    "id": 5,
+    "name": "reader",
+    "start": 92,
+    "sourceDuration": 17.092166666666667,
+    "speechDuration": 17.092166666666667,
+    "duration": 20,
+    "speedFactor": 1,
+    "sampleRate": 24000,
+    "peakDbFS": -3.2317209243774414,
+    "speechRmsDbFS": -21.000001907348633
+  },
+  {
+    "id": 6,
+    "name": "practice",
+    "start": 112,
+    "sourceDuration": 19.257,
+    "speechDuration": 19.257,
+    "duration": 21,
+    "speedFactor": 1,
+    "sampleRate": 24000,
+    "peakDbFS": -1.3911765813827515,
+    "speechRmsDbFS": -21.000001907348633
+  },
+  {
+    "id": 7,
+    "name": "telegram",
+    "start": 133,
+    "sourceDuration": 18.451,
+    "speechDuration": 18.451,
+    "duration": 20,
+    "speedFactor": 1,
+    "sampleRate": 24000,
+    "peakDbFS": -2.2181262969970703,
+    "speechRmsDbFS": -21.0
+  },
+  {
+    "id": 8,
+    "name": "omakase",
+    "start": 153,
+    "sourceDuration": 7.8682083333333335,
+    "speechDuration": 7.8682083333333335,
+    "duration": 9,
+    "speedFactor": 1,
+    "sampleRate": 24000,
+    "peakDbFS": -5.319271087646484,
+    "speechRmsDbFS": -21.0
+  },
+  {
+    "id": 9,
+    "name": "finish",
+    "start": 162,
+    "sourceDuration": 10.194833333333333,
+    "speechDuration": 10.194833333333333,
+    "duration": 12,
+    "speedFactor": 1,
+    "sampleRate": 24000,
+    "peakDbFS": -4.396005630493164,
+    "speechRmsDbFS": -21.000001907348633
+  }
+]

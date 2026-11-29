@@ -6,11 +6,11 @@ The app source, website, backend, deployment instructions and demo evidence are 
 
 | Item | Repository file |
 |---|---|
-| Current installable Even Hub package, version 0.4.1 | [omotenashi-0.4.1.ehpk](omotenashi-0.4.1.ehpk) |
+| Current installable Even Hub package, version 0.4.2 | [omotenashi-0.4.2.ehpk](omotenashi-0.4.2.ehpk) |
 | Historical 0.3.0 package | [omotenashi.ehpk](omotenashi.ehpk) |
 | Red project icon used for the persistent Telegram bot avatar | [omotenashi-telegram.png](../brand/omotenashi-telegram.png) |
 | Original red vector artwork | [favicon.svg](../apps/site/favicon.svg) |
-| Current 39-second cinematic film | [omotenashi-demo.mp4](../docs/media/omotenashi-demo.mp4) |
+| Current 2:54 narrated judge film | [omotenashi-demo.mp4](../docs/media/omotenashi-demo.mp4) |
 | Practice teaser | [omotenashi-teaser.mp4](../docs/media/omotenashi-teaser.mp4) |
 | Main-film subtitles | [omotenashi-demo.srt](../docs/media/omotenashi-demo.srt) |
 | Separate actual Telegram acknowledgement/reply recording | [omotenashi-live-telegram.mp4](../docs/media/omotenashi-live-telegram.mp4) |
@@ -55,3 +55,7 @@ It adds Free account content/reader and the optional local Codex / Claude curric
 [Current installable package](omotenashi-0.4.1.ehpk) opens Practice without account setup. An optional Free-account disclosure opens only on request or a remembered sign-in. [Install instructions](../apps/site/install.html) separate the Even Hub developer QR from a browser try-out. [Test checkout](../apps/site/checkout.html) opens a direct Stripe test Payment Link without creating an Omotenashi account. A complete $2.99 test-card payment was verified; its disposable subscription was canceled and test customer deleted. No live venue activation or real charges.
 
 The current [39-second silent main film](../docs/media/omotenashi-demo.mp4), [source](../video/cinematic/), [provenance](../video/cinematic/provenance.json) and [QA](../video/cinematic/QA.md) replace the old green/narrated film at the same public URL. The old 0.3.0 package and release remain historical, not current app installation instructions. `SHA256SUMS.txt` checks the current repository media; `SHA256SUMS-0.4.1.txt` checks the new package.
+
+## 0.4.2 current judge film
+
+[Package](omotenashi-0.4.2.ehpk) · [Package checksum](SHA256SUMS-0.4.2.txt) · [174-second narrated main film](../docs/media/omotenashi-demo.mp4) · [39-second marketing teaser](../docs/media/omotenashi-teaser.mp4) · [Editable judge-film source and raw captures](../video/judge/). Official simulator evidence is new; physical G2/R1 remains unverified. The 0.4.1 entries above describe that earlier release.

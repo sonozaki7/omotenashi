@@ -1,0 +1,171 @@
+1
+00:00:00,450 --> 00:00:03,179
+Harbor Table is our fictional demo bistro.
+
+2
+00:00:03,179 --> 00:00:06,689
+The account, cloud saving, and assistant calls are real.
+
+3
+00:00:06,689 --> 00:00:09,028
+Meet Aya, starting her first shift.
+
+4
+00:00:12,450 --> 00:00:14,258
+Start with a free account.
+
+5
+00:00:14,258 --> 00:00:16,427
+This is the public sign-up flow.
+
+6
+00:00:16,427 --> 00:00:20,043
+An account lets Aya save training and notes across visits.
+
+7
+00:00:20,043 --> 00:00:22,574
+Practice is also available without signing up.
+
+8
+00:00:22,574 --> 00:00:26,551
+Keep the account recovery secret private; never share it with guests
+
+9
+00:00:26,551 --> 00:00:28,359
+or show it on screen.
+
+10
+00:00:34,450 --> 00:00:37,320
+Training starts with the venue's own material.
+
+11
+00:00:37,320 --> 00:00:41,010
+Here, Harbor Table provides its menu and service guidance.
+
+12
+00:00:41,010 --> 00:00:45,520
+Aya needs useful answers for this restaurant, not a general conversation.
+
+13
+00:00:45,520 --> 00:00:50,031
+Harbor Table and the people in this story are fictional examples.
+
+14
+00:00:52,450 --> 00:00:56,068
+A local helper turns that source into structured lessons,
+
+15
+00:00:56,068 --> 00:01:00,893
+using the owner's already signed-in Claude Code or Codex on their computer.
+
+16
+00:01:00,893 --> 00:01:03,707
+This run uses actual local Claude calls.
+
+17
+00:01:03,707 --> 00:01:07,326
+Review the source-based lessons before staff rely on them.
+
+18
+00:01:10,450 --> 00:01:13,412
+Now import the prepared training, review the content,
+
+19
+00:01:13,412 --> 00:01:16,004
+and save it to the live account.
+
+20
+00:01:16,004 --> 00:01:19,707
+The helper runs on a computer; this is not hosted,
+
+21
+00:01:19,707 --> 00:01:23,039
+one-click generation or an API key inside the glasses.
+
+22
+00:01:23,039 --> 00:01:27,853
+The lessons should reflect the venue source, with a person checking the result.
+
+23
+00:01:32,450 --> 00:01:35,080
+Reloading confirms the lesson is saved.
+
+24
+00:01:35,080 --> 00:01:37,271
+Even AI gives conversational help.
+
+25
+00:01:37,271 --> 00:01:40,777
+Omotenashi adds a seat-by-seat service workflow, with training,
+
+26
+00:01:40,777 --> 00:01:45,160
+guest notes, and team acknowledgements kept separate from resolved requests.
+
+27
+00:01:45,160 --> 00:01:49,542
+Aya can return to the lesson whenever she needs it.
+
+28
+00:01:52,450 --> 00:01:56,687
+In browser Practice, Aya works through a service moment and asks
+
+29
+00:01:56,687 --> 00:01:58,227
+the Coach for help.
+
+30
+00:01:58,227 --> 00:02:01,693
+She records Dana's dressing preference as a seat note,
+
+31
+00:02:01,693 --> 00:02:04,389
+so that detail is easier to remember.
+
+32
+00:02:04,389 --> 00:02:07,085
+These inputs are typed, not microphone recordings.
+
+33
+00:02:07,085 --> 00:02:11,707
+The browser demonstrates the workflow; it does not prove physical glasses behavior.
+
+34
+00:02:13,450 --> 00:02:16,910
+This separate, earlier recording shows a real Telegram reply,
+
+35
+00:02:16,910 --> 00:02:19,600
+with the owner acting as the kitchen.
+
+36
+00:02:19,600 --> 00:02:23,060
+The request had already been delivered before recording began.
+
+37
+00:02:23,060 --> 00:02:26,904
+It is not a new request from this practice session.
+
+38
+00:02:26,904 --> 00:02:31,901
+The dietary question remains unresolved, so staff should follow up rather than guess.
+
+39
+00:02:33,450 --> 00:02:36,597
+For an omakase example, learn the venue's explanation,
+
+40
+00:02:36,597 --> 00:02:39,351
+then check guest needs with the team.
+
+41
+00:02:39,351 --> 00:02:41,318
+Never invent an allergy answer.
+
+42
+00:02:42,450 --> 00:02:47,751
+Try Practice, or create a free account to save your own venue training.
+
+43
+00:02:47,751 --> 00:02:52,645
+Review generated lessons, protect private notes, and confirm team answers before serving.

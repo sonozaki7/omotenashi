@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "provider": "claude",
+  "title": "Harbor Table: Before Service",
+  "sourceText": "Harbor Table — before service\nFictional training venue. Menu records read from the real owner-connected demo service.\n\nGrilled salmon plate: Grilled salmon with lemon and seasonal vegetables.\nKitchen reminder: Check the garnish and confirm the grill setup.\n\nClassic cheeseburger: Griddled beef, American cheese and a toasted sesame bun.\nKitchen reminder: Use a fresh prep area for a bun substitution.\n\nBuffalo wings: Crisp wings tossed in Buffalo hot sauce and butter.\nKitchen reminder: Check the shared fryer before an allergy order.\n\nRoast tomato soup: Roasted tomatoes blended with vegetable stock.\nKitchen reminder: Check the garnish before calling it dairy-free.\n\nVanilla milkshake: Hand-spun vanilla ice cream and whole milk.\nKitchen reminder: Offer a straw and mention the dairy.\n\nFor guest dietary questions, ask the kitchen to verify current ingredients, garnish and shared preparation. A Seen acknowledgement is not dietary clearance.\nRecord guest preferences against the right table and seat, preview before saving, and include unresolved questions in the handover.\n",
+  "lessons": [
+    {
+      "title": "Salmon and Burger",
+      "excerpt": "Grilled salmon plate: Grilled salmon with lemon and seasonal vegetables.\nKitchen reminder: Check the garnish and confirm the grill setup.\n\nClassic cheeseburger: Griddled beef, American cheese and a toasted sesame bun.\nKitchen reminder: Use a fresh prep area for a bun substitution."
+    },
+    {
+      "title": "Buffalo Wings",
+      "excerpt": "Buffalo wings: Crisp wings tossed in Buffalo hot sauce and butter.\nKitchen reminder: Check the shared fryer before an allergy order."
+    },
+    {
+      "title": "Soup and Milkshake",
+      "excerpt": "Roast tomato soup: Roasted tomatoes blended with vegetable stock.\nKitchen reminder: Check the garnish before calling it dairy-free.\n\nVanilla milkshake: Hand-spun vanilla ice cream and whole milk.\nKitchen reminder: Offer a straw and mention the dairy."
+    },
+    {
+      "title": "Guest Dietary Questions",
+      "excerpt": "For guest dietary questions, ask the kitchen to verify current ingredients, garnish and shared preparation. A Seen acknowledgement is not dietary clearance."
+    },
+    {
+      "title": "Guest Preferences and Handover",
+      "excerpt": "Record guest preferences against the right table and seat, preview before saving, and include unresolved questions in the handover."
+    }
+  ]
+}

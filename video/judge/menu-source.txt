@@ -1,0 +1,20 @@
+Harbor Table — before service
+Fictional training venue. Menu records read from the real owner-connected demo service.
+
+Grilled salmon plate: Grilled salmon with lemon and seasonal vegetables.
+Kitchen reminder: Check the garnish and confirm the grill setup.
+
+Classic cheeseburger: Griddled beef, American cheese and a toasted sesame bun.
+Kitchen reminder: Use a fresh prep area for a bun substitution.
+
+Buffalo wings: Crisp wings tossed in Buffalo hot sauce and butter.
+Kitchen reminder: Check the shared fryer before an allergy order.
+
+Roast tomato soup: Roasted tomatoes blended with vegetable stock.
+Kitchen reminder: Check the garnish before calling it dairy-free.
+
+Vanilla milkshake: Hand-spun vanilla ice cream and whole milk.
+Kitchen reminder: Offer a straw and mention the dairy.
+
+For guest dietary questions, ask the kitchen to verify current ingredients, garnish and shared preparation. A Seen acknowledgement is not dietary clearance.
+Record guest preferences against the right table and seat, preview before saving, and include unresolved questions in the handover.

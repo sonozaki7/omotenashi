@@ -1,0 +1,38 @@
+Harbor Table is our fictional demo bistro.
+The account, cloud saving, and assistant calls are real.
+Meet Aya, starting her first shift.
+Start with a free account.
+This is the public sign-up flow.
+An account lets Aya save training and notes across visits.
+Practice is also available without signing up.
+Keep the account Recovery Secret private.
+Never share it with guests or show it on screen.
+Training starts with the venue's own material.
+Here, Harbor Table provides its menu and service guidance.
+Aya needs useful answers for this restaurant, not a general conversation.
+Harbor Table and the people in this story are fictional examples.
+A local helper turns that source into structured lessons,
+using the owners already signed in cloud code or codex on their computer.
+This run uses actual local cloud calls.
+Review the source-based lessons before staff rely on them.
+Now import the prepared training, review the content, and save it to the live account.
+The helper runs on a computer.
+This is not hosted, one-click generation, or an API key inside the glasses.
+The lessons should reflect the venue source, with a person checking the result.
+Reloading confirms the lesson is saved.
+Even AI gives conversational help.
+Omotenashi adds a seat-by-seat service workflow, with training, guest notes, and team acknowledgements kept separate from resolved requests.
+Aya can return to the lesson whenever she needs it.
+In browser practice, Aya works through a service moment and asks the coach for help.
+She records Dana's dressing preference as a seat note so that detail is easier to remember.
+These inputs are typed, not microphone recordings.
+The browser demonstrates the workflow.
+It does not prove physical glasses' behavior.
+This separate, earlier recording shows a real telegram reply, with the owner acting as the kitchen.
+The request had already been delivered before recording began.
+It is not a new request from this practice session.
+The dietary question remains unresolved, so staff should follow up rather than guess.
+For an omakase example, learn the venue's explanation, then check guest needs with the team.
+Never invent an allergy answer.
+Try practice, or create a free account to save your own venue training.
+Review generated lessons, protect private notes, and confirm team answers before serving.

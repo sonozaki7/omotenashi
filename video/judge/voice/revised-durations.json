@@ -1,0 +1,26 @@
+[
+  {
+    "id": "0",
+    "seconds": 8.5783,
+    "sampleRate": 24000,
+    "genSeconds": 4.04
+  },
+  {
+    "id": "1",
+    "seconds": 15.909,
+    "sampleRate": 24000,
+    "genSeconds": 5.6
+  },
+  {
+    "id": "4",
+    "seconds": 17.4028,
+    "sampleRate": 24000,
+    "genSeconds": 6.27
+  },
+  {
+    "id": "5",
+    "seconds": 16.9416,
+    "sampleRate": 24000,
+    "genSeconds": 8.57
+  }
+]

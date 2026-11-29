@@ -1,0 +1,45 @@
+{
+  "recordedAt": "2026-11-29T19:26:03.955138+00:00",
+  "provider": "claude",
+  "actualCliCall": true,
+  "route": "existing signed-in local subscription CLI",
+  "lessonCount": 5,
+  "sourceSha256": "f098c6e0749dbc812e07005fde934fcc4bc31aac28a053377aa2bbba4a4be512",
+  "sourceMenuRecordCount": 5,
+  "liveOwnerDemoMenuCount": 17,
+  "sourceContentFictional": true,
+  "allExcerptsExact": true,
+  "publicSignup": true,
+  "publicSave": true,
+  "publicReloadPersistence": true,
+  "sameAccountSignedIntoOfficialSimulator": true,
+  "officialSimulatorVersion": "0.9.5",
+  "sameCloudTitle": "Harbor Table: Before Service",
+  "officialSdkPagesObserved": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "framebufferAlphaCompositedOntoBlack": true,
+  "physicalGlasses": false,
+  "ownerRecoverySecretPublished": false,
+  "ownerCredentialsPublished": false,
+  "narration": "local Kokoro82M af_heart, mastered ~-16LUFS",
+  "comparisonSources": [
+    "https://support.evenrealities.com/hc/en-us/articles/14274515708559-Even-AI",
+    "https://support.evenrealities.com/hc/en-us/articles/14273795154319-Conversate"
+  ],
+  "durationSeconds": 174,
+  "movieSha256": "911ac276f9ac7a3171496a9146b594be01686ce49d7622a2607dff9309989536",
+  "fullDecodePassed": true,
+  "fullPlaybackPassed": true,
+  "temporaryDemoAccountDeleted": true,
+  "allTaskSimulatorListenersStopped": true,
+  "physicalHardwareVerified": false,
+  "browserLayouts": {
+    "home": 14,
+    "staticPages": 35
+  },
+  "clientResponsiveLayoutFix": "Account header and form grid adapt to actual available width."
+}
