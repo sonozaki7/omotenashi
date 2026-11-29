@@ -24,6 +24,8 @@ The browser demo needs no account or cloud connection. The film uses real app co
 
 ## Tracks
 
+**0.4.0 AI-work addition:** see [quick setup and actual provider evidence](AI-WORK-SETUP.md). Real Notion menu reading plus the real Claude curriculum helper provide a concrete AI Assistants & Work workflow. Codex is also supported locally, but should not be presented as the sole eligibility basis. The owner chooses the final track; the preserved 0.3.0 film and package below remain historical evidence rather than footage of the new workflow.
+
 - **Main:** Messaging & News — team requests, acknowledgements and follow-up; Practice is simulated, with a separately verified real Telegram round trip.
 - **Second:** AI Assistants & Work — service learning and handover; real Notion menu import is verified; Calendar is fixture-tested only.
 - **Special prize:** Best Telegram integration — the dedicated bot has a verified real send/reply/Seen round trip. The public Practice and film still use simulated receipts; do not present them as live evidence.

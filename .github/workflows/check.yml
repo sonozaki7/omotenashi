@@ -2,7 +2,7 @@ name: Check application
 on:
   push:
     branches: [main]
-    paths: ['apps/**', 'shared/**', 'package.json', '.github/workflows/check.yml']
+    paths: ['apps/**', 'shared/**', 'tools/**', 'deploy/**', 'package.json', '.github/workflows/check.yml']
   pull_request:
 permissions:
   contents: read

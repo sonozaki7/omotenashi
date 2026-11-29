@@ -11,7 +11,7 @@ import type {
 export const DEFAULT_PLANS: PlanDefinition[] = [
   { id: "free", product: "pinpoint", allowances: { reviews: 10 }, billingWindow: "month" },
   { id: "pro", product: "pinpoint", priceMinor: 399, currency: "USD", allowances: { reviews: 1000, voiceSeconds: 30 * 60, aiOperations: 100 }, billingWindow: "month" },
-  { id: "free", product: "omotenashi", allowances: { trainingSessions: 10 }, billingWindow: "month" },
+  { id: "free", product: "omotenashi", allowances: {}, billingWindow: "month" },
   { id: "venue", product: "omotenashi", priceMinor: 299, currency: "USD", allowances: { voiceSeconds: 30 * 60 }, maxStaff: 3, billingWindow: "month" },
 ];
 
@@ -422,11 +422,11 @@ export class ProductionCore {
   deleteAccount(accountId: string, atMs = nowMs()): void {
     const account = this.requireAccount(accountId);
     this.tx(() => {
-      const activePaid = this.db.prepare("SELECT 1 FROM billing_subscriptions WHERE refunded_at_ms IS NULL AND status IN ('active','trialing','past_due','canceled') AND (current_period_end_ms IS NULL OR current_period_end_ms>:now) AND ((subject_type='account' AND subject_id=:account) OR (subject_type='workspace' AND subject_id IN (SELECT workspace_id FROM workspace_members WHERE account_id=:account AND role='owner')))").get({ account: accountId, now: atMs });
+      const activePaid = this.db.prepare("SELECT 1 FROM billing_subscriptions WHERE refunded_at_ms IS NULL AND status IN ('active','trialing','past_due') AND (current_period_end_ms IS NULL OR current_period_end_ms>:now) AND ((subject_type='account' AND subject_id=:account) OR (subject_type='workspace' AND subject_id IN (SELECT workspace_id FROM workspace_members WHERE account_id=:account AND role='owner')))").get({ account: accountId, now: atMs });
       if (activePaid) throw new CoreError("ACTIVE_SUBSCRIPTION", "Cancel the active subscription before deleting this account.");
       // SQLite cascade would otherwise remove a venue even when other staff still use it.
       const sharedOwnedVenue = this.db.prepare("SELECT w.id FROM workspaces w WHERE w.created_by_account_id=:account AND w.kind='venue' AND EXISTS (SELECT 1 FROM workspace_members m WHERE m.workspace_id=w.id AND m.account_id<>:account)").get({ account: accountId });
-      if (sharedOwnedVenue) throw new CoreError("VENUE_OWNER_REQUIRED", "Transfer venue ownership before deleting this account.");
+      if (sharedOwnedVenue) throw new CoreError("VENUE_OWNER_REQUIRED", "Account deletion is blocked while other staff use this venue. Shared-venue offboarding requires operator support in this beta.");
       // These polymorphic subject tables cannot use an ordinary account FK.
       for (const table of ["usage_reservations", "billing_subscriptions"]) {
         this.db.prepare(`DELETE FROM ${table} WHERE (subject_type='account' AND subject_id=:account) OR (subject_type='workspace' AND subject_id IN (SELECT id FROM workspaces WHERE created_by_account_id=:account))`).run({ account: accountId });

@@ -125,6 +125,8 @@ export function mountCustomerPanel(options: MountOptions): CustomerPanelHandle {
     } catch {
       setStatus("Signed in, but this browser could not save the session.", "warn");
     }
+    // Detach the owner/old workspace immediately; do not wait for a slower /me request.
+    options.onSessionChange?.({ token, workspaceId, teamEnabled: false });
   };
   const clearSession = () => {
     for (const stop of cleanup.splice(0)) stop();
@@ -386,6 +388,7 @@ export function mountCustomerPanel(options: MountOptions): CustomerPanelHandle {
     form.className = "cp-form";
     const titleInput = node("input");
     titleInput.required = true;
+    titleInput.setAttribute("aria-label", "Content title");
     titleInput.maxLength = 160;
     titleInput.placeholder = "Title, for example: Spring menu briefing";
     const kind = node("select");
@@ -395,6 +398,7 @@ export function mountCustomerPanel(options: MountOptions): CustomerPanelHandle {
     kindLabel.append(node("span", "Type"), kind);
     const textInput = node("textarea");
     textInput.required = true;
+    textInput.setAttribute("aria-label", "Training source text");
     textInput.maxLength = 100_000;
     textInput.placeholder = "Paste your own menu, checklist, or training material here. Unicode is kept as written.";
     const draftStatus = node("small");
@@ -537,6 +541,7 @@ export function mountCustomerPanel(options: MountOptions): CustomerPanelHandle {
     venueForm.className = "cp-form";
     const venueName = node("input");
     venueName.placeholder = "New venue name";
+    venueName.setAttribute("aria-label", "New venue name");
     venueName.maxLength = 100;
     const createVenue = actionButton("Create venue", async () => {
       try {

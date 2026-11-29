@@ -72,6 +72,17 @@ test('immediate cancellation and unverified billing startup cannot grant paid ac
     assert.equal(core.getAccess(account.accountId, 'pinpoint', undefined, now + 2).planId, 'free');
   } finally { core.close(); }
 });
+
+test('an immediately canceled subscription does not block account deletion through its old future period', () => {
+  const { core, account, snapshot } = paidCore();
+  try {
+    core.applyVerifiedSubscriptionSnapshot({ ...snapshot, eventId: 'evt_cancel_delete', status: 'canceled', eventCreatedAtMs: now + 1, stateVersionMs: now + 1 }, now + 1);
+    assert.equal(core.getAccess(account.accountId, 'pinpoint', undefined, now + 1).planId, 'free');
+    core.deleteAccount(account.accountId, now + 2);
+    assert.equal(core.db.prepare('SELECT count(*) AS n FROM accounts').get()!.n, 0);
+    assert.equal(core.db.prepare('SELECT count(*) AS n FROM billing_subscriptions').get()!.n, 0);
+  } finally { core.close(); }
+});
 test('allowance keys are bound to amount and period, including after expiry', () => {
   const core = new ProductionCore(':memory:');
   try {

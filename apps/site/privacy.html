@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy — Omotenashi</title>
+    <meta name="description" content="What the Omotenashi beta stores, where it goes, and how to delete it." />
+    <link rel="canonical" href="https://omotenashi.qolso.com/privacy.html" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="legal.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap top"><a class="brand" href="./"><img src="favicon.svg" width="30" height="30" alt="" />Omotenashi</a><a href="terms.html">Terms</a></header>
+    <main class="wrap" id="main" tabindex="-1">
+      <h1>Privacy</h1>
+      <p class="intro">Omotenashi is a public beta from Qolso. Please keep real guest details, health information, passwords and API keys out of it.</p>
+      <p class="updated">Updated 30 November 2026</p>
+      <div class="rules">
+        <section>
+          <h2>What we store</h2>
+          <div>
+            <p>If you create an account, our private app database stores:</p>
+            <ul>
+              <li>your email address</li>
+              <li>a salted hash of your password, and hashes of your sign-in sessions and recovery secret, never the originals</li>
+              <li>the text you save, plus your workspace and venue names and IDs</li>
+              <li>usage records, and failed sign-in counts linked to a hash of the email entered</li>
+              <li>if you try the test checkout, Stripe test IDs and status</li>
+            </ul>
+            <p>Our API server also keeps access logs, with details such as IP address, time and the page requested. IP addresses are also used to limit abuse.</p>
+          </div>
+        </section>
+        <section>
+          <h2>What stays in your browser</h2>
+          <div>
+            <p>Your browser keeps you signed in, remembers your app settings and a random device ID, and keeps an unsaved draft for your account. A sign-in lasts up to 30 days. Signing out clears your sign-in and that draft.</p>
+            <p>Website practice runs in your browser with fictional guests. It needs no account, and nothing goes to a real team.</p>
+          </div>
+        </section>
+        <section>
+          <h2>Voice</h2>
+          <div>
+            <p>Voice is optional. If you use your microphone in a browser, your browser may send the audio to its own speech provider. In your account, dictation only fills in a draft.</p>
+            <p>If you import a voice memo, or use voice in a connected room, the audio goes to our own Whisper speech service. Its temporary audio file is removed after processing. An imported memo’s text only goes into your draft, and nothing is saved until you save it.</p>
+          </div>
+        </section>
+        <section>
+          <h2>AI</h2>
+          <div>
+            <p>The Free reader doesn’t use paid AI.</p>
+            <p>The optional local connector runs on your own computer. It sends the text you choose to Codex or Claude Code through your own signed-in app. That provider’s privacy settings and usage limits apply. You review the result before saving it.</p>
+            <p>In a connected room, Claude can shorten a shift handover, but only if the operator has turned that on. The handover text is then sent to Anthropic.</p>
+          </div>
+        </section>
+        <section>
+          <h2>Telegram and Notion</h2>
+          <p>Only a separate, private owner demo uses these, with fictional restaurant details. They aren’t available to customer accounts. Messages sent to Telegram and records in Notion stay with those services.</p>
+        </section>
+        <section>
+          <h2>Test payments</h2>
+          <div>
+            <p>Checkout is in Stripe’s test mode. No money is charged and no paid plan starts. <strong>Never enter a real card.</strong> Use Stripe’s test card details, and made-up details for anything else it asks.</p>
+            <p>We send Stripe random account and workspace IDs, not your account email. Stripe’s form may ask for an email. Stripe may keep whatever you enter, along with its own test records.</p>
+          </div>
+        </section>
+        <section>
+          <h2>Export and delete</h2>
+          <div>
+            <p>We keep your saved text until you delete it or your account. You can export or delete it in the app. You can’t delete your account while other staff still use a venue you own.</p>
+            <p>Deleting your account removes your saved text, sign-ins and local billing links. It also removes usage and subscription records for your account and the workspaces you created.</p>
+            <p><strong>It doesn’t remove everything.</strong> Shared room data, server access logs, payment event IDs that don’t name your account, backup copies, and records held by Stripe, Telegram or Notion can remain. This beta doesn’t promise to delete them automatically by a set date.</p>
+          </div>
+        </section>
+        <section>
+          <h2>Backups and security</h2>
+          <p>Protected backup copies are kept on the same server, so deleted data can stay in them until they’re removed by hand. We haven’t yet verified off-site backups. We don’t claim end-to-end encryption or guarantee uptime.</p>
+        </section>
+        <section>
+          <h2>Questions</h2>
+          <p>Open an issue on <a href="https://github.com/sonozaki7/omotenashi/issues">GitHub</a>. Issues are public, so never include passwords, recovery secrets, API keys or guest details.</p>
+        </section>
+      </div>
+    </main>
+    <footer class="wrap"><a href="./">Home</a><a href="terms.html">Terms</a><a href="https://github.com/sonozaki7/omotenashi/issues">Support</a></footer>
+  </body>
+</html>

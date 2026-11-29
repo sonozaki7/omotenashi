@@ -254,3 +254,68 @@ source.start(onFloor);
 renderChips();
 void document.fonts.load("500 16px Inter").then(() => render());
 render();
+
+// Presentation only: gentle reveals, the dressing sliding to the side, and a noren that sways when touched.
+// Everything is visible without JavaScript, and nothing moves with reduced motion.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+if (!still.matches && "IntersectionObserver" in window) {
+  const onSight = (selector: string, hidden: string, shown: string, threshold: number) => {
+    const observer = new IntersectionObserver((seen) => {
+      for (const entry of seen) if (entry.isIntersecting) {
+        if (shown) entry.target.classList.add(shown);
+        else entry.target.classList.remove(hidden);
+        observer.unobserve(entry.target);
+      }
+    }, { threshold });
+    document.querySelectorAll(selector).forEach((node) => {
+      node.classList.add(hidden);
+      observer.observe(node);
+    });
+    still.addEventListener("change", () => {
+      if (!still.matches) return;
+      document.querySelectorAll(selector).forEach((node) => node.classList.remove(hidden));
+      observer.disconnect();
+    });
+  };
+  onSight(".section-heading, .moment, .proof, .plan, .install > *", "reveal", "is-visible", 0.12);
+  onSight(".table-art", "is-waiting", "", 0.6);
+}
+
+const noren = document.querySelector<HTMLElement>(".noren");
+if (noren && !still.matches) {
+  // Each cloth is a damped pendulum. It starts with a breeze, comes to rest, and the loop stops.
+  const cloths = [...noren.querySelectorAll<HTMLElement>(".noren-panel")].map((node, i) => ({ node, angle: 0, speed: i === 1 ? -5 : 6 }));
+  let frame = 0;
+  let last = 0;
+  const swing = (now: number) => {
+    const dt = Math.min((now - last) / 1000, 1 / 30);
+    last = now;
+    let moving = false;
+    for (const cloth of cloths) {
+      cloth.speed += (-16 * cloth.angle - 2.2 * cloth.speed) * dt;
+      cloth.angle = Math.max(-5, Math.min(5, cloth.angle + cloth.speed * dt));
+      if (Math.abs(cloth.angle) > 0.02 || Math.abs(cloth.speed) > 0.08) moving = true;
+    }
+    const keep = moving && !still.matches;
+    for (const cloth of cloths) {
+      if (!keep) cloth.angle = cloth.speed = 0;
+      cloth.node.style.setProperty("--sway", `${cloth.angle.toFixed(3)}deg`);
+    }
+    frame = keep ? requestAnimationFrame(swing) : 0;
+  };
+  const wake = () => {
+    if (frame || still.matches) return;
+    last = performance.now();
+    frame = requestAnimationFrame(swing);
+  };
+  noren.addEventListener("pointermove", (event) => {
+    const push = Math.max(-18, Math.min(18, event.movementX)) * -0.45;
+    for (const cloth of cloths) {
+      const box = cloth.node.getBoundingClientRect();
+      if (event.clientX > box.left && event.clientX < box.right && event.clientY < box.bottom) cloth.speed += push;
+    }
+    wake();
+  });
+  wake();
+}

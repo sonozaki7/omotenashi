@@ -1,0 +1,38 @@
+@font-face { font-family: Inter; src: url("media/inter-var-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("media/instrument-serif-regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("media/instrument-serif-italic.woff2") format("woff2"); font-style: italic; font-display: swap; }
+
+/* Same tokens as apps/web/src/site.css. These two pages are static files, so they carry their own small sheet. */
+:root { --ink: #211613; --muted: #66574f; --line: #ecdfd6; --shade: #fcf6f1; --red: #c9482a; --red-deep: #a53518; --red-ink: #b03a1d; color-scheme: light; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.65 Inter, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+main:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+a { color: var(--red-ink); text-underline-offset: 4px; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+.skip { position: absolute; left: 16px; top: 16px; z-index: 1; padding: 12px 16px; border-radius: 10px; background: var(--red); color: #fff; }
+.skip:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wrap { width: min(1080px, calc(100% - 2 * clamp(20px, 5vw, 72px))); margin-inline: auto; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; padding-block: 16px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); font-size: 18px; font-weight: 700; letter-spacing: -.03em; text-decoration: none; }
+.brand img { width: 30px; height: 30px; }
+.top > a:last-child { display: inline-flex; align-items: center; min-height: 44px; }
+h1 { margin: clamp(32px, 6vw, 72px) 0 0; font: 400 clamp(54px, 8vw, 100px)/1 "Instrument Serif", Georgia, serif; letter-spacing: -.02em; }
+.intro { max-width: 46ch; margin: 22px 0 0; font-size: clamp(19px, 2vw, 22px); line-height: 1.5; text-wrap: pretty; }
+.updated { margin: 14px 0 0; color: var(--muted); font-size: 15px; }
+.rules { margin: clamp(40px, 6vw, 72px) 0 clamp(48px, 7vw, 88px); padding-top: 9px; background: linear-gradient(var(--red) 0 0) top / 100% 9px no-repeat; border-radius: 3px; }
+section { display: grid; gap: 8px 48px; padding-block: 28px; border-bottom: 1px solid var(--line); }
+section:last-child { border-bottom: 0; }
+h2 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.35; letter-spacing: -.02em; text-wrap: balance; }
+section p, section ul { max-width: 66ch; margin: 0; color: var(--muted); }
+section div > * + * { margin-top: 12px; }
+section ul { padding-left: 1.2em; }
+section li + li { margin-top: 6px; }
+section li::marker { color: var(--red); }
+strong { color: var(--ink); font-weight: 600; }
+footer { display: flex; flex-wrap: wrap; gap: 0 24px; padding-block: 20px 44px; border-top: 1px solid var(--line); }
+footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: 15px; text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+@media (min-width: 760px) { section { grid-template-columns: minmax(0, .5fr) minmax(0, 1fr); padding-block: 36px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

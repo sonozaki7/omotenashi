@@ -475,7 +475,7 @@ async function setCustomerTeam(session: CustomerSession | undefined) {
   if (same) return;
   const generation = ++sourceGeneration;
   if (!session?.teamEnabled || !session.workspaceId || !apiBase) {
-    if (source instanceof CloudSource && (source.isCustomerTeam || session)) {
+    if (source instanceof CloudSource) {
       source.stop();
       source = new SampleSource(mode, Date.now, "first-shift");
       state = maybeInterrupt({ floor: source.floor(), ui: initialUi(mode, source.link, state.ui.icons, state.ui.handsFree, state.ui.coach) });
@@ -520,12 +520,17 @@ mountCustomerPanel({
 async function boot() {
   // A signed-in customer never falls through to the owner/demo room-code path.
   if (apiBase && room && !saved(CUSTOMER_SESSION_KEY)) {
+    const generation = sourceGeneration;
     try {
-      source = await CloudSource.connect(apiBase, deviceId(storage), mode, room);
-      state = maybeInterrupt({ floor: source.floor(), ui: initialUi(mode, source.link, state.ui.icons, state.ui.handsFree, coachPref === "on") });
+      const connected = await CloudSource.connect(apiBase, deviceId(storage), mode, room);
+      if (generation !== sourceGeneration || customerSession || saved(CUSTOMER_SESSION_KEY)) connected.stop();
+      else {
+        source = connected;
+        state = maybeInterrupt({ floor: source.floor(), ui: initialUi(mode, source.link, state.ui.icons, state.ui.handsFree, coachPref === "on") });
+      }
     } catch (error) {
       console.info("[omotenashi] cloud unavailable, running Practice", error);
-      state = { ...state, ui: { ...state.ui, link: DEVICE_BUILD ? "sample" : "offline" } };
+      if (generation === sourceGeneration && !customerSession) state = { ...state, ui: { ...state.ui, link: DEVICE_BUILD ? "sample" : "offline" } };
     }
   }
   sourceStarted = true;

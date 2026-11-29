@@ -56,8 +56,13 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 1000 } });
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
+    let releaseOwner: (() => void) | undefined;
+    if (width === 390) {
+      const hold = new Promise<void>(done => { releaseOwner = done; });
+      await page.route(`${apiBase}/api/floor?*`, async route => { await hold; await route.continue(); });
+    }
     await page.goto(`${site.resolvedUrls!.local[0]}?account=1&room=CHECK&api=${encodeURIComponent(apiBase)}`);
-    await page.waitForFunction(() => document.querySelector('#link')?.textContent?.startsWith('Cloud'));
+    if (!releaseOwner) await page.waitForFunction(() => document.querySelector('#link')?.textContent?.startsWith('Cloud'));
     const panel = page.locator('#customer-panel');
     await panel.locator('.cp-tabs').getByRole('button', { name: 'Create account', exact: true }).click();
     await panel.getByLabel('Email', { exact: true }).fill(`browser-${width}@example.invalid`);
@@ -66,6 +71,11 @@ try {
     await panel.locator('form').getByRole('button', { name: 'Create account', exact: true }).click();
     await panel.getByText('Recovery secret:', { exact: false }).waitFor();
     const secret = (await panel.getByText('Recovery secret:', { exact: false }).textContent())!.slice('Recovery secret: '.length);
+    if (releaseOwner) {
+      const response = page.waitForResponse(response => response.url().startsWith(`${apiBase}/api/floor?`));
+      releaseOwner(); await (await response).finished();
+      await page.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => done())));
+    }
     await page.waitForFunction(() => document.querySelector('#link')?.textContent === 'Practice');
     if (width === 320) {
       for (const provider of ['codex', 'claude']) {

@@ -38,3 +38,13 @@ The red PNG is rendered from the repository's existing favicon, with a light bac
 ## Credentials are intentionally not committed
 
 The Telegram token, Notion token and private room code are runtime credentials, not submission assets. They stay in the protected service environment. Configuration examples and setup instructions are included, but publishing live credentials would expose the owner's accounts and let others post to private groups. All restaurant and guest data in the repository are fictional.
+
+## 0.4.0 customer / AI-work beta
+
+`omotenashi-0.4.0.ehpk` is the newer app package. Verify it from the repository root with:
+
+```sh
+shasum -a 256 -c submission/SHA256SUMS-0.4.0.txt
+```
+
+It adds Free account content/reader and the optional local Codex / Claude curriculum workflow. See [quick AI setup](../docs/AI-WORK-SETUP.md) and [release evidence and limits](../docs/release-0.4.0.md). The original `omotenashi.ehpk`, original checksums, films and 0.3.0 proof above remain unchanged historical artifacts. Physical G2/R1 remains unverified; Stripe is test-only.

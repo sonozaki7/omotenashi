@@ -129,7 +129,9 @@ export class StripeGateway implements BillingGateway {
       if (sub.metadata?.product !== this.options.product) return;
       const customerId = typeof sub.customer === 'string' ? sub.customer : sub.customer?.id;
       const mapping = this.db.prepare('SELECT * FROM customers WHERE customer=?').get(customerId ?? '');
-      if (!mapping || sub.metadata?.accountId !== mapping.account_id || (sub.metadata?.workspaceId ?? '') !== (mapping.workspace_id ?? '')) throw new CoreError('INVALID_EVENT', 'Payment customer mapping could not be confirmed.');
+      // Late signed events for a deleted account must not resurrect it or retry forever.
+      if (!mapping) return;
+      if (sub.metadata?.accountId !== mapping.account_id || (sub.metadata?.workspaceId ?? '') !== (mapping.workspace_id ?? '')) throw new CoreError('INVALID_EVENT', 'Payment customer mapping could not be confirmed.');
       const items = sub.items?.data; if (!Array.isArray(items) || items.length !== 1 || items[0].quantity !== 1) throw new CoreError('INVALID_EVENT', 'Payment plan could not be confirmed.');
       const priceId = items[0].price?.id;
       if (priceId !== this.options.priceMonthly && (!this.options.priceYearly || priceId !== this.options.priceYearly)) throw new CoreError('INVALID_EVENT', 'Payment price could not be confirmed.');

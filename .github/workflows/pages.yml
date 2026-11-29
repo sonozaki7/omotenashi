@@ -68,12 +68,16 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npm run test:customer
+          node ../web/scripts/check-site.mjs
 
       - name: Check deployed files
         run: |
           test -f apps/web/dist/index.html
           test -f apps/web/dist/CNAME
           test -f apps/web/dist/media/social.jpg
+          test -f apps/web/dist/media/art/social-noren.jpg
+          test -f apps/web/dist/privacy.html
+          test -f apps/web/dist/terms.html
           if test -f docs/media/omotenashi-demo.mp4; then
             test -f apps/web/dist/media/omotenashi-demo.mp4
           fi

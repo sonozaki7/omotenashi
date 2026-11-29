@@ -51,7 +51,7 @@ try {
         for (const name of document.querySelectorAll('a[href^="#"]')) {
           if (!document.getElementById(name.hash.slice(1))) failures.push(`Broken anchor: ${name.hash}`);
         }
-        const details = [...document.querySelectorAll(".disclosure")];
+        const details = [...document.querySelectorAll(".disclosure, .practice-drawer, .source-details, .say")];
         for (const node of details) node.open = true;
         await Promise.all([...document.images].map((img) => {
           img.loading = "eager";
@@ -59,10 +59,11 @@ try {
         }));
         const { clientWidth, scrollWidth } = document.documentElement;
         if (scrollWidth > clientWidth) failures.push(`Page overflows: ${scrollWidth} > ${clientWidth}`);
-        for (const panel of document.querySelectorAll(".hero-copy, .sim, .orientation, .table-map, .card, .judge, .display-panel, .qr-card, .gallery, .legend, .video")) {
+        for (const panel of document.querySelectorAll(".nav, .hero-copy, .hero-art, .story-copy, .story figure, .table-art, .moment, .connector, .disclosure, .gallery, .legend, .practice-drawer, .practice-drawer > summary, .practice-intro, .sim, .orientation, .table-map li, .control-deck, .say-form, .proof, .video, .plan, .install-copy, .qr-card, .safety-note, .foot")) {
           const { left, right } = panel.getBoundingClientRect();
-          for (const child of panel.querySelectorAll("button, input, a, img, h2, h3, li, p, figcaption")) {
-            if (!child.getClientRects().length) continue;
+          for (const child of panel.querySelectorAll("button, input, select, summary, a, img, canvas, h1, h2, h3, li, p, span, figcaption")) {
+            // The drawn rod deliberately overhangs the curtain by 1%; screen-reader text is 1 px wide.
+            if (!child.getClientRects().length || child.matches(".noren-rod, .sr-only, .sr-only *")) continue;
             const range = document.createRange();
             range.selectNodeContents(child);
             for (const rect of [child.getBoundingClientRect(), ...range.getClientRects()]) {
@@ -99,6 +100,9 @@ try {
   await page.goto(url);
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Skip to content");
+  await page.locator(".practice-drawer > summary").focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator(".practice-drawer").getAttribute("open"), "", "keyboard-accessible practice drawer opens");
   const hud = page.locator("#hud-canvas");
   const lens = page.locator("#lens");
   assert.equal(await page.locator("#coach").getAttribute("aria-pressed"), "true");
@@ -169,7 +173,7 @@ try {
 
   const social = await page.evaluate(async () => {
     const img = new Image();
-    img.src = "./media/social.jpg";
+    img.src = document.querySelector('meta[property="og:image"]').content.replace("https://omotenashi.qolso.com/", "./");
     await img.decode();
     return [img.naturalWidth, img.naturalHeight];
   });
@@ -201,8 +205,66 @@ try {
   } else {
     assert.equal(await page.getByRole("link", { name: "Watch the demo" }).count(), 0, "Absent video leaves no dead CTA");
   }
+  const planLinks = await page.locator('#plans .button').evaluateAll(links => links.map(link => ({ text: link.textContent.trim(), href: link.getAttribute('href') })));
+  assert.match(planLinks[0].text, /Start free/);
+  assert.equal(planLinks[0].href, '/app/?account=1');
+  assert.match(planLinks[1].text, /Test checkout/);
+  assert.match(await page.locator('.venue-plan .price').textContent(), /\$2\.99.*planned/);
+  assert.match(await page.locator('.venue-plan').textContent(), /30 voice minutes, pooled each month/);
+  assert.equal(planLinks[1].href, '/app/?account=1&plan=venue');
+  assert.match(await page.locator('.venue-plan .plan-note').textContent(), /no real payment or live team activation/i);
+  // A pressed Coach toggle once drew dark text on its dark deck.
+  await page.locator(".practice-drawer").evaluate((node) => { node.open = true; });
+  const coachContrast = await page.locator("#coach").evaluate((node) => {
+    const luminance = (colour) => {
+      const [r, g, b] = colour.match(/[\d.]+/g).map((v) => v / 255).map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const [a, b] = [getComputedStyle(node).color, getComputedStyle(node.closest(".control-deck")).backgroundColor].map(luminance);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  });
+  assert.equal(await page.locator("#coach").getAttribute("aria-pressed"), "true");
+  assert.ok(coachContrast >= 4.5, `Coach label contrast ${coachContrast.toFixed(2)}`);
+
+  // Reduced motion: nothing starts hidden, shifted or swaying.
+  const quiet = await browser.newPage();
+  await quiet.emulateMedia({ reducedMotion: "reduce" });
+  await quiet.goto(url);
+  assert.equal(await quiet.locator(".reveal, .is-waiting").count(), 0, "reduced motion hides nothing");
+  assert.equal(await quiet.evaluate(() => document.getAnimations().length), 0, "reduced motion runs no animation");
+  await quiet.close();
+  // Full motion: the dressing moves aside once seen, and the noren comes to rest in under five seconds.
+  const lively = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await lively.emulateMedia({ reducedMotion: "no-preference" });
+  await lively.goto(url);
+  const swaying = () => lively.locator(".noren-panel").evaluateAll((cloths) => cloths.some((cloth) => Number.parseFloat(cloth.style.getPropertyValue("--sway")) !== 0));
+  await lively.waitForFunction(() => [...document.querySelectorAll(".noren-panel")].some((cloth) => Math.abs(Number.parseFloat(cloth.style.getPropertyValue("--sway"))) > 0.1));
+  await lively.waitForTimeout(4800);
+  assert.equal(await swaying(), false, "noren rests within five seconds");
+  assert.equal(await lively.locator(".table-art.is-waiting").count(), 1);
+  await lively.locator(".table-art").evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+  await lively.waitForFunction(() => !document.querySelector(".table-art.is-waiting"));
+  await lively.close();
+
+  for (const [name, heading] of [["privacy", "Privacy"], ["terms", "Beta terms"]]) {
+    assert.equal(await page.locator(`.foot a[href$="${name}.html"]`).count(), 1, `${name} footer link`);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(new URL(`${name}.html`, url).href);
+      assert.equal(await page.locator("h1").textContent(), heading);
+      assert.equal(await page.evaluate(() => [...document.querySelectorAll("h1, h2, p, li, a")].filter((node) => {
+        const { left, right } = node.getBoundingClientRect();
+        return node.getClientRects().length && !node.matches(".skip") && (left < 0 || right > document.documentElement.clientWidth + 1);
+      }).length), 0, `${name} fits ${width}px`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${name} does not scroll sideways at ${width}px`);
+    }
+    assert.match(await page.locator("main").textContent(), /real card/i);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.screenshot({ path: join(out, `${name}-1280.png`), fullPage: true });
+    await page.goto(url);
+  }
   assert.deepEqual(errors, [], "Browser or asset errors");
-  console.log(`Passed 14 layouts and the simulator smoke test. Screenshots: ${out}`);
+  console.log(`Passed 14 home layouts, 14 policy-page layouts, motion checks and the simulator smoke test. Screenshots: ${out}`);
 } finally {
   await browser?.close();
   await server?.close();
